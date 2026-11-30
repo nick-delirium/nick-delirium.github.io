@@ -42,10 +42,10 @@
         <h1 class="tk-title">How an OpenReplay session gets recorded, and played back</h1>
         <p class="tk-lede">The OpenReplay tracker turns a live web page into a stream of small binary messages, and the player turns that stream back into the page. This is the path between them, stage by stage.</p>
         <ul class="facts tk-facts">
-          <li><b data-stat="npm">1.7M</b> tracker downloads a month</li>
+          <li><b data-stat="npm">1.7M</b> monthly npm downloads of the tracker</li>
           <li><b>~79%</b> of tracker commits are mine</li>
         </ul>
-        <p class="tk-hint">Scroll: the stage you're reading opens up on the right.</p>
+        <p class="tk-hint">Scroll: the stage you're reading opens up in the animation.</p>
       </div>
     </section>
 
@@ -71,7 +71,7 @@
       <div class="tk-card">
         <p class="tk-n">03</p>
         <h2 id="tk-3">Batches</h2>
-        <p>Messages are packed into versioned binary batches. Since tracker v18 a batch splits into lanes (player, assets, devtools, analytics), so each consumer reads only its own, and the player still reads every older version on its own.</p>
+        <p>Messages are packed into versioned binary batches. Since tracker v18 a batch splits into lanes (player, assets, devtools, analytics), so each consumer reads only its lane. The player still reads every older batch format.</p>
       </div>
     </section>
 
@@ -112,7 +112,7 @@
       <div class="tk-card">
         <p class="tk-n">08</p>
         <h2 id="tk-8">The player</h2>
-        <p>The player downloads those files, decodes the messages and rebuilds the page inside a sandboxed iframe, frame by frame, with masked text still masked.</p>
+        <p>The player downloads those files, decodes the messages and rebuilds the page inside a sandboxed iframe, message by message, with masked text still masked.</p>
         <p>Its core was rewritten in 2026 on shallow observables, which keeps the CPU cost of playback and seeking down.</p>
       </div>
     </section>
@@ -120,7 +120,7 @@
     <section class="tk-step tk-outro" data-focus="-1" aria-labelledby="tk-9">
       <div class="tk-card">
         <h2 id="tk-9">What's next</h2>
-        <p>A new tracker core, opt-in for now, passes all 26 scenarios of the new test harness; the current core passes 10 to 13. The whole thing is open source.</p>
+        <p>A new tracker core, opt-in for now, passes all 26 scenarios of the new test harness; the current core passes 10–13. The whole thing is open source.</p>
         <nav class="tk-links" aria-label="More">
           <a class="hero-cta" href="https://github.com/openreplay/openreplay" rel="noopener">Read the source <i>↗</i></a>
           <a class="panic-link" href="/">Back to delirium</a>

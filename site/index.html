@@ -173,8 +173,8 @@
         </p>
         <ul class="facts">
           <li><b data-stat="rank">#2</b> of <span data-stat="contributors">77</span> contributors to OpenReplay</li>
-          <li><b data-stat="npm">1.7M</b> npm downloads a month</li>
-          <li><b>40–50%</b> less pipeline storage and processing</li>
+          <li><b data-stat="npm">1.7M</b> monthly npm downloads of the tracker</li>
+          <li><b>40–50%</b> cut in pipeline storage and processing time</li>
           <li><b data-years-since="2018-01">8+</b> years shipping</li>
         </ul>
         <div class="hero-foot">
@@ -245,7 +245,7 @@
                 <p class="job-impact">I own the frontend end to end: the web app and cloud console, the replay player, the JS tracker (<a href="tracker/">how it works</a>) and network proxy, the Swift, Flutter and React Native SDKs, the <b>Spot</b> extension and the MCP apps server. I work with enterprise clients every day.</p>
                 <ul class="job-list">
                   <li><b>Cut the main processing pipeline's storage and processing time by 40–50%</b>, saving most enterprise clients hundreds of thousands of USD a year.</li>
-                  <li><b>Rewrote the tracker and player cores:</b> a versioned binary batch protocol with gzip in a Web Worker, and a player on shallow observables. A new opt-in tracker core passes 26/26 test-harness scenarios, against 10–13 today.</li>
+                  <li><b>Rewrote the player core and the tracker's wire format:</b> the player on shallow observables, the tracker on a versioned binary batch protocol gzipped in a Web Worker. A next-generation tracker core, opt-in for now, passes all 26 test-harness scenarios; the current core passes 10–13.</li>
                   <li><b>Made the frontend bundle ~40% smaller</b> and builds 1–2 minutes faster (webpack 1 → Parcel → Vite), and led the full UI rework of the replayer with legacy support across enterprise deployments.</li>
                   <li><b>Moved session heuristics into the tracker:</b> rage and dead clicks, CPU and memory issues are detected in its worker, not the Go backend. Tracker test coverage up from 48% to 61%.</li>
                   <li><b>Built scroll maps end to end</b>, from tracker capture to the UI and a Go and ClickHouse service.</li>
@@ -363,7 +363,7 @@
           <article class="card" data-scene="helix" data-scene-hover>
             <h3 class="card-name"><a href="https://github.com/nick-delirium/dolly" rel="noopener">dolly</a></h3>
             <p class="card-desc">Git-tracked task memory and planning for AI coding agents. Agents log the work; humans validate it.</p>
-            <p class="card-meta">2026 · npm · v1.0<span class="state ok">active</span></p>
+            <p class="card-meta">2026 · npm · v1.0<span class="state ok">live</span></p>
           </article>
           <article class="card" data-scene="aurora" data-scene-hover>
             <h3 class="card-name"><a href="https://nick-delirium.github.io/aurora/" rel="noopener">Aurora</a></h3>
@@ -396,7 +396,7 @@
             <p class="card-meta">2019–20 · lead<span class="state">non-profit</span></p>
           </article>
           <article class="card card-redacted entry-redacted" data-scene="embed" data-scene-hover>
-            <h3 class="card-name"><span class="redact" aria-label="redacted project name">████</span>.js</h3>
+            <h3 class="card-name"><span class="redact" aria-label="redacted project name">██████</span>.js</h3>
             <p class="card-desc">On-device Gemma embeddings for contextual search.</p>
             <p class="card-meta">2026 · JS<span class="state wip">in the lab</span></p>
           </article>

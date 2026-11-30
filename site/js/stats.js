@@ -16,6 +16,7 @@ function format(d) {
     commits: d.openreplay.commits.toLocaleString("en-US"),
     npm: compact(d.trackerMonthly),
     arctius: String(d.arctiusStars),
+    stars: compact(d.openreplayStars || 13207),
   };
 }
 

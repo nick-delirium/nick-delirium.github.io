@@ -30,6 +30,10 @@ const SOURCES = {
     async (headers) => (await json("https://api.npmjs.org/downloads/point/last-month/@openreplay/tracker", headers))[0].downloads,
     (v) => v > 100_000,
   ],
+  openreplayStars: [
+    async (headers) => (await json("https://api.github.com/repos/openreplay/openreplay", headers))[0].stargazers_count,
+    (v) => v > 1000,
+  ],
   arctiusStars: [
     async (headers) => (await json("https://api.github.com/repos/nick-delirium/lemmy-fennec", headers))[0].stargazers_count,
     (v) => v >= 1,

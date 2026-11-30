@@ -1,7 +1,7 @@
 import { Renderer } from "./engine/renderer.js";
 import { loadScene, SCENE_IDS } from "./scenes/index.js";
 import { initTerminal } from "./terminal.js";
-import { refreshStats } from "./stats.js";
+import { refreshStats, stats } from "./stats.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -563,11 +563,12 @@ async function boot(force = false) {
   addEventListener("keydown", onSkip, { once: true });
   addEventListener("pointerdown", onSkip, { once: true });
   const id = Math.floor(Math.random() * 0xffff).toString(16).padStart(4, "0");
+  const years = Math.floor((Date.now() - new Date(2018, 0, 1)) / (365.25 * 864e5));
   const lines = [
-    ["DELIRIUM BIOS v8.26 · (c) 2018–2026 delirium", "hl", 220],
+    [`DELIRIUM BIOS v${years}.${new Date().getFullYear() % 100} · (c) 2018–${new Date().getFullYear()} delirium`, "hl", 220],
     ["CPU0: human.cortex @ calm MHz ............... <span class=ok>[ OK ]</span>", "", 110],
-    ["MEM : 8 yrs production frontend .............. <span class=ok>[ OK ]</span>", "", 110],
-    ["probing /dev/openreplay ...................... <span class=ok>[ OK ]</span> 13k★ · rank #2", "", 140],
+    [`MEM : ${years} yrs production frontend ${".".repeat(Math.max(3, 15 - String(years).length))} <span class=ok>[ OK ]</span>`, "", 110],
+    [`probing /dev/openreplay ...................... <span class=ok>[ OK ]</span> ${stats.stars}★ · rank ${stats.rank}`, "", 140],
     ["loading tracker.core  (worker · gzip · v19) .. <span class=ok>[ OK ]</span>", "", 120],
     ["loading player.core   (shallow · fast) ....... <span class=ok>[ OK ]</span>", "", 120],
     ["mounting /mnt/side-quests .................... <span class=ok>[ OK ]</span> dolly · notalearn · arctius", "", 120],

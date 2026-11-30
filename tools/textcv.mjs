@@ -33,6 +33,11 @@ function extract(html) {
   const mail = $(".js-mail");
   // status pills ("live", "new") read as separate words, not glued to the meta before them
   for (const st of $$(".state")) st.textContent = " · " + st.textContent;
+  // links inside prose keep their target in plain text: "how it works (https://…)"
+  for (const a of $$(".job-impact a, .hero-pitch a")) {
+    const href = abs(a.getAttribute("href"));
+    if (!a.textContent.includes(href.replace(/^https?:\/\//, "").replace(/\/$/, ""))) a.textContent = `${a.textContent} (${href})`;
+  }
   return {
     logo: $(".boot-logo")?.textContent.replace(/^\n+|\s+$/g, "") || "",
     role: txt($(".hero-role")),
@@ -45,11 +50,12 @@ function extract(html) {
       co: txt($(".job-co", j)),
       href: $(".job-co a", j)?.href,
       role: txt($(".job-role", j)),
-      when: [txt($(".job-when span", j)), txt($(".job-when em", j))].filter(Boolean).join(" · "),
+      when: [txt($(".job-when span", j)), txt($(".job-when i", j)), txt($(".job-when em", j))].filter(Boolean).join(" · "),
       impact: txt($(".job-impact", j)),
       list: $$(".job-list li", j).map(txt),
     })),
     timeline: $$(".timeline-log li").map((li) => [txt($("time", li)), txt($("p", li))]),
+    shares: $$(".dive-facts li").map(txt),
     earlier: $$(".job-earlier .mini").map((m) => ({
       co: txt($(".mini-co", m)),
       role: txt($(".mini-when b", m)),
@@ -94,7 +100,7 @@ export function cvText(html, { extraLinks = [] } = {}) {
     o.push("");
     // the year-by-year timeline belongs to the first (current) role
     if (i === 0 && c.timeline.length) {
-      o.push("  Year by year:");
+      o.push(wrap(`Year by year (${c.shares.join(", ")}):`, "    ", "  "));
       for (const [t, p] of c.timeline) o.push(wrap(p, "            ", `    ${t.padEnd(8)}`));
       o.push("");
     }
@@ -131,7 +137,13 @@ export function llmsText(html, { pages = [] } = {}) {
   o.push("", "## CV", "", `- [Full CV as plain text](${SITE}cv.txt): experience, projects, stack, education and contact`);
   for (const [label, url, note] of pages) o.push(`- [${label}](${url}): ${note}`);
   o.push("", "## Experience", "");
-  for (const j of c.jobs) o.push(`- ${j.co}, ${j.role} (${j.when}): ${j.impact}`);
+  c.jobs.forEach((j, i) => {
+    o.push(`- ${j.co}, ${j.role} (${j.when}): ${j.impact}`);
+    if (i === 0) {
+      for (const li of j.list) o.push(`  - ${li}`);
+      if (c.shares.length) o.push(`  - Share of the codebase: ${c.shares.join(", ")}`);
+    }
+  });
   for (const e of c.earlier) o.push(`- ${e.co}, ${e.role} (${e.when}, Saint Petersburg): ${e.impact}`);
   o.push("", "## Projects", "");
   for (const p of c.projects) o.push(p.href ? `- [${p.name}](${p.href}): ${p.desc}` : `- ${p.name}: ${p.desc}`);
