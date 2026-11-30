@@ -36,6 +36,11 @@ export class Renderer {
     this.stage = stage;
     this.ctx = canvas.getContext("2d");
     this.atlas = document.createElement("canvas");
+    // the glyph layer keeps last frame's cells: each frame only redraws the cells that changed
+    this.layer = document.createElement("canvas");
+    this.lctx = this.layer.getContext("2d");
+    this.keys = new Float64Array(1);
+    this.nkeys = new Float64Array(1);
     this.b1 = document.createElement("canvas");
     this.b2 = document.createElement("canvas");
     this.field = new Field(1, 1);
@@ -154,6 +159,8 @@ export class Renderer {
     }
     this.scene = scene;
     this.sceneT = 0;
+    // a scene that has to stay legible (text, labels) can ask for cells at least this big
+    if (this.cellW() !== this.cw) this.resize(true);
     // the eco fallback is per scene: a heavy scene (or a busy moment) must not degrade the next one
     this.slowFrames = 0;
     this.autoNoBloom = false;
@@ -184,9 +191,14 @@ export class Renderer {
     this.sceneT = Math.max(this.sceneT, TRANSITION + 0.01);
   }
 
+  /** cell width: the chosen density, or the scene's own minimum (`scene.res`) if that is coarser */
+  cellW() {
+    return Math.max(RES[this.res], RES[this.scene?.res] || 0) + (this.degraded ? 1 : 0);
+  }
+
   resize(force = false) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = RES[this.res] + (this.degraded ? 1 : 0);
+    const cw = this.cellW();
     const ch = Math.round(cw / 0.6);
     const w = this.stage.clientWidth, h = this.stage.clientHeight;
     const cols = Math.max(8, Math.floor(w / cw));
@@ -208,6 +220,10 @@ export class Renderer {
     this.tmpG = new Int16Array(this.field.n);
     this.tmpB = new Float32Array(this.field.n);
     this.tmpBH = new Uint8Array(this.field.n);
+    this.layer.width = this.canvas.width;
+    this.layer.height = this.canvas.height;
+    this.keys = new Float64Array(this.field.n).fill(-1);
+    this.nkeys = new Float64Array(this.field.n);
     this.b1.width = Math.max(1, this.canvas.width >> 2);
     this.b1.height = Math.max(1, this.canvas.height >> 2);
     this.b2.width = Math.max(1, this.canvas.width >> 4);
@@ -299,6 +315,8 @@ export class Renderer {
         }
       }
     }
+    // new tints: every cell of the glyph layer is stale
+    this.keys.fill(-1);
     // per-glyph lookup: source x within a hue band, and the glyph row's first level row
     this.hueW = W;
     this.gx = new Int32Array(this.glyphCount);
@@ -406,54 +424,73 @@ export class Renderer {
       Gs = this.tmpG;
     }
 
-    const ctx = this.ctx;
+    const ctx = this.ctx, lc = this.lctx;
     const { tw, th, atlas, gx, gb, hueW } = this;
-    if (!gx) return;
-    ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 1;
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    if (f.useBg) {
-      const B = post ? this.tmpB : f.b, BH = post ? this.tmpBH : f.bh, fills = this.bgFill;
-      // optional gap between filled cells (fraction of a cell), for tile maps
-      const gw = tw - Math.round(tw * (f.bgGap || 0)), gh = th - Math.round(th * (f.bgGap || 0));
-      for (let y = 0, i = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++, i++) {
-          const b = B[i];
-          if (b < 0.03) continue;
-          ctx.fillStyle = fills[BH[i] * FILLS + Math.min(FILLS - 1, Math.round(b * (FILLS - 1)))];
-          ctx.fillRect(x * tw, y * th, gw, gh);
-        }
-      }
-    }
-    const rl = RAMP_LEN - 1;
-    for (let y = 0, i = 0; y < rows; y++) {
-      const py = y * th;
-      for (let x = 0; x < cols; x++, i++) {
-        let v = V[i];
-        if (v < 0.03) continue;
+    if (!gx || this.keys.length !== n) return;
+    // Each cell's look is one key: glyph, brightness level, hue and background fill. Most cells look
+    // the same as last frame, so the glyph layer keeps them and only changed cells are redrawn
+    // (cells never paint outside their own rect, so a cell can be cleared and drawn on its own).
+    const useBg = f.useBg, B = post ? this.tmpB : f.b, BH = post ? this.tmpBH : f.bh, fills = this.bgFill;
+    // optional gap between filled cells (fraction of a cell), for tile maps
+    const gap = useBg ? f.bgGap || 0 : 0;
+    if (gap !== this.lastGap) (this.lastGap = gap), this.keys.fill(-1);
+    const gw = tw - Math.round(tw * gap), gh = th - Math.round(th * gap);
+    const K = this.keys, NK = this.nkeys, rl = RAMP_LEN - 1, ramp0 = RAMP_IDX[0];
+    let changed = 0;
+    for (let i = 0; i < n; i++) {
+      let key = 0;
+      let v = V[i];
+      if (v >= 0.03) {
         if (v > 1) v = 1;
         let g = Gs[i];
-        if (g < 0) {
-          g = RAMP_IDX[Math.round(v * rl)];
-          if (g === RAMP_IDX[0]) continue;
-        }
-        const l = Math.min(LEVELS - 1, (v * LEVELS) | 0);
-        if (g >= DOT_BASE) {
-          // a dot cell: up to eight sub-cell dots, straight onto the canvas
-          const bits = g - DOT_BASE, ds = this.dotSize, px = x * tw;
-          ctx.fillStyle = this.dotFill[H[i] * LEVELS + l];
-          for (let k = 0; k < 8; k++) if (bits & (1 << k)) ctx.fillRect(px + this.dotX[k & 1], py + this.dotY[k >> 1], ds, ds);
-          continue;
-        }
-        ctx.drawImage(atlas, gx[g] + H[i] * hueW, (gb[g] + l) * th, tw, th, x * tw, py, tw, th);
+        if (g < 0) g = RAMP_IDX[Math.round(v * rl)];
+        if (g !== ramp0 || Gs[i] >= 0) key = ((g * LEVELS + Math.min(LEVELS - 1, (v * LEVELS) | 0)) * 256 + H[i] + 1) * 8192;
       }
+      if (useBg && B[i] >= 0.03) key += BH[i] * FILLS + Math.min(FILLS - 1, Math.round(B[i] * (FILLS - 1))) + 1;
+      NK[i] = key;
+      if (key !== K[i]) changed++;
     }
+    // a frame where most cells changed (a transition, a full-field effect) is cheaper drawn whole
+    const whole = changed > n * 0.4;
+    if (whole) lc.clearRect(0, 0, this.layer.width, this.layer.height);
+    if (changed) {
+      const ds = this.dotSize, dotX = this.dotX, dotY = this.dotY, dotFill = this.dotFill;
+      for (let y = 0, i = 0; y < rows; y++) {
+        const py = y * th;
+        for (let x = 0, px = 0; x < cols; x++, i++, px += tw) {
+          const key = NK[i];
+          if (key === K[i] && !whole) continue;
+          if (!whole) lc.clearRect(px, py, tw, th);
+          if (!key) continue;
+          const bk = key % 8192;
+          if (bk) {
+            lc.fillStyle = fills[bk - 1];
+            lc.fillRect(px, py, gw, gh);
+          }
+          const gk = (key - bk) / 8192;
+          if (!gk) continue;
+          const h = (gk - 1) & 255, gl = (gk - 1) >> 8, l = gl & 7, g = gl >> 3;
+          if (g >= DOT_BASE) {
+            // a dot cell: up to eight sub-cell dots
+            const bits = g - DOT_BASE;
+            lc.fillStyle = dotFill[h * LEVELS + l];
+            for (let k = 0; k < 8; k++) if (bits & (1 << k)) lc.fillRect(px + dotX[k & 1], py + dotY[k >> 1], ds, ds);
+          } else lc.drawImage(atlas, gx[g] + h * hueW, (gb[g] + l) * th, tw, th, px, py, tw, th);
+        }
+      }
+      this.keys = NK;
+      this.nkeys = K;
+    }
+    ctx.globalCompositeOperation = "copy";
+    ctx.globalAlpha = 1;
+    ctx.drawImage(this.layer, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
 
     if (this.bloom && !this.autoNoBloom) {
       const { b1, b2 } = this;
       const c1 = b1.getContext("2d"), c2 = b2.getContext("2d");
       c1.clearRect(0, 0, b1.width, b1.height);
-      c1.drawImage(this.canvas, 0, 0, b1.width, b1.height);
+      c1.drawImage(this.layer, 0, 0, b1.width, b1.height);
       c2.clearRect(0, 0, b2.width, b2.height);
       c2.drawImage(b1, 0, 0, b2.width, b2.height);
       ctx.imageSmoothingEnabled = true;
