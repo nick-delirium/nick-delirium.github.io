@@ -1,7 +1,7 @@
 // Canvas renderer: turns a Field into glyphs via a pre-tinted atlas, then adds
 // cursor gravity-lens, click shockwaves, scene-change decode transitions and bloom.
 
-import { Field, GLYPHS, RAMP_IDX, RAMP_LEN, G, hash1, SLICES, GLYPH_COUNT, CJK_FONT } from "./util.js";
+import { Field, GLYPHS, RAMP_IDX, RAMP_LEN, G, hash1, SLICES, GLYPH_COUNT, CJK_FONT, DOT_BASE } from "./util.js";
 
 export const RES = { ultra: 4, hi: 5, med: 6, lo: 8, pond: 7, pondS: 5 }; // cell width in css px
 const LEVELS = 8;
@@ -113,6 +113,8 @@ export class Renderer {
       hues: [p.fg, p.main, p.alt, p.hot, p.white, ...(this.extraHues || [])].map(parseColor),
       // fill-only colours: cell backgrounds can use them, glyphs can't (keeps the glyph atlas small)
       fill: (this.fillHues || []).map(parseColor),
+      // dot-cell colours: never in the atlas, so a scene can bring many
+      dots: (this.dotHues || []).map(parseColor),
     };
     this.nHues = this.palette.hues.length;
     this.buildAtlas();
@@ -143,10 +145,11 @@ export class Renderer {
     if (!scene || scene === this.scene) return;
     // scenes can bring fixed colours of their own (hue indices 5, 6, …), independent of the theme:
     // extraHues for glyphs and backgrounds, fillHues (indexed after them) for backgrounds only
-    const extra = scene.extraHues || [], fill = scene.fillHues || [];
-    if (extra.join() !== (this.extraHues || []).join() || fill.join() !== (this.fillHues || []).join()) {
+    const extra = scene.extraHues || [], fill = scene.fillHues || [], dots = scene.dotHues || [];
+    if (extra.join() !== (this.extraHues || []).join() || fill.join() !== (this.fillHues || []).join() || dots.join() !== (this.dotHues || []).join()) {
       this.extraHues = extra;
       this.fillHues = fill;
+      this.dotHues = dots;
       if (this.theme) this.setPalette(this.theme);
     }
     this.scene = scene;
@@ -304,6 +307,18 @@ export class Renderer {
       this.gx[g] = (g % ATLAS_COLS) * tw;
       this.gb[g] = ((g / ATLAS_COLS) | 0) * LEVELS;
     }
+    // dot cells: one colour per (hue, level), and the sub-cell dot positions for this cell size
+    this.dotFill = [];
+    for (const hue of [...hues, ...this.palette.dots]) {
+      for (let l = 0; l < LEVELS; l++) {
+        const c = mix(bg, hue, 0.2 + 0.8 * Math.pow(l / (LEVELS - 1), 0.85));
+        this.dotFill.push(`rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`);
+      }
+    }
+    const ds = Math.max(1, Math.round(tw * 0.26));
+    this.dotSize = ds;
+    this.dotX = [Math.round(tw * 0.27 - ds / 2), Math.round(tw * 0.73 - ds / 2)];
+    this.dotY = [0.14, 0.38, 0.62, 0.86].map((f) => Math.round(th * f - ds / 2));
     // cell background fills: each hue blended over the page background, from faint to solid
     this.bgFill = [];
     for (const hue of [...hues, ...this.palette.fill]) {
@@ -423,6 +438,13 @@ export class Renderer {
           if (g === RAMP_IDX[0]) continue;
         }
         const l = Math.min(LEVELS - 1, (v * LEVELS) | 0);
+        if (g >= DOT_BASE) {
+          // a dot cell: up to eight sub-cell dots, straight onto the canvas
+          const bits = g - DOT_BASE, ds = this.dotSize, px = x * tw;
+          ctx.fillStyle = this.dotFill[H[i] * LEVELS + l];
+          for (let k = 0; k < 8; k++) if (bits & (1 << k)) ctx.fillRect(px + this.dotX[k & 1], py + this.dotY[k >> 1], ds, ds);
+          continue;
+        }
         ctx.drawImage(atlas, gx[g] + H[i] * hueW, (gb[g] + l) * th, tw, th, x * tw, py, tw, th);
       }
     }

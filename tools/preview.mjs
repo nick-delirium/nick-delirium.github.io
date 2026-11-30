@@ -1,6 +1,9 @@
 // Dev harness: run a scene headless and print frames as plain ASCII.
 // usage: node tools/preview.mjs <scene> [--size 120x70] [--at 1,3,6] [--hue] [--mouse x,y] [--set focus=2]
-import { Field, GLYPHS, RAMP, RAMP_LEN, SLICES } from "../site/js/engine/util.js";
+import { Field, GLYPHS, RAMP, RAMP_LEN, SLICES, DOT_BASE } from "../site/js/engine/util.js";
+// dot cells (bit k = row * 2 + col) → the braille character with the same dots
+const BRAILLE_BIT = [0x01, 0x08, 0x02, 0x10, 0x04, 0x20, 0x40, 0x80];
+const braille = (bits) => String.fromCharCode(0x2800 + BRAILLE_BIT.reduce((s, b, k) => (bits & (1 << k) ? s | b : s), 0));
 
 const args = process.argv.slice(2);
 const name = args[0];
@@ -50,7 +53,8 @@ for (const target of at) {
       }
       let ch;
       const gi = f.g[i];
-      if (gi >= GLYPHS.length) {
+      if (gi >= DOT_BASE) ch = braille(gi - DOT_BASE);
+      else if (gi >= GLYPHS.length) {
         // CJK slice: the top-left slice prints the (double-width) char, its row neighbour prints nothing
         const sl = SLICES[gi - GLYPHS.length];
         ch = sl.sy === 0 && sl.sx === 0 ? sl.ch : sl.sy === 0 && sl.sx === 1 ? "" : " ";

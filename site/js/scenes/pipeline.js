@@ -4,6 +4,7 @@
 // focused stage opens into a detailed animation while the others fold to a single line.
 // `regionY` does the same vertically (phones keep the bottom of the screen for the text).
 import { HUE, G, clamp, smooth, hash1 } from "../engine/util.js";
+import { stepStream, drawStream, DOT_HUES } from "./pipeline-stream.js";
 
 const STAGES = [
   { label: "THE PAGE", sub: "MutationObserver · event listeners · Proxy" },
@@ -71,7 +72,7 @@ function layout(S, focus, region, regionY, dt) {
     rects.push({ x: x0, y, w: x1 - x0, h, open: clamp((h - FOLDED) / Math.max(1, (focus >= 0 ? open : even) - FOLDED)) });
     y += h + GAP;
   }
-  return { bus: x0 + 3, rects, x0, x1 };
+  return { bus: x0 + 3, rects, x0, x1, cols: S.cols, rows: S.rows, ax: S.ax, content: [] };
 }
 
 /** segment geometry: even = inside stage i (from its top to bottom), odd = the gap after it */
@@ -175,10 +176,11 @@ function step(L, t, dt) {
 
 const dim = (v, a) => v * (0.35 + 0.65 * a);
 
-/** text that blanks the cells under its spaces too (labels sitting on a border) */
+/** solid text: its spaces blank the border underneath and keep the dot stream from showing through */
+const SPACE = G(" ");
 function label(f, x, y, str, hue, val) {
   let cx = Math.round(x);
-  for (const ch of str) f.set(cx++, y, ch === " " ? 0 : val, hue, ch === " " ? -1 : G(ch));
+  for (const ch of str) f.set(cx++, y, ch === " " ? 0.3 : val, hue, ch === " " ? SPACE : G(ch));
 }
 
 function drawStageFrame(f, r, i, focused, detail) {
@@ -187,7 +189,7 @@ function drawStageFrame(f, r, i, focused, detail) {
   const n = String(i + 1).padStart(2, "0");
   label(f, r.x + 6, r.y, ` ${n} · ${STAGES[i].label} `, focused ? HUE.main : HUE.white, focused ? 1 : 0.75);
   // folded stages (and the overview) say what they do in one line
-  if (!detail) f.text(r.x + 7, r.y + 1 + (r.h > 4 ? 1 : 0), STAGES[i].sub, HUE.fg, focused ? 0.85 : 0.5);
+  if (!detail) label(f, r.x + 7, r.y + 1 + (r.h > 4 ? 1 : 0), STAGES[i].sub, HUE.fg, focused ? 0.85 : 0.5);
 }
 
 /** a small browser window; the player draws the same page a few seconds late */
@@ -216,7 +218,14 @@ function miniPage(f, box, tt, a, opts = {}) {
   rows.push([""]);
   rows.push(["[ Place order ]", HUE.main, 0.75]);
   const sp = ch >= rows.length * 2 ? 2 : 1;
-  for (let k = 0; k < rows.length && k * sp < ch; k++) if (rows[k][0]) f.text(r.x + 2, cy + Math.round(k * sp), rows[k][0], rows[k][1], v(rows[k][2]));
+  if (opts.player) st.replaySpans = [];
+  for (let k = 0; k < rows.length && k * sp < ch; k++) {
+    if (!rows[k][0]) continue;
+    const y = cy + Math.round(k * sp);
+    f.text(r.x + 2, y, rows[k][0], rows[k][1], v(rows[k][2]));
+    // dots settle just under each replayed row, as if drawing it
+    if (opts.player) st.replaySpans.push([r.x + 2, r.x + 2 + rows[k][0].length, y + 0.55]);
+  }
   // the cursor wanders and clicks every couple of seconds
   const mx = r.x + 2 + (r.w - 6) * (0.5 + 0.42 * Math.sin(tt * 0.63));
   const my = cy + (ch - 1) * (0.5 + 0.45 * Math.sin(tt * 0.97 + 1.3));
@@ -229,6 +238,10 @@ function miniPage(f, box, tt, a, opts = {}) {
     }
   }
   f.set(mx, my, v(1), HUE.white, G("↖"));
+  if (!opts.player) {
+    st.pageCursor = { x: mx, y: my };
+    st.clickAge = ph;
+  }
   if (opts.player) {
     // scrub bar: played, playhead, the rest
     const y = r.y + r.h - 1, bw = Math.max(8, r.w - 16);
@@ -405,6 +418,7 @@ export default {
   id: "pipeline",
   title: "TRACKER_PIPELINE",
   focus: -1,
+  dotHues: DOT_HUES,
   region: [0.04, 0.96],
   regionY: [0, 1],
 
@@ -412,12 +426,28 @@ export default {
     if (!st) reset();
   },
 
-  frame(f, t, dt, S) {
+  frame(f, t, dt, S, input) {
     f.clear();
     dt = Math.min(dt, 0.1);
     const focus = this.focus;
     const L = layout(S, focus, this.region, this.regionY, dt);
+    // where each open stage's detail sits: the stream detours around it
+    for (let i = 0; i < N; i++) {
+      const r = L.rects[i];
+      if (r.h >= (focus < 0 ? 9 : 7) && r.open > 0.25) L.content[i] = fit({ x: r.x + 7, y: r.y + 2, w: r.w - 10, h: r.h - 3 }, DETAIL[i][0], DETAIL[i][1]);
+    }
+    // the open batch stage: where its lane bars are, for messages sorting into them
+    L.lanes = null;
+    const bc = L.content[2];
+    if (bc && focus === 2) {
+      const bw = Math.max(6, Math.min(44, bc.w - 16));
+      L.lanes = { x: bc.x + 11, w: bw, ys: [0, 1, 2, 3].map((k) => bc.y + 2 + k * 2), fill: [Math.max(0.15, st.batch.fill / 10), 0.6, 0.8, 0.5] };
+    }
+    L.shelfX = L.rects[6].x + 7 + STAGES[6].sub.length + 3;
+    if (focus !== 0) st.pageCursor = null;
+    if (focus !== 7) st.replaySpans = null;
     step(L, t, dt);
+    stepStream(L, t, dt, input, focus, st);
     // the bus: one line down the left, through every stage
     const top = L.rects[0].y, bot = L.rects[N - 1].y + L.rects[N - 1].h - 1;
     for (let y = top; y <= bot; y++) f.set(L.bus, y, 0.22, HUE.fg, G("│"));
@@ -425,13 +455,13 @@ export default {
       const r = L.rects[i];
       const focused = i === focus;
       // a stage opens into its detail once it has room (in the overview, every stage gets a little)
-      const detail = r.h >= (focus < 0 ? 9 : 7) && r.open > 0.25;
+      const detail = !!L.content[i];
       drawStageFrame(f, r, i, focused, detail);
       f.set(L.bus, r.y, 0.5, focused ? HUE.main : HUE.fg, G("┼"));
       f.set(L.bus, r.y + r.h - 1, 0.5, focused ? HUE.main : HUE.fg, G("┼"));
       if (detail) {
-        const [pw, ph, draw] = DETAIL[i];
-        const c = fit({ x: r.x + 7, y: r.y + 2, w: r.w - 10, h: r.h - 3 }, pw, ph);
+        const draw = DETAIL[i][2];
+        const c = L.content[i];
         draw(f, c, t, focused ? r.open : r.open * 0.6);
         // a tap from the bus into the detail, with data running along it
         const ty = c.y + Math.min(1, c.h - 1);
@@ -440,5 +470,6 @@ export default {
       }
     }
     for (const p of st.parts) drawPart(f, L, p);
+    drawStream(f);
   },
 };

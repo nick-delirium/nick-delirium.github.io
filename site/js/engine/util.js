@@ -226,6 +226,12 @@ const SLICE_BASE = new Map();
 }
 export const GLYPH_COUNT = GLYPHS.length + SLICES.length;
 
+// Dot cells: a 2×4 grid of sub-cell dots (braille-like, bit k = row * 2 + col), drawn by the
+// renderer as tiny squares instead of atlas glyphs, so dense particle streams stay text-native
+// without growing the atlas. A dot cell's hue indexes the theme hues, then the scene's dotHues.
+export const DOT_BASE = 1 << 14;
+export const dotGlyph = (bits) => DOT_BASE + (bits & 255);
+
 /** pick a line glyph for a direction (dx, dy in cells) */
 export function slopeGlyph(dx, dy, ax = 0.6) {
   const a = Math.atan2(-dy / ax, dx); // physical angle, y up
