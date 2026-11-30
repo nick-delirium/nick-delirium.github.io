@@ -128,7 +128,7 @@ Calm, curious, allergic to slow code. Into AI, LLMs and cyberpunk.`);
       }
       if (a) return print(`ls: ${esc(a)}: try ${cmd("ls projects")}`);
       const long = args.includes("-la") || args.includes("-l") || args.includes("-al");
-      const items = [...SECTIONS.map((s) => [s + "/", "c-alt", `cd ${s}`]), ["cv.pdf", "c-main", "print"], ["secrets.txt", "c-hot", "cat secrets.txt"]];
+      const items = [...SECTIONS.map((s) => [s + "/", "c-alt", `cd ${s}`]), ["cv.txt", "c-main", "cat cv.txt"], ["cv.pdf", "c-main", "print"], ["secrets.txt", "c-hot", "cat secrets.txt"]];
       print(
         long
           ? items.map(([n, c, k]) => `<span class="c-dim">${n.endsWith("/") ? "drwxr-xr-x" : "-rw-r--r--"}  visitor  </span><a href="#" data-cmd="${k}" class="${c}">${n}</a>`).join("\n")
@@ -156,6 +156,14 @@ city    Paris, France (CET)`);
 <span class="c-hot">2.</span> my GitHub bio is a plan, not a joke.
 <span class="c-hot">3.</span> ${cmd("bees")}`);
       if (a === "cv.pdf") return print(`cat: cv.pdf: binary file · run ${cmd("print")} instead`);
+      if (a === "cv.txt") {
+        // the build writes it; the dev server has none
+        fetch("cv.txt")
+          .then((r) => (r.ok ? r.text() : Promise.reject()))
+          .then((t) => print(pre([esc(t)]) + `<a href="cv.txt" target="_blank" rel="noopener">cv.txt</a> · or <span class="c-alt">curl nick-delirium.github.io/cv.txt</span>`))
+          .catch(() => print(`cat: cv.txt: only in the built site · <a href="https://nick-delirium.github.io/cv.txt" target="_blank" rel="noopener">open it</a>`));
+        return;
+      }
       if (a.startsWith("whoami") || a === "about") return C.whoami();
       print(`cat: ${esc(a)}: no such file`);
     },

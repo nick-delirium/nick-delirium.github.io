@@ -7,6 +7,7 @@ import { readFile, writeFile, rm, mkdir, copyFile, readdir, stat, access } from 
 import { join, relative, dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import { stats } from "../site/js/stats.js";
+import { cvText, llmsText } from "./textcv.mjs";
 
 const SRC = "site";
 const OUT = "dist";
@@ -57,6 +58,7 @@ const css = emitted[join(SRC, "css/main.css")];
 if (!css) throw new Error("build: stylesheet output not found");
 
 const htmlOut = {};
+let cvSource = "";
 for (const page of pages) {
   const js = emitted[join(SRC, page.js)];
   if (!js) throw new Error(`build: no output for ${page.js}`);
@@ -70,6 +72,7 @@ for (const page of pages) {
     if (!(key in stats)) throw new Error(`build: unknown data-stat "${key}" in ${page.html}`);
     return open + stats[key];
   });
+  if (page.html === "index.html") cvSource = html;
   const [cssRef, jsRef] = page.refs;
   swap(`href="${cssRef}"`, `href="${page.base}${css}"`);
   swap(`src="${jsRef}"`, `src="${page.base}${js}"`);
@@ -99,6 +102,14 @@ for (const page of pages) {
 }
 
 for (const f of STATIC) await copyFile(join(SRC, f), join(OUT, f));
+// plain-text CV for people (curl) and agents (llms.txt), straight from the page
+const SITE = "https://nick-delirium.github.io/";
+const hasTracker = pages.some((p) => p.html === "tracker/index.html");
+await writeFile(join(OUT, "cv.txt"), cvText(cvSource, { extraLinks: hasTracker ? [["tracker", SITE + "tracker/"]] : [] }));
+await writeFile(
+  join(OUT, "llms.txt"),
+  llmsText(cvSource, { pages: hasTracker ? [["How the OpenReplay tracker works", SITE + "tracker/", "an animated walkthrough of how a session is recorded and replayed"]] : [] })
+);
 await copyFile(join(SRC, "fonts/OFL.txt"), join(OUT, "assets/fonts/OFL.txt"));
 // GitHub Pages: skip Jekyll processing
 await writeFile(join(OUT, ".nojekyll"), "");
