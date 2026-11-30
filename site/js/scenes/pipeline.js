@@ -2,6 +2,7 @@
 // to bottom with data streaming down a bus on their left. The page sets `focus` (the stage the reader
 // is on, or -1 for the overview) and `region` (the part of the screen the pipeline may use); the
 // focused stage opens into a detailed animation while the others fold to a single line.
+// `regionY` does the same vertically (phones keep the bottom of the screen for the text).
 import { HUE, G, clamp, smooth, hash1 } from "../engine/util.js";
 
 const STAGES = [
@@ -53,10 +54,10 @@ function reset() {
 }
 
 /** stage rects for this frame: bus x, and each stage's top and height (eased) */
-function layout(S, focus, region, dt) {
+function layout(S, focus, region, regionY, dt) {
   const x0 = Math.round(S.cols * region[0]);
   const x1 = Math.round(S.cols * region[1]);
-  const y0 = 1, y1 = S.rows - 2;
+  const y0 = Math.round(S.rows * regionY[0]) + 1, y1 = Math.round(S.rows * regionY[1]) - 2;
   const avail = y1 - y0 - (N - 1) * GAP;
   const open = focus >= 0 ? avail - (N - 1) * FOLDED : 0;
   const even = Math.max(FOLDED, Math.floor(avail / N));
@@ -405,6 +406,7 @@ export default {
   title: "TRACKER_PIPELINE",
   focus: -1,
   region: [0.04, 0.96],
+  regionY: [0, 1],
 
   init() {
     if (!st) reset();
@@ -414,7 +416,7 @@ export default {
     f.clear();
     dt = Math.min(dt, 0.1);
     const focus = this.focus;
-    const L = layout(S, focus, this.region, dt);
+    const L = layout(S, focus, this.region, this.regionY, dt);
     step(L, t, dt);
     // the bus: one line down the left, through every stage
     const top = L.rects[0].y, bot = L.rects[N - 1].y + L.rects[N - 1].h - 1;

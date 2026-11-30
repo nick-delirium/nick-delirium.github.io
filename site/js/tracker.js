@@ -55,8 +55,11 @@ addEventListener(
   },
   { passive: true }
 );
+// phones: the pipeline takes the top half, the text card sits at the bottom
+const regionY = () => (wide.matches ? [0, 1] : [0, 0.56]);
 addEventListener("resize", () => {
   pipeline.region = region();
+  pipeline.regionY = regionY();
   spy();
 });
 wide.addEventListener("change", () => renderer.setRes(res()));
@@ -65,6 +68,7 @@ const cs = getComputedStyle(document.documentElement);
 const v = (n) => cs.getPropertyValue(n).trim();
 function start() {
   pipeline.region = region();
+  pipeline.regionY = regionY();
   renderer.setPalette({ bg: v("--bg"), fg: v("--ascii-fg"), main: v("--main"), alt: v("--alt"), hot: v("--hot"), white: v("--white") });
   renderer.setScene(pipeline);
   spy();

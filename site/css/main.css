@@ -2913,7 +2913,7 @@ button {
     min-height: 100vh;
     min-height: 100svh;
     align-items: flex-end;
-    padding-bottom: 10vh;
+    padding-bottom: 3vh;
   }
   .tk-intro {
     align-items: center;
