@@ -7,6 +7,10 @@
 // blocks on the shelf, and finally ride to the player as a block that bursts back into dots and
 // types the replayed page back in. Folded stages just pass the stream (and its bricks) down the
 // bus. All of it under spring physics, pushed aside by the cursor.
+//
+// It is one session, and it keeps pace with the reader: `L.gate` is the first stage the data may
+// not enter yet. Data piles up at that door and is let through when the reader opens the stage;
+// before the first stage nothing exists, and from the player on the whole pipeline loops.
 import { clamp, noise2, hash1, dotGlyph } from "../engine/util.js";
 
 // kinds: [hue, weight, message types]; hues index the theme hues, then the scene's extraHues (5, 6)
@@ -25,7 +29,7 @@ const pickKind = (r) => CDF.findIndex((c) => r * CDF.at(-1) <= c);
 const laneOf = (kind, r) => (kind === 1 && r < 0.15 ? 1 : kind === 4 || kind === 5 ? 2 : kind === 2 ? 3 : 0);
 const fileOf = (kind, r) => (kind === 1 && r < 0.15 ? 2 : kind === 4 || kind === 5 ? 1 : 0);
 
-const FLOW = 0, EMERGE = 1, PACKET = 2, STORED = 3, REBUILD = 4, SLOT = 5, DWELL = 6, LANE = 7;
+const FLOW = 0, EMERGE = 1, PACKET = 2, STORED = 3, REBUILD = 4, SLOT = 5, DWELL = 6, LANE = 7, HIDDEN = 8, WAIT = 9;
 const BRICK = 96; // a brick packed on the bus when the batch stage is folded: 12 dots × 8
 const BLOCK = 256; // a stored file block
 
@@ -33,7 +37,8 @@ let P = null;
 let packets = [], nextId = 1, seq = 41;
 let storedQ = [], workerQ = [], wireQ = [];
 const storedPos = [];
-let pullT = 0, sendT = 0, lastLog = 0;
+let pullT = 0, sendT = 0, lastLog = 0, emitAcc = 0, prevGate = 0;
+let waitQ = []; // dots queued at the door of the next, unopened stage
 const lanes = { n: [0, 0, 0, 0], members: [] }; // dots sitting in the batch lane bars
 const files = { n: [0, 0, 0], members: [] }; // dots sitting in the session file bars
 let seed = 7;
@@ -43,10 +48,12 @@ function alloc(n) {
   const f = () => new Float32Array(n);
   P = { n, x: f(), y: f(), vx: f(), vy: f(), u: f(), lane: f(), speed: f(), ox: f(), oy: f(), timer: f(),
     mode: new Uint8Array(n), kind: new Uint8Array(n), stage: new Int8Array(n), pk: new Int32Array(n), slot: new Int32Array(n) };
+  P.mode.fill(HIDDEN); // nothing exists until the session starts
   packets = [];
   storedQ = [];
   workerQ = [];
   wireQ = [];
+  waitQ = [];
   lanes.n.fill(0);
   lanes.members = [];
   files.n.fill(0);
@@ -166,7 +173,7 @@ function enters(i, s, L, st, t) {
   P.stage[i] = s;
   P.u[i] = 0;
   const g = L.geo[s], kind = P.kind[i];
-  if (s === 1 && t - lastLog > 0.17) {
+  if (s === 1 && t - lastLog > 0.09) {
     // a few of them become log lines (a full log would scroll too fast to read)
     lastLog = t;
     st.log(kind, t);
@@ -235,17 +242,35 @@ function flushFiles() {
 
 export function stepStream(L, t, dt, input, focus, st) {
   const want = clamp(Math.round((L.cols * L.rows) / 5.5), 500, 2200);
-  if (!P || P.n !== want) {
-    alloc(want);
-    // start spread over the first stages so the page never opens on an empty pipeline
-    for (let i = 0; i < P.n; i++) {
-      respawn(i, { ...L, geo: [] }, st);
-      P.stage[i] = (rand() * 2) | 0;
-      P.u[i] = rand();
-      [P.x[i], P.y[i]] = busPoint(L, P.stage[i], P.u[i]);
-    }
-  }
+  if (!P || P.n !== want) alloc(want);
   const NS = L.rects.length;
+  const gate = L.gate;
+  const loop = gate >= NS;
+
+  /* the gate: data never runs ahead of the reader */
+  if (gate < prevGate) prune(gate, L);
+  prevGate = gate;
+  // the door opened: whatever waited there streams in, a handful at a time
+  for (let k = 0; k < 12 && waitQ.length && P.stage[waitQ[0]] < gate; k++) {
+    const i = waitQ.shift();
+    P.mode[i] = FLOW;
+    enters(i, P.stage[i], L, st, t);
+  }
+  // the session emits from the page until the queue at the door is full
+  const door = doorGeometry(L, gate);
+  let alive = 0;
+  for (let i = 0; i < P.n; i++) if (P.mode[i] !== HIDDEN) alive++;
+  if (gate >= 1) {
+    emitAcc += dt * 260;
+    for (let i = 0; i < P.n && emitAcc >= 1; i++) {
+      if (P.mode[i] !== HIDDEN) continue;
+      if (!loop && alive >= door.cap) break;
+      respawn(i, L, st);
+      alive++;
+      emitAcc--;
+    }
+    emitAcc = Math.min(emitAcc, 4);
+  }
   // stages that just closed hand their dots back to the bus
   if (!L.geo[2] && lanes.members.length) flushLanes(L, st);
   if (!L.geo[6] && files.members.length) flushFiles();
@@ -273,18 +298,34 @@ export function stepStream(L, t, dt, input, focus, st) {
         workerQ.push(pk);
       }
     } else if (pk.state === "moving") {
+      if (pk.waiting) {
+        if (pk.stage + 1 >= gate) continue;
+        pk.waiting = false;
+        pk.at = null;
+      }
       let v = Math.max(13, busLen(L, pk.stage) / 4);
       if (pk.stage === 4) v *= 2.2;
       if (pk.stage === 4 && st.net.offline && pk.u > 0.4) v = 0; // folded wire, offline: hold
       if (pk.stage === 3 && pk.u > 0.45) pk.squeeze = 2;
       pk.u += (v * dt) / busLen(L, pk.stage);
-      if (pk.u >= 1) {
+      if (pk.u >= 1 && pk.stage + 1 >= gate && pk.stage + 1 < NS) {
+        pk.u = 1;
+        pk.waiting = true;
+      } else if (pk.u >= 1) {
         pk.u -= 1;
         pk.stage++;
         if (pk.stage >= NS) pk.state = "done";
         else packetEnters(pk, pk.stage, L, st);
       }
     }
+  }
+  // bricks waiting at the door line up after the queued dots
+  let wx = door.x + Math.ceil(waitQ.length / 8) * 0.5 + 2;
+  for (const pk of packets) {
+    if (!pk.waiting) continue;
+    const w = pk.cols * 0.5;
+    pk.at = [wx + w / 2, door.y + 1];
+    wx += w + 1.5;
   }
   // the worker sends in order: the front of the queue leaves, the rest move up
   const wg = L.geo[3];
@@ -319,7 +360,7 @@ export function stepStream(L, t, dt, input, focus, st) {
   storedPos.length = 0;
   storedQ.forEach((i, q) => (storedPos[i] = q));
   const shelf = shelfGeometry(L);
-  if (pullT <= 0 && storedQ.length >= 40) {
+  if (gate > 7 && pullT <= 0 && storedQ.length >= 40) {
     pullT = storedQ.length > BLOCK * 4 ? 0.35 : 1.25;
     const take = storedQ.splice(0, BLOCK);
     const pk = newPacket("cargo", 32, { state: "leg", stage: 6, at: [shelf.x + shelf.blockW / 2, shelf.y + 1] });
@@ -330,6 +371,8 @@ export function stepStream(L, t, dt, input, focus, st) {
   st.shelved = Math.ceil(storedQ.length / BLOCK);
 
   /* particles */
+  const waitPos = [];
+  waitQ.forEach((i, q) => (waitPos[i] = q));
   const inside = input && input.inside;
   const mx = input?.x, my = input?.y;
   const R = 9;
@@ -357,6 +400,13 @@ export function stepStream(L, t, dt, input, focus, st) {
           respawn(i, L, st);
           continue;
         }
+        if (s + 1 >= gate) {
+          // the next stage isn't open yet: queue at its door
+          P.mode[i] = WAIT;
+          P.stage[i] = s + 1;
+          waitQ.push(i);
+          continue;
+        }
         enters(i, s + 1, L, st, t);
         if (P.mode[i] !== FLOW) continue;
       }
@@ -364,6 +414,16 @@ export function stepStream(L, t, dt, input, focus, st) {
       // a ribbon down the bus, each particle on its own side; ingest's three lanes spread wider
       tx = px + P.lane[i] * (P.stage[i] === 5 ? 2.6 : 1.8);
       ty = py;
+    } else if (mode === HIDDEN) {
+      continue;
+    } else if (mode === WAIT) {
+      // packed against the door, eight dots deep, growing to the right
+      const q = waitPos[i] ?? 0;
+      tx = door.x + Math.floor(q / 8) * 0.5 + 0.25;
+      ty = door.y + (q % 8) * 0.25 + 0.125;
+      k = 55;
+      c = 12;
+      calm = true;
     } else if (mode === DWELL) {
       tx = P.ox[i];
       ty = P.oy[i];
@@ -492,6 +552,41 @@ function unpack(i, pk, L, st) {
   }
 }
 
+/** the door of stage `gate`: the gap above it, where queued data waits; and how much fits there */
+function doorGeometry(L, gate) {
+  const s = Math.max(1, Math.min(L.rects.length - 1, gate));
+  const prev = L.rects[s - 1];
+  const x = L.bus + 2, y = prev.y + prev.h;
+  return { x, y, cap: Math.max(64, Math.floor((L.x1 - 4 - x) * 2 * 8 * 0.8)) };
+}
+
+/** the reader went back up: data that had got further than the open stage is withdrawn */
+function prune(gate, L) {
+  const pkStage = new Map(packets.map((p) => [p.id, p.stage]));
+  const where = (i) => {
+    const m = P.mode[i];
+    if (m === PACKET) return pkStage.get(P.pk[i]) ?? 99;
+    if (m === WAIT) return P.stage[i] - 1;
+    if (m === EMERGE) return 0;
+    if (m === STORED) return 6;
+    if (m === REBUILD) return 7;
+    return P.stage[i];
+  };
+  for (let i = 0; i < P.n; i++) {
+    if (P.mode[i] === HIDDEN) continue;
+    // a dot queued at the open door may stay; anything past it goes
+    if (where(i) >= gate || (P.mode[i] === WAIT && P.stage[i] > gate)) P.mode[i] = HIDDEN;
+  }
+  const alive = (i) => P.mode[i] !== HIDDEN;
+  packets = packets.filter((p) => p.stage < gate);
+  waitQ = waitQ.filter(alive);
+  storedQ = storedQ.filter(alive);
+  workerQ = workerQ.filter((p) => p.stage < gate);
+  wireQ = wireQ.filter((p) => p.stage < gate);
+  if (gate <= 2) (lanes.members = []), lanes.n.fill(0);
+  if (gate <= 6) (files.members = []), files.n.fill(0);
+}
+
 /** where stored blocks sit: under the open storage panel, or after the folded stage's line */
 function shelfGeometry(L) {
   const sr = L.rects[6], sc = L.content[6];
@@ -522,6 +617,7 @@ export function drawStream(f) {
   }
   const { cols, rows } = f;
   for (let i = 0; i < P.n; i++) {
+    if (P.mode[i] === HIDDEN) continue;
     const x = P.x[i], y = P.y[i];
     if (x < 0 || y < 0) continue;
     const cx = x | 0, cy = y | 0;

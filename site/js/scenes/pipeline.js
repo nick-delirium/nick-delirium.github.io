@@ -3,7 +3,9 @@
 // reader is on, or -1 for the overview) and `region` / `regionY` (the part of the screen the
 // pipeline may use). The focused stage opens into its detail while the others fold to one line,
 // and the data stream (pipeline-stream.js) fills that detail: its log, lanes, queue and files are
-// made of the same dots that flow down the bus.
+// made of the same dots that flow down the bus. The data is one session that keeps pace with the
+// reader: it waits at the door of the next stage, and only loops end to end from the player on
+// (`focus` 8 is the closing overview, where the loop keeps running).
 import { HUE, G, clamp, hash1 } from "../engine/util.js";
 import { stepStream, drawStream, KINDS, EXTRA_HUES } from "./pipeline-stream.js";
 
@@ -366,7 +368,10 @@ export default {
     f.clear();
     dt = Math.min(dt, 0.1);
     const focus = this.focus;
-    const L = layout(S, focus, this.region, this.regionY, dt);
+    // 0–7 open that stage; -1 (intro) and 8 (closing) show the overview
+    const open = focus >= 0 && focus < N ? focus : -1;
+    const L = layout(S, open, this.region, this.regionY, dt);
+    L.gate = focus < 0 ? 0 : focus >= N - 1 ? N : focus + 1;
     // the open stage's detail, and the geometry its dots fill
     for (let i = 0; i < N; i++) {
       const r = L.rects[i];
