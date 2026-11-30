@@ -183,7 +183,21 @@ function setupExperience() {
     counter.textContent = String(i + 1).padStart(2, "0");
     prev.disabled = i === 0;
     next.disabled = i === n - 1;
+    clearInterval(miniTimer);
+    if (i === earlierIdx && settings.motion) miniTimer = setInterval(() => !hoverScene && showMini((miniI + 1) % minis.length), 5200);
   };
+  // the "earlier" step holds four short roles: while it's showing, it walks through their scenes
+  const minis = $$(".job-earlier .mini");
+  const earlierIdx = slides.findIndex((s) => s.classList.contains("job-earlier"));
+  let miniI = 0, miniTimer = 0;
+  function showMini(k) {
+    miniI = k;
+    minis.forEach((m, j) => m.classList.toggle("on", j === k));
+    slides[earlierIdx].dataset.scene = minis[k].dataset.scene;
+    queueSpy();
+  }
+  minis.forEach((m, k) => m.addEventListener("pointerenter", () => showMini(k)));
+  if (minis.length) minis[0].classList.add("on");
   const go = (i) => {
     i = clamp(i, 0, n - 1);
     if (pinned.matches) {

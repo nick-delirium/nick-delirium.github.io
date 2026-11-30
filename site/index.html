@@ -173,7 +173,7 @@
         <ul class="facts">
           <li><b data-stat="rank">#2</b> of <span data-stat="contributors">77</span> contributors to OpenReplay</li>
           <li><b data-stat="npm">1.7M</b> npm downloads a month</li>
-          <li><b>40–50%</b> cut in pipeline costs</li>
+          <li><b>40–50%</b> less pipeline storage and processing</li>
           <li><b data-years-since="2018-01">8+</b> years shipping</li>
         </ul>
         <div class="hero-foot">
@@ -221,7 +221,7 @@
     </section>
 
     <!-- 03 EXPERIENCE: pinned slider, one job per step -->
-    <section id="experience" class="page exp" data-scene="blackhole" aria-labelledby="h-exp" style="--n: 7">
+    <section id="experience" class="page exp" data-scene="blackhole" aria-labelledby="h-exp" style="--n: 4">
       <div class="exp-pin">
         <div class="page-inner">
           <header class="sec-head">
@@ -233,10 +233,7 @@
               <li><button type="button" data-go="0"><b>OpenReplay</b><i>2022 – now</i></button></li>
               <li class="rail-sub"><button type="button" data-go="1"><b>timeline</b><i>year by year</i></button></li>
               <li><button type="button" data-go="2"><b>OZON</b><i>2021 – 22</i></button></li>
-              <li><button type="button" data-go="3"><b>Fortis</b><i>2020 – 21</i></button></li>
-              <li><button type="button" data-go="4"><b>Studybay</b><i>2019 – 20</i></button></li>
-              <li><button type="button" data-go="5"><b>Kupibilet</b><i>2019</i></button></li>
-              <li><button type="button" data-go="6"><b>BMSGroup</b><i>2018</i></button></li>
+              <li><button type="button" data-go="3"><b>Earlier</b><i>2018 – 21</i></button></li>
             </ol>
             <div class="exp-slides">
               <article class="job" data-scene="blackhole">
@@ -245,7 +242,7 @@
                 <div class="job-when"><span>MAY 2022 → NOW</span><i data-since="2022-05"></i><em>Paris · open source</em></div>
                 <p class="job-impact">I own the frontend end to end: the web app and cloud console, the replay player, the JS tracker and network proxy, the Swift, Flutter and React Native SDKs, the <b>Spot</b> extension and the MCP apps server. I work with enterprise clients every day.</p>
                 <ul class="job-list">
-                  <li><b>Cut the main processing pipeline by 40–50%</b> in space and processing time, saving most enterprise clients hundreds of thousands of USD a year.</li>
+                  <li><b>Cut the main processing pipeline's storage and processing time by 40–50%</b>, saving most enterprise clients hundreds of thousands of USD a year.</li>
                   <li><b>Rewrote the tracker and player cores:</b> a versioned binary batch protocol with gzip in a Web Worker, and a player on shallow observables. A new opt-in tracker core passes 26/26 test-harness scenarios, against 10–13 today.</li>
                   <li><b>Made the frontend bundle ~40% smaller</b> and builds 1–2 minutes faster (webpack 1 → Parcel → Vite), and led the full UI rework of the replayer with legacy support across enterprise deployments.</li>
                   <li><b>Moved session heuristics into the tracker:</b> rage and dead clicks, CPU and memory issues are detected in its worker, not the Go backend. Tracker test coverage up from 48% to 61%.</li>
@@ -292,53 +289,52 @@
                 </ul>
               </article>
 
-              <article class="job" data-scene="globe">
-                <h3 class="job-co"><a href="https://monopoly.online" rel="noopener">Fortis</a></h3>
-                <div class="job-role">Senior Front-End Engineer</div>
-                <div class="job-when"><span>APR 2020 → SEP 2021</span><i>1 yr 6 mo</i><em>Saint Petersburg</em></div>
-                <p class="job-impact">Main development company behind monopoly.online, Russia's largest online logistics platform.</p>
-                <ul class="job-list">
-                  <li>Built new cargo-tracking, document-management and hauling-auction applications.</li>
-                  <li>Implemented a secure document-signing protocol.</li>
-                  <li>Co-founded the brand's UI component library.</li>
-                  <li>Mentored and onboarded junior developers.</li>
-                </ul>
-              </article>
-
-              <article class="job" data-scene="brain">
-                <h3 class="job-co"><a href="https://studybay.com" rel="noopener">Studybay</a></h3>
-                <div class="job-role">Senior Frontend Developer</div>
-                <div class="job-when"><span>OCT 2019 → APR 2020</span><i>7 mo</i><em>Saint Petersburg</em></div>
-                <p class="job-impact">EdTech platform. Modernized the frontend stack and its build pipeline.</p>
-                <ul class="job-list">
-                  <li>Replaced Gulp with a new webpack setup: builds ~300% faster.</li>
-                  <li>Ported the legacy Backbone app to React.</li>
-                  <li>Redesigned the landing page and core parts of the internal platform.</li>
-                  <li>Introduced CI/CD with e2e and unit tests.</li>
-                </ul>
-              </article>
-
-              <article class="job" data-scene="flight">
-                <h3 class="job-co"><a href="https://kupibilet.ru" rel="noopener">Kupibilet</a></h3>
-                <div class="job-role">Frontend Developer</div>
-                <div class="job-when"><span>JAN 2019 → OCT 2019</span><i>10 mo</i><em>Saint Petersburg</em></div>
-                <p class="job-impact">Flight booking. Delivered a full redesign of the user page, ticket booking and billing.</p>
-                <ul class="job-list">
-                  <li>Refactored the flight booking flow end to end with redux-saga.</li>
-                  <li>Built components for the brand's component library (Storybook).</li>
-                  <li>Took part in code review and architecture discussions.</li>
-                </ul>
-              </article>
-
-              <article class="job" data-scene="builder">
-                <h3 class="job-co"><a href="https://loyalty.bms.group" rel="noopener">BMSGroup</a></h3>
-                <div class="job-role">Frontend Developer</div>
-                <div class="job-when"><span>JAN 2018 → JAN 2019</span><i>1 yr 1 mo</i><em>Saint Petersburg</em></div>
-                <p class="job-impact">Internal analytics and branding tools, plus an automated site generator.</p>
-                <ul class="job-list">
-                  <li>Built internal analytics and branding tools with Vue.js and Node.js.</li>
-                  <li>Built a generator that produced a full client brand website on demand from a WhatsApp message.</li>
-                </ul>
+              <article class="job job-earlier" data-scene="globe">
+                <h3 class="job-co">Earlier <span>/ 2018 – 2021</span></h3>
+                <div class="job-role">Four roles in Saint Petersburg, from first job to senior</div>
+                <div class="earlier">
+                <section class="mini" data-scene="globe" data-scene-hover>
+                  <h4 class="mini-co"><a href="https://monopoly.online" rel="noopener">Fortis</a></h4>
+                  <div class="mini-when"><b>Senior Front-End Engineer</b><span>APR 2020 → SEP 2021 · 1 yr 6 mo</span></div>
+                  <p class="mini-impact">Main development company behind monopoly.online, Russia's largest online logistics platform.</p>
+                  <ul class="mini-list">
+                    <li>Built new cargo-tracking, document-management and hauling-auction applications.</li>
+                    <li>Implemented a secure document-signing protocol.</li>
+                    <li>Co-founded the brand's UI component library.</li>
+                    <li>Mentored and onboarded junior developers.</li>
+                  </ul>
+                </section>
+                <section class="mini" data-scene="brain" data-scene-hover>
+                  <h4 class="mini-co"><a href="https://studybay.com" rel="noopener">Studybay</a></h4>
+                  <div class="mini-when"><b>Senior Frontend Developer</b><span>OCT 2019 → APR 2020 · 7 mo</span></div>
+                  <p class="mini-impact">EdTech platform. Modernized the frontend stack and its build pipeline.</p>
+                  <ul class="mini-list">
+                    <li>Replaced Gulp with a new webpack setup: builds ~300% faster.</li>
+                    <li>Ported the legacy Backbone app to React.</li>
+                    <li>Redesigned the landing page and core parts of the internal platform.</li>
+                    <li>Introduced CI/CD with e2e and unit tests.</li>
+                  </ul>
+                </section>
+                <section class="mini" data-scene="flight" data-scene-hover>
+                  <h4 class="mini-co"><a href="https://kupibilet.ru" rel="noopener">Kupibilet</a></h4>
+                  <div class="mini-when"><b>Frontend Developer</b><span>JAN 2019 → OCT 2019 · 10 mo</span></div>
+                  <p class="mini-impact">Flight booking. Delivered a full redesign of the user page, ticket booking and billing.</p>
+                  <ul class="mini-list">
+                    <li>Refactored the flight booking flow end to end with redux-saga.</li>
+                    <li>Built components for the brand's component library (Storybook).</li>
+                    <li>Took part in code review and architecture discussions.</li>
+                  </ul>
+                </section>
+                <section class="mini" data-scene="builder" data-scene-hover>
+                  <h4 class="mini-co"><a href="https://loyalty.bms.group" rel="noopener">BMSGroup</a></h4>
+                  <div class="mini-when"><b>Frontend Developer</b><span>JAN 2018 → JAN 2019 · 1 yr 1 mo</span></div>
+                  <p class="mini-impact">Internal analytics and branding tools, plus an automated site generator.</p>
+                  <ul class="mini-list">
+                    <li>Built internal analytics and branding tools with Vue.js and Node.js.</li>
+                    <li>Built a generator that produced a full client brand website on demand from a WhatsApp message.</li>
+                  </ul>
+                </section>
+                </div>
               </article>
             </div>
           </div>
@@ -417,13 +413,14 @@
           <span class="sec-meta">// ls ~/tools</span>
         </header>
         <div class="stack">
-          <div class="stack-row"><span class="stack-k">core</span><ul class="tags big"><li>TypeScript</li><li>JavaScript</li><li>Dart</li><li>Swift</li></ul><ul class="tags"><li>Python</li><li>Go</li></ul></div>
-          <div class="stack-row"><span class="stack-k">ui</span><ul class="tags"><li>React</li><li>Vue</li><li>Svelte</li><li>Solid</li><li>MobX</li><li>Redux</li><li>redux-saga</li><li>Zustand</li><li>Tailwind</li><li>Radix / shadcn</li><li>Styled Components</li></ul></div>
+          <p class="stack-legend" aria-hidden="true"><span class="t1">daily</span><span>comfortable</span><span class="t3">have used</span></p>
+          <div class="stack-row"><span class="stack-k">core</span><ul class="tags"><li class="t1">TypeScript</li><li class="t1">JavaScript</li><li>Go</li><li>Swift</li><li>Dart</li><li class="t3">Python</li></ul></div>
+          <div class="stack-row"><span class="stack-k">ui</span><ul class="tags"><li class="t1">React</li><li class="t1">MobX</li><li class="t1">Tailwind</li><li class="t1">Radix / shadcn</li><li>Svelte</li><li>Solid</li><li class="t3">Vue</li><li class="t3">Redux</li><li class="t3">redux-saga</li><li class="t3">Zustand</li><li class="t3">Styled Components</li></ul></div>
           <div class="stack-row"><span class="stack-k">mobile</span><ul class="tags"><li>React Native</li><li>Expo</li><li>Flutter</li><li>iOS (Swift)</li></ul></div>
-          <div class="stack-row"><span class="stack-k">browser</span><ul class="tags"><li>Web Workers</li><li>CompressionStream</li><li>MutationObserver</li><li>Proxy</li><li>BroadcastChannel</li><li>Canvas</li><li>WebGL2</li><li>WebGPU</li><li>IndexedDB</li><li>PWA</li><li>WebRTC</li><li>Chrome MV3</li></ul></div>
-          <div class="stack-row"><span class="stack-k">tooling</span><ul class="tags"><li>Vite</li><li>Parcel</li><li>Webpack</li><li>esbuild</li><li>Bun</li><li>Jest</li><li>Vitest</li><li>Playwright</li><li>ESLint</li><li>GitHub Actions</li><li>Docker</li><li>Linear</li></ul></div>
-          <div class="stack-row"><span class="stack-k">server</span><ul class="tags"><li>Node</li><li>Express</li><li>Koa</li><li>FastAPI</li><li>ClickHouse</li><li>Kafka</li><li>OpenTelemetry</li><li>ffmpeg</li></ul></div>
-          <div class="stack-row"><span class="stack-k">ai</span><ul class="tags"><li>Claude Code</li><li>OpenAI Codex</li><li>Cursor</li><li>opencode</li><li>pi</li><li>MCP</li><li>Ollama</li><li>Copilot</li><li>CodeRabbit</li><li>Greptile</li><li>transformers.js</li><li>llama.cpp</li><li>on-device embeddings</li></ul></div>
+          <div class="stack-row"><span class="stack-k">browser</span><ul class="tags"><li class="t1">Web Workers</li><li class="t1">MutationObserver</li><li class="t1">CompressionStream</li><li class="t1">Proxy</li><li class="t1">Canvas</li><li>BroadcastChannel</li><li>IndexedDB</li><li>Chrome MV3</li><li>WebGL2</li><li>PWA</li><li class="t3">WebGPU</li><li class="t3">WebRTC</li></ul></div>
+          <div class="stack-row"><span class="stack-k">tooling</span><ul class="tags"><li class="t1">Vite</li><li class="t1">Bun</li><li class="t1">Playwright</li><li class="t1">GitHub Actions</li><li class="t1">Linear</li><li>esbuild</li><li>Vitest</li><li>Jest</li><li>ESLint</li><li>Docker</li><li class="t3">Parcel</li><li class="t3">Webpack</li></ul></div>
+          <div class="stack-row"><span class="stack-k">server</span><ul class="tags"><li class="t1">Node</li><li>Express</li><li class="t3">ClickHouse</li><li class="t3">Kafka</li><li class="t3">OpenTelemetry</li><li class="t3">ffmpeg</li><li class="t3">Koa</li><li class="t3">FastAPI</li></ul></div>
+          <div class="stack-row"><span class="stack-k">ai</span><ul class="tags"><li class="t1">Claude Code</li><li class="t1">MCP</li><li>OpenAI Codex</li><li>Greptile</li><li>transformers.js</li><li>on-device embeddings</li><li class="t3">Cursor</li><li class="t3">opencode</li><li class="t3">pi</li><li class="t3">Ollama</li><li class="t3">Copilot</li><li class="t3">CodeRabbit</li><li class="t3">llama.cpp</li></ul></div>
           <div class="stack-row"><span class="stack-k">languages</span><ul class="tags"><li>English · professional</li><li>Russian · native</li><li>French · elementary</li></ul></div>
         </div>
       </div>
