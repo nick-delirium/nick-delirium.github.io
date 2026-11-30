@@ -3,6 +3,7 @@
 // runs behind the cards.
 import { Renderer } from "./engine/renderer.js";
 import pipeline from "./scenes/pipeline.js";
+import { refreshStats } from "./stats.js";
 
 const $ = (s) => document.querySelector(s);
 const flowEl = $("#flow");
@@ -68,5 +69,6 @@ function start() {
   renderer.setScene(pipeline);
   spy();
 }
+refreshStats();
 // the glyph atlas needs the mono font, so wait for it (briefly)
 Promise.race([document.fonts?.load('12px "JetBrains Mono"'), new Promise((r) => setTimeout(r, 1500))]).then(start, start);

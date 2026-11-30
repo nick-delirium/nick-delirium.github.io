@@ -1,6 +1,7 @@
 import { Renderer } from "./engine/renderer.js";
 import { loadScene, SCENE_IDS } from "./scenes/index.js";
 import { initTerminal } from "./terminal.js";
+import { refreshStats } from "./stats.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -769,6 +770,7 @@ addEventListener("keydown", (e) => {
 
 /* ═════════════ start ═════════════ */
 fillDynamic();
+refreshStats();
 tickClock();
 setInterval(tickClock, 1000);
 apply();

@@ -2935,3 +2935,19 @@ button {
     display: none;
   }
 }
+
+/* a quoted number that just got fresher than the build's copy */
+.stat-fresh {
+  animation: stat-fresh 1.8s ease-out;
+}
+@keyframes stat-fresh {
+  from {
+    color: var(--main);
+    text-shadow: var(--glow-main);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat-fresh {
+    animation: none;
+  }
+}
