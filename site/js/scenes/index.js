@@ -50,7 +50,8 @@ const LOADERS = {
 
 const cache = new Map();
 
-export const SCENE_IDS = Object.keys(LOADERS);
+// pinnable scenes: the fish belong to the pond layer (pinning them would chase the hero's koi away)
+export const SCENE_IDS = Object.keys(LOADERS).filter((id) => id !== "fish");
 
 export async function loadScene(id) {
   if (!LOADERS[id]) return null;

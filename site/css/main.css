@@ -1105,12 +1105,12 @@ button {
   }
 }
 /* the grid's last tile: a quieter pointer to everything else */
-.card-more {
-  border-style: dashed;
-  background: transparent;
+.card-feature {
+  border-color: var(--main-a);
+  background: color-mix(in srgb, var(--main) 7%, var(--bg-2));
 }
-.card-more .card-name {
-  font-size: 17px;
+.card-feature .card-name a {
+  color: var(--main);
 }
 .redact {
   background: var(--fg);
@@ -1817,6 +1817,7 @@ button {
   }
 }
 .contact-line {
+  position: relative;
   display: grid;
   grid-template-columns: 110px 1fr auto;
   align-items: center;
@@ -1830,6 +1831,18 @@ button {
   font: inherit;
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.contact-line::after,
+.tk-card::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: calc(14px * 1.42);
+  height: 1px;
+  background: var(--line);
+  transform-origin: right top;
+  transform: rotate(-45deg) translateX(1px);
 }
 .contact-line:hover {
   border-color: var(--main);
@@ -2449,7 +2462,6 @@ button {
     display: none;
   }
   .card::after,
-  .card-more,
   .dive-link {
     display: none;
   }
@@ -2842,6 +2854,7 @@ button {
   min-height: calc(100svh - var(--top));
 }
 .tk-card {
+  position: relative;
   width: min(460px, 34vw);
   padding: 26px 28px 24px;
   border: 1px solid var(--line);

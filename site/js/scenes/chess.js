@@ -93,7 +93,7 @@ export default {
       fwd[2] * right[0] - fwd[0] * right[2],
       fwd[0] * right[1] - fwd[1] * right[0],
     ];
-    const F = Math.min(cols * (wide ? 0.78 : 1.0), (rows / ax) * 1.5);
+    const F = Math.min(cols * (wide ? 0.78 : 0.84), (rows / ax) * 1.5);
     const cx = wide ? cols * 0.6 : cols * 0.5;
     const cy = portrait ? rows * 0.6 : rows * 0.55;
     const proj = (p) => {
