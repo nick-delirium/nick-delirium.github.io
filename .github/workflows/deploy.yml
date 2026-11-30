@@ -1,7 +1,10 @@
 name: Deploy site
 
 # Builds site/ and publishes it to https://nick-delirium.github.io/ (Pages source: GitHub Actions).
+# Also runs nightly, so the quoted numbers (contributor rank, npm downloads, stars) stay current.
 on:
+  schedule:
+    - cron: "23 4 * * *"
   push:
     branches: [main]
     paths:
@@ -31,6 +34,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # keeps the committed numbers if any source fails
+      - run: node tools/stats.mjs
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

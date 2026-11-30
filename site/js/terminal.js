@@ -1,9 +1,10 @@
 // Quake-style drop-down terminal: navigation, display settings, scenes and easter eggs.
 
+import { stats } from "./stats.js";
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const MAIL = ["nick.delirium", "proton.me"].join("@");
 const OS_VER = ((d) => `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, "0")}`)(new Date());
-const COMMITS = "2,874"; // openreplay/openreplay, Nov 2026
 const SECTIONS = ["whoami", "now", "experience", "projects", "stack", "edu", "offduty", "contact"];
 const LINKS = {
   github: "https://github.com/nick-delirium",
@@ -179,8 +180,8 @@ city    Paris, France (CET)`);
         `<span class="c-alt">Shell</span>    zsh + coffee`,
         `<span class="c-alt">Theme</span>    ${s.theme} · ${s.layout} · ${s.res}`,
         `<span class="c-alt">Langs</span>    en · ru · fr (basic)`,
-        `<span class="c-alt">Commits</span>  ${COMMITS} @ openreplay (#2 of 76)`,
-        `<span class="c-alt">npm</span>      1.8M dl/mo @openreplay/tracker`,
+        `<span class="c-alt">Commits</span>  ${stats.commits} @ openreplay (${stats.rank} of ${stats.contributors})`,
+        `<span class="c-alt">npm</span>      ${stats.npm} dl/mo @openreplay/tracker`,
         `<span class="c-alt">Hobbies</span>  EVE · sim racing · watches · anime`,
         `<span class="c-main">███</span><span class="c-alt">███</span><span class="c-hot">███</span><span class="c-dim">███</span>`,
       ];
@@ -280,7 +281,7 @@ city    Paris, France (CET)`);
       if ((sub === "i" || sub === "install") && pkg) {
         if (/delirium/.test(pkg)) {
           return print(`added <span class="c-main">1 senior engineer</span> in ${yearsSince(2018, 1)}
-0 vulnerabilities · ${COMMITS} commits audited
+0 vulnerabilities · ${stats.commits} commits audited
 run ${cmd("sudo hire delirium")} to finish setup`);
         }
         return print(`npm ERR! 404 '${esc(pkg)}' is not in this registry. try 'delirium'`);

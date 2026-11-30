@@ -6,6 +6,7 @@ import { minify } from "html-minifier-terser";
 import { readFile, writeFile, rm, mkdir, copyFile, readdir, stat, access } from "node:fs/promises";
 import { join, relative, dirname } from "node:path";
 import { gzipSync } from "node:zlib";
+import { stats } from "../site/js/stats.js";
 
 const SRC = "site";
 const OUT = "dist";
@@ -64,6 +65,11 @@ for (const page of pages) {
     if (!html.includes(from)) throw new Error(`build: "${from}" not found in ${page.html}`);
     html = html.replace(from, to);
   };
+  // the quoted numbers, as tools/stats.mjs last fetched them
+  html = html.replace(/(data-stat="(\w+)"[^>]*>)[^<]*/g, (m, open, key) => {
+    if (!(key in stats)) throw new Error(`build: unknown data-stat "${key}" in ${page.html}`);
+    return open + stats[key];
+  });
   const [cssRef, jsRef] = page.refs;
   swap(`href="${cssRef}"`, `href="${page.base}${css}"`);
   swap(`src="${jsRef}"`, `src="${page.base}${js}"`);
