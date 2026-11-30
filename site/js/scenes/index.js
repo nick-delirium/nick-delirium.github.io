@@ -40,6 +40,8 @@ const LOADERS = {
   sauron: () => import("./sauron.js"),
   llm: () => import("./llm.js"),
   pipeline: () => import("./pipeline.js"),
+  rewind: () => import("./rewind.js"),
+  bz: () => import("./bz.js"),
   fish: () => import("./fish.js"),
   hdd: () => import("./hdd.js"),
   aurora: () => import("./aurora.js"),
@@ -50,8 +52,10 @@ const LOADERS = {
 
 const cache = new Map();
 
-// pinnable scenes: the fish belong to the pond layer (pinning them would chase the hero's koi away)
-export const SCENE_IDS = Object.keys(LOADERS).filter((id) => id !== "fish");
+// pinnable scenes. Some scenes are single shared modules running in their own layer: the fish (the
+// pond) and the interlude bands; pinning one into the panel too would run it twice at once.
+const UNPINNABLE = new Set(["fish", "rewind", "bz"]);
+export const SCENE_IDS = Object.keys(LOADERS).filter((id) => !UNPINNABLE.has(id));
 
 export async function loadScene(id) {
   if (!LOADERS[id]) return null;

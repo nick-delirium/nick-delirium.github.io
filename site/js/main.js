@@ -119,6 +119,11 @@ function apply() {
   if (applied.res !== settings.res) renderer.setRes(settings.res);
   renderer.setOptions({ bloom: settings.bloom, lens: settings.lens, motion: settings.motion });
   pond.setOptions({ bloom: false, lens: false, motion: settings.motion });
+  for (const b of bands) {
+    if (!b.r) continue;
+    if (applied.theme !== settings.theme) b.r.setPalette(palette());
+    b.r.setOptions({ bloom: settings.bloom, lens: false, motion: settings.motion });
+  }
 
   const mark = (sel, key, val) =>
     $$(sel).forEach((b) => {
@@ -368,22 +373,60 @@ function setSpyScene(id) {
   else spyTimer = setTimeout(apply, 220);
 }
 
+/* ═════════════ interludes: full-width bands between sections ═════════════ */
+// Each band gets its own renderer, created the first time it comes near; it pauses itself offscreen.
+const bands = $$(".interlude").map((el) => ({ el, id: el.dataset.band, r: null }));
+function startBand(b) {
+  if (!b || b.r) return;
+  b.r = new Renderer(b.el.querySelector("canvas"), b.el.querySelector(".band-stage"), { cjk: false });
+  b.r.setRes(mobileMQ.matches ? "hi" : "med");
+  b.r.setOptions({ bloom: settings.bloom, lens: false, motion: settings.motion });
+  b.r.setPalette(palette());
+  loadScene(b.id).then((sc) => {
+    if (!sc) return;
+    sc.scroll = scrollY;
+    b.r.setScene(sc);
+  });
+}
+const bandIO = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) if (e.isIntersecting) startBand(bands.find((b) => b.el === e.target));
+  },
+  { rootMargin: "100% 0px" }
+);
+bands.forEach((b) => bandIO.observe(b.el));
+// bands run edge to edge: they step out of the content column, whichever layout it is in
+const bandLeft = () => root.style.setProperty("--content-left", $("#content").getBoundingClientRect().left + "px");
+addEventListener("resize", bandLeft);
+
 /* ═════════════ first page: pond ↔ animation window ═════════════ */
 // While the first page fills the screen the window stays hidden and the pond runs. Scrolling past
 // ~45% of it opens the window and sends the fish off-screen; the pond stops once they're gone.
 // The last page is empty too, and the fish swim back in there with the whole screen to themselves.
 const endPage = $("#end");
-let heroMode = null, endMode = null, fishScene = null;
+let heroMode = null, endMode = null, bandMode = null, fishScene = null;
 function updateHero() {
   const inHero = !pinScene && sections[0].getBoundingClientRect().bottom > innerHeight * 0.55;
   const atEnd = !pinScene && endPage.getBoundingClientRect().top < innerHeight * 0.5;
+  // a band filling most of the screen sends the animation window away, like the first page does
+  const inBand = !pinScene && bands.some((b) => {
+    const r = b.el.getBoundingClientRect();
+    return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > innerHeight * 0.45;
+  });
+  if (inBand !== bandMode) {
+    bandMode = inBand;
+    root.classList.toggle("band-mode", inBand);
+    renderer.suspended = heroMode || endMode || inBand;
+    renderer.kick(true);
+  }
+  for (const b of bands) if (b.r?.scene) b.r.scene.scroll = scrollY;
   if (inHero === heroMode && atEnd === endMode) return;
   heroMode = inHero;
   endMode = atEnd;
   const pondOn = inHero || atEnd;
   root.classList.toggle("hero-mode", inHero);
   root.classList.toggle("end-mode", atEnd);
-  renderer.suspended = pondOn;
+  renderer.suspended = pondOn || bandMode;
   renderer.kick(true);
   if (!fishScene) return;
   fishScene.flee = !pondOn;
@@ -782,6 +825,7 @@ const fontsReady = Promise.race([
   sleep(2200),
 ]);
 heroClear();
+bandLeft();
 fontsReady.then(() => {
   renderer.setPalette(palette());
   pond.setPalette(palette());
