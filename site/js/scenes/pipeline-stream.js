@@ -10,7 +10,9 @@
 //
 // It is one session, and it keeps pace with the reader: `L.gate` is the first stage the data may
 // not enter yet. Data piles up at that door and is let through when the reader opens the stage;
-// before the first stage nothing exists, and from the player on the whole pipeline loops.
+// before the first stage nothing exists, and from the player on the whole pipeline loops. What
+// waited at a door is let through with the timing it arrived with (a replay of its arrival), once
+// the stage has opened, so a stage that is read late still plays out in full.
 import { clamp, noise2, hash1, dotGlyph } from "../engine/util.js";
 
 // kinds: [hue, weight, message types]; hues index the theme hues, then the scene's extraHues (5, 6)
@@ -39,6 +41,8 @@ let storedQ = [], workerQ = [], wireQ = [];
 const storedPos = [];
 let pullT = 0, sendT = 0, lastLog = 0, emitAcc = 0, prevGate = 0;
 let waitQ = []; // dots queued at the door of the next, unopened stage
+let rel = null; // the door that just opened: { t0, a0, k }, its queue leaves at t0 + (arrival - a0) * k
+const REPLAY_MAX = 10; // s: however long the queue took to build, it plays back within this
 const lanes = { n: [0, 0, 0, 0], members: [] }; // dots sitting in the batch lane bars
 const files = { n: [0, 0, 0], members: [] }; // dots sitting in the session file bars
 let seed = 7;
@@ -47,7 +51,8 @@ const rand = () => hash1(seed++);
 function alloc(n) {
   const f = () => new Float32Array(n);
   P = { n, x: f(), y: f(), vx: f(), vy: f(), u: f(), lane: f(), speed: f(), ox: f(), oy: f(), timer: f(),
-    mode: new Uint8Array(n), kind: new Uint8Array(n), stage: new Int8Array(n), pk: new Int32Array(n), slot: new Int32Array(n) };
+    mode: new Uint8Array(n), kind: new Uint8Array(n), stage: new Int8Array(n), pk: new Int32Array(n), slot: new Int32Array(n),
+    wt: new Float64Array(n) }; // wt: when it reached the door it waits at
   P.mode.fill(HIDDEN); // nothing exists until the session starts
   packets = [];
   storedQ = [];
@@ -249,10 +254,16 @@ export function stepStream(L, t, dt, input, focus, st) {
 
   /* the gate: data never runs ahead of the reader */
   if (gate < prevGate) prune(gate, L);
+  if (gate > prevGate) rel = releaseClock(gate, t);
   prevGate = gate;
-  // the door opened: whatever waited there streams in, a handful at a time
-  for (let k = 0; k < 12 && waitQ.length && P.stage[waitQ[0]] < gate; k++) {
-    const i = waitQ.shift();
+  // the door opened: once the stage has opened, what waited there comes in as it once arrived
+  const ready = focus < 0 || focus >= NS || L.rects[focus].open > 0.85;
+  if (rel && !ready) rel.t0 = t;
+  const due = (wt) => ready && (!rel || rel.t0 + (wt - rel.a0) * rel.k <= t);
+  for (let k = 0; k < 12 && waitQ.length; k++) {
+    const i = waitQ[0];
+    if (P.stage[i] >= gate || !due(P.wt[i])) break;
+    waitQ.shift();
     P.mode[i] = FLOW;
     enters(i, P.stage[i], L, st, t);
   }
@@ -299,7 +310,7 @@ export function stepStream(L, t, dt, input, focus, st) {
       }
     } else if (pk.state === "moving") {
       if (pk.waiting) {
-        if (pk.stage + 1 >= gate) continue;
+        if (pk.stage + 1 >= gate || !due(pk.wt)) continue;
         pk.waiting = false;
         pk.at = null;
       }
@@ -311,6 +322,7 @@ export function stepStream(L, t, dt, input, focus, st) {
       if (pk.u >= 1 && pk.stage + 1 >= gate && pk.stage + 1 < NS) {
         pk.u = 1;
         pk.waiting = true;
+        pk.wt = t;
       } else if (pk.u >= 1) {
         pk.u -= 1;
         pk.stage++;
@@ -319,13 +331,29 @@ export function stepStream(L, t, dt, input, focus, st) {
       }
     }
   }
-  // bricks waiting at the door line up after the queued dots
-  let wx = door.x + Math.ceil(waitQ.length / 8) * 0.5 + 2;
-  for (const pk of packets) {
-    if (!pk.waiting) continue;
-    const w = pk.cols * 0.5;
-    pk.at = [wx + w / 2, door.y + 1];
-    wx += w + 1.5;
+  // everything waits at its own door (a door that just opened keeps its queue until it has left):
+  // dots packed against it, bricks lined up after them, closing up if the row gets too long
+  const waitPos = [], doors = [], dotsAt = [];
+  for (const i of waitQ) {
+    const s = P.stage[i];
+    dotsAt[s] = (dotsAt[s] ?? 0) + 1;
+    waitPos[i] = dotsAt[s] - 1;
+    doors[s] ??= doorGeometry(L, s);
+  }
+  for (let s = 1; s < NS; s++) {
+    const waiting = packets.filter((pk) => pk.waiting && pk.stage + 1 === s);
+    if (!waiting.length) continue;
+    const d = (doors[s] ??= doorGeometry(L, s));
+    let wx = d.x + Math.ceil((dotsAt[s] ?? 0) / 8) * 0.5 + 2;
+    // (the last brick keeps its full width: only the steps between them shrink)
+    const last = waiting.at(-1).cols * 0.5;
+    const need = waiting.reduce((sum, pk) => sum + pk.cols * 0.5 + 1.5, 0) - last - 1.5;
+    const squeeze = Math.min(1, Math.max(0.15, (L.x1 - 2 - wx - last) / Math.max(1, need)));
+    for (const pk of waiting) {
+      const w = pk.cols * 0.5;
+      pk.at = [wx + w / 2, d.y + 1];
+      wx += (w + 1.5) * squeeze;
+    }
   }
   // the worker sends in order: the front of the queue leaves, the rest move up
   const wg = L.geo[3];
@@ -360,7 +388,7 @@ export function stepStream(L, t, dt, input, focus, st) {
   storedPos.length = 0;
   storedQ.forEach((i, q) => (storedPos[i] = q));
   const shelf = shelfGeometry(L);
-  if (gate > 7 && pullT <= 0 && storedQ.length >= 40) {
+  if (gate > 7 && ready && pullT <= 0 && storedQ.length >= 40) {
     pullT = storedQ.length > BLOCK * 4 ? 0.35 : 1.25;
     const take = storedQ.splice(0, BLOCK);
     const pk = newPacket("cargo", 32, { state: "leg", stage: 6, at: [shelf.x + shelf.blockW / 2, shelf.y + 1] });
@@ -371,8 +399,6 @@ export function stepStream(L, t, dt, input, focus, st) {
   st.shelved = Math.ceil(storedQ.length / BLOCK);
 
   /* particles */
-  const waitPos = [];
-  waitQ.forEach((i, q) => (waitPos[i] = q));
   const inside = input && input.inside;
   const mx = input?.x, my = input?.y;
   const R = 9;
@@ -404,6 +430,7 @@ export function stepStream(L, t, dt, input, focus, st) {
           // the next stage isn't open yet: queue at its door
           P.mode[i] = WAIT;
           P.stage[i] = s + 1;
+          P.wt[i] = t;
           waitQ.push(i);
           continue;
         }
@@ -418,9 +445,9 @@ export function stepStream(L, t, dt, input, focus, st) {
       continue;
     } else if (mode === WAIT) {
       // packed against the door, eight dots deep, growing to the right
-      const q = waitPos[i] ?? 0;
-      tx = door.x + Math.floor(q / 8) * 0.5 + 0.25;
-      ty = door.y + (q % 8) * 0.25 + 0.125;
+      const q = waitPos[i] ?? 0, d = doors[P.stage[i]] ?? door;
+      tx = d.x + Math.floor(q / 8) * 0.5 + 0.25;
+      ty = d.y + (q % 8) * 0.25 + 0.125;
       k = 55;
       c = 12;
       calm = true;
@@ -558,6 +585,15 @@ function doorGeometry(L, gate) {
   const prev = L.rects[s - 1];
   const x = L.bus + 2, y = prev.y + prev.h;
   return { x, y, cap: Math.max(64, Math.floor((L.x1 - 4 - x) * 2 * 8 * 0.8)) };
+}
+
+/** a door opened: replay its queue's arrivals from now, squeezed if they took longer than REPLAY_MAX */
+function releaseClock(gate, t) {
+  let a0 = Infinity, a1 = -Infinity;
+  for (const i of waitQ) if (P.stage[i] < gate) (a0 = Math.min(a0, P.wt[i])), (a1 = Math.max(a1, P.wt[i]));
+  for (const pk of packets) if (pk.waiting && pk.stage + 1 < gate) (a0 = Math.min(a0, pk.wt)), (a1 = Math.max(a1, pk.wt));
+  if (a0 === Infinity) return null;
+  return { t0: t, a0, k: Math.min(1, REPLAY_MAX / Math.max(1e-3, a1 - a0)) };
 }
 
 /** the reader went back up: data that had got further than the open stage is withdrawn */
