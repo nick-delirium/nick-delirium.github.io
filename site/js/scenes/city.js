@@ -8,7 +8,7 @@ const LAYERS = [
   { speed: 9, hmin: 0.14, hmax: 0.44, wmin: 10, wmax: 22, gmax: 10, body: 0, lit: 0.34, hues: [HUE.main, HUE.white, HUE.main, HUE.hot] },
 ];
 const SIGNS = ["NOODLES", "HOTEL", "RAMEN", "24H", "OPEN", "CLINIC", "ARCADE", "SAKE", "DATA", "BAR", "REPLAY", "NEON"];
-const BOARD = ["NIKITA.MELNIKOV", "FRONTEND // R&D", "OPENREPLAY.COM", "PARIS  2026", "SYS.ONLINE"];
+const BOARD = ["DELIRIUM", "FRONTEND // R&D", "OPENREPLAY.COM", "PARIS  2026", "SYS.ONLINE"];
 
 let layers, drops, cars, R, flash, bolt, nextFlash;
 
