@@ -109,7 +109,7 @@ export function initTerminal(ctx) {
         ["res [level]", "ultra · hi · med · lo"],
         ["fx <name> [on|off]", "crt · bloom · glitch · lens · motion"],
         ["scene [id|off]", "pin an animation (try: scenes)"],
-        ["print", "print / save the CV as PDF"],
+        ["cv", "the CV as plain text"],
         ["sudo hire delirium", "you know you want to"],
         ["clear · history · date · reboot · exit", ""],
       ];
@@ -129,7 +129,7 @@ Calm, curious, allergic to slow code. Into AI, LLMs and cyberpunk.`);
       }
       if (a) return print(`ls: ${esc(a)}: try ${cmd("ls projects")}`);
       const long = args.includes("-la") || args.includes("-l") || args.includes("-al");
-      const items = [...SECTIONS.map((s) => [s + "/", "c-alt", `cd ${s}`]), ["cv.txt", "c-main", "cat cv.txt"], ["cv.pdf", "c-main", "print"], ["secrets.txt", "c-hot", "cat secrets.txt"]];
+      const items = [...SECTIONS.map((s) => [s + "/", "c-alt", `cd ${s}`]), ["cv.txt", "c-main", "cat cv.txt"], ["secrets.txt", "c-hot", "cat secrets.txt"]];
       print(
         long
           ? items.map(([n, c, k]) => `<span class="c-dim">${n.endsWith("/") ? "drwxr-xr-x" : "-rw-r--r--"}  visitor  </span><a href="#" data-cmd="${k}" class="${c}">${n}</a>`).join("\n")
@@ -156,7 +156,6 @@ city    Paris, France (CET)`);
       if (a === "secrets.txt") return print(`<span class="c-hot">1.</span> the bee farm is real. someday.
 <span class="c-hot">2.</span> my GitHub bio is a plan, not a joke.
 <span class="c-hot">3.</span> ${cmd("bees")}`);
-      if (a === "cv.pdf") return print(`cat: cv.pdf: binary file · run ${cmd("print")} instead`);
       if (a === "cv.txt") {
         // the build writes it; the dev server has none
         fetch("cv.txt")
@@ -242,10 +241,6 @@ city    Paris, France (CET)`);
     sys() {
       toggle(false);
       ctx.openSys();
-    },
-    print() {
-      toggle(false);
-      setTimeout(ctx.printCV, 250);
     },
     clear() {
       out.innerHTML = "";
@@ -359,7 +354,7 @@ one day this profile will be abandoned for a bee farm. ${cmd("scene off", "(rele
     nano: C.vim,
     emacs: C.vim,
     about: C.whoami,
-    cv: C.print,
+    cv: () => C.cat(["cv.txt"]),
     hello: () => print("hi! try " + cmd("whoami") + " or " + cmd("help")),
     hi: () => print("hello! try " + cmd("whoami") + " or " + cmd("help")),
     ssh: () => print("ssh: connection refused. try email instead: " + cmd("cat contact")),

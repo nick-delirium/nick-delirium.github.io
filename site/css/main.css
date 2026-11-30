@@ -694,9 +694,12 @@ button {
   max-width: 780px;
 }
 @media (min-width: 900px) and (min-height: 600px) {
+  /* the page scrolls freely; only inside the experience slider does every scroll land on a role */
   html {
-    scroll-snap-type: y mandatory;
     scroll-padding-top: 0;
+  }
+  html.snap-steps {
+    scroll-snap-type: y mandatory;
   }
   .page {
     scroll-snap-align: start;
@@ -1500,7 +1503,7 @@ button {
 }
 
 /* pinned: the section is n screens tall, the slider sticks and scroll picks the role */
-@media (min-width: 900px) and (min-height: 600px) {
+@media (min-width: 900px) and (min-height: 740px) {
   .exp {
     display: block;
     padding: 0;
@@ -1530,7 +1533,7 @@ button {
   }
 }
 /* laptop heights: denser type so the longest role (OpenReplay) still fits one screen */
-@media (min-width: 900px) and (min-height: 600px) and (max-height: 1000px) {
+@media (min-width: 900px) and (min-height: 740px) and (max-height: 1000px) {
   .job-impact {
     font-size: 15px;
     margin: 10px 0 12px;
@@ -1557,7 +1560,7 @@ button {
     line-height: 1.42;
   }
 }
-@media (min-width: 900px) and (min-height: 600px) and (max-height: 820px) {
+@media (min-width: 900px) and (min-height: 740px) and (max-height: 820px) {
   .exp-pin {
     padding-top: calc(var(--top) + 4px);
     padding-bottom: 2vh;
@@ -1627,7 +1630,7 @@ button {
   }
 }
 /* 720px-tall laptops: the earlier roles keep their bullets and drop the one-line company intros */
-@media (min-width: 900px) and (min-height: 600px) and (max-height: 760px) {
+@media (min-width: 900px) and (min-height: 740px) and (max-height: 760px) {
   .mini-impact {
     display: none;
   }
@@ -1958,6 +1961,9 @@ button {
   flex: 1;
   overflow: hidden;
 }
+.boot-log span {
+  white-space: nowrap;
+}
 .boot-log .ok {
   color: var(--alt);
 }
@@ -2266,259 +2272,6 @@ button {
   }
 }
 
-.print-only {
-  display: none;
-}
-
-/* ═════════════ print: a clean, classic CV ═════════════ */
-@media print {
-  @page {
-    margin: 14mm;
-  }
-  :root,
-  html {
-    background: #fff !important;
-    color-scheme: light !important;
-    --bg: #fff;
-    --bg-2: #fff;
-    --fg: #111;
-    --fg-dim: #444;
-    --fg-mute: #666;
-    --main: #111;
-    --alt: #0645ad;
-    --hot: #b00020;
-    --line: #ccc;
-    --line-2: #ddd;
-  }
-  body {
-    background: #fff;
-    color: #111;
-    font: 10.5pt/1.45 "Chakra Petch", system-ui, sans-serif;
-  }
-  body::before,
-  .topbar,
-  #viz,
-  .sys,
-  .term,
-  .toast,
-  .crt,
-  #boot,
-  .hero-foot,
-  .hero-role,
-  .status,
-  .scroll-cue,
-  .skip,
-  .hero-name,
-  #now,
-  .job-dive,
-  .cl-go,
-  .cl-copy,
-  .tool-nav,
-  #offduty,
-  #edu .lead,
-  .entry-redacted,
-  #contact .lead,
-  #btn-term3,
-  .foot,
-  .sec-meta,
-  .exp-rail,
-  .exp-ctrl,
-  .exp-snap {
-    display: none !important;
-  }
-  #content,
-  [data-layout] #content {
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: none !important;
-  }
-  .page,
-  .exp,
-  .exp-pin {
-    display: block !important;
-    min-height: 0 !important;
-    height: auto !important;
-    position: static !important;
-    padding: 0 0 6pt !important;
-    margin: 0 !important;
-  }
-  .page-inner,
-  [data-layout="bg"] .page-inner {
-    max-width: none !important;
-    padding: 0 !important;
-    background: none !important;
-    border: 0 !important;
-    clip-path: none !important;
-    backdrop-filter: none !important;
-  }
-  .print-only {
-    display: block;
-  }
-  .print-id {
-    font: 10pt var(--mono);
-    margin: 0 0 4pt;
-  }
-  .print-id b {
-    display: block;
-    font: 700 24pt/1.1 var(--sans);
-    margin-bottom: 2pt;
-  }
-  .hero-role {
-    margin: 4pt 0;
-  }
-  .hero-pitch {
-    margin: 4pt 0;
-    max-width: none;
-  }
-  .sec-head {
-    margin: 12pt 0 6pt;
-    padding-bottom: 3pt;
-  }
-  .sec-head::after {
-    display: none;
-  }
-  .sec-title {
-    font-size: 13pt;
-  }
-  .lead {
-    margin: 0 0 6pt;
-  }
-  .exp-body {
-    display: block;
-  }
-  .exp-slides {
-    display: block;
-  }
-  .exp-slides > .job {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-    margin-bottom: 9pt;
-    break-inside: avoid;
-  }
-  .exp-slides > .job:first-child {
-    break-inside: auto;
-  }
-  .job-list li {
-    break-inside: avoid;
-  }
-  .earlier {
-    grid-template-columns: 1fr 1fr;
-    gap: 2pt 14pt;
-  }
-  .mini {
-    break-inside: avoid;
-    border: 0;
-    padding: 4pt 0 0;
-  }
-  .mini-co {
-    font-size: 11.5pt;
-  }
-  .mini-list li {
-    font-size: 9.5pt;
-  }
-  .job-co {
-    font-size: 13pt;
-  }
-  .job-impact {
-    border: 0;
-    padding: 0;
-    margin: 2pt 0;
-  }
-  .job-list li {
-    margin: 1pt 0;
-    font-size: 10pt;
-  }
-  .cards {
-    display: block;
-  }
-  .card {
-    display: block;
-    clip-path: none;
-    border: 0;
-    background: none;
-    padding: 2pt 0;
-    break-inside: avoid;
-    transform: none !important;
-  }
-  .card-name,
-  .card-desc,
-  .card-meta {
-    display: inline;
-  }
-  .card-name::after {
-    content: " · ";
-    font-weight: 400;
-  }
-  .card-desc {
-    font-size: 10pt;
-  }
-  .card-meta {
-    margin-left: 6pt;
-    padding: 0;
-    border: 0;
-    font-size: 8pt;
-  }
-  .card-meta .state,
-  .state::before,
-  .card-name a::before {
-    display: none;
-  }
-  .card::after,
-  .dive-link {
-    display: none;
-  }
-  .card-name {
-    font-size: 10.5pt;
-  }
-  .timeline-log li {
-    padding: 2pt 0;
-    break-inside: avoid;
-  }
-  .timeline-log p {
-    font-size: 9.5pt;
-  }
-  .entry {
-    grid-template-columns: 1fr auto;
-    grid-template-areas: "name meta" "body body";
-    gap: 2pt 12pt;
-    padding: 5pt 0;
-    break-inside: avoid;
-  }
-  .entry-name {
-    font-size: 12pt;
-  }
-  .facts {
-    margin: 4pt 0 8pt;
-  }
-  .tags li {
-    border: 0;
-    padding: 0 6pt 0 0;
-    font-size: 8.5pt;
-  }
-  .stack-row {
-    padding: 2pt 0;
-    border: 0;
-  }
-  .contact-line {
-    clip-path: none;
-    border: 0;
-    padding: 2pt 0;
-  }
-  #edu,
-  #contact {
-    break-inside: avoid;
-  }
-  .sec-head {
-    break-after: avoid;
-  }
-  a,
-  .hero-pitch a {
-    color: #111;
-    background: none;
-  }
-}
-
 /* HUD as header/footer strips (split + window), so scene labels stay visible */
 [data-layout="split"] .viz-hud,
 [data-layout="window"] .viz-hud {
@@ -2682,11 +2435,6 @@ button {
 .hero-mode[data-layout="window"] #viz {
   transform: translateY(-18px) scale(0.97);
 }
-@media print {
-  #pond {
-    display: none !important;
-  }
-}
 /* background layout (and phones): while the pond shows, the hero card lets the fish through */
 [data-layout="bg"] .hero .page-inner {
   transition: background 0.6s;
@@ -2720,12 +2468,6 @@ button {
   min-height: 100vh;
   min-height: 100svh;
 }
-@media print {
-  .end-page {
-    display: none !important;
-  }
-}
-
 /* ═════════════ sensor bleed: titles split their colours while the ASCII smears ═════════════ */
 .bleeding .sec-title,
 .bleeding .hero-name {
@@ -2931,13 +2673,16 @@ button {
     align-items: flex-end;
     padding-bottom: 3vh;
   }
-  .tk-intro {
-    align-items: center;
-    padding-bottom: 0;
-  }
   .tk-card {
     width: 100%;
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    background: color-mix(in srgb, var(--bg) 97%, transparent);
+  }
+  /* a scroll that ends near a step lets its card come to rest at the bottom, under the pipeline */
+  html:has(.page-tracker) {
+    scroll-snap-type: y proximity;
+  }
+  .tk-step {
+    scroll-snap-align: end;
   }
   .tk-crumb {
     display: none;
@@ -2946,12 +2691,6 @@ button {
     justify-content: space-between;
   }
 }
-@media print {
-  .page-tracker #flow {
-    display: none;
-  }
-}
-
 /* a quoted number that just got fresher than the build's copy */
 .stat-fresh {
   animation: stat-fresh 1.8s ease-out;
@@ -3009,10 +2748,5 @@ button {
 @media (max-width: 860px) {
   .interlude {
     height: 46svh;
-  }
-}
-@media print {
-  .interlude {
-    display: none !important;
   }
 }

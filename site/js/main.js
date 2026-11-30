@@ -161,7 +161,8 @@ function setupExperience() {
   const prev = $('.exp-btn[data-step="-1"]');
   const next = $('.exp-btn[data-step="1"]');
   const counter = $("#exp-i");
-  const pinned = matchMedia("(min-width: 900px) and (min-height: 600px)");
+  // the longest role needs about 730px: below that the slider flows instead of pinning
+  const pinned = matchMedia("(min-width: 900px) and (min-height: 740px)");
   const n = slides.length;
   let idx = -1;
 
@@ -186,6 +187,12 @@ function setupExperience() {
       if (k === i) b.setAttribute("aria-current", "step");
       else b.removeAttribute("aria-current");
     });
+    // phones: the rail is a row that scrolls sideways; bring the current role to its middle
+    const bar = rail[i]?.closest(".exp-rail");
+    if (bar && bar.scrollWidth > bar.clientWidth) {
+      const br = rail[i].getBoundingClientRect(), r = bar.getBoundingClientRect();
+      bar.scrollTo({ left: bar.scrollLeft + br.left - r.left - (r.width - br.width) / 2, behavior: settings.motion ? "smooth" : "auto" });
+    }
     counter.textContent = String(i + 1).padStart(2, "0");
     prev.disabled = i === 0;
     next.disabled = i === n - 1;
@@ -284,9 +291,11 @@ function setupExperience() {
   addEventListener("keydown", (e) => NAV_KEYS.has(e.key) && suppress(1600));
   document.addEventListener("focusin", () => suppress(1200));
   const sync = () => {
-    if (!pinned.matches) return;
+    if (!pinned.matches) return void root.classList.remove("snap-steps");
     rubber();
     const r = section.getBoundingClientRect();
+    // inside the slider every scroll lands on a role; elsewhere the page scrolls freely
+    root.classList.toggle("snap-steps", r.top <= 1 && r.bottom >= innerHeight - 1);
     set(Math.round(clamp(-r.top / innerHeight, 0, n - 1)));
   };
   const inView = () => {
@@ -324,11 +333,16 @@ const exp = setupExperience();
 /* ═════════════ scenes: scroll-spy, hover, pin ═════════════ */
 let spyScene = $("main > section")?.dataset.scene, hoverScene = null, pinScene = null, currentId = null;
 
+// scenes shared with another page get set up for the animation window here: the tracker diagram
+// runs its end-to-end loop, in cells big enough to read its labels
+const WINDOW_SETUP = { pipeline: { focus: 8, res: "med" } };
+
 async function show(id) {
   if (!id || id === currentId) return;
   currentId = id;
   const scene = await loadScene(id);
   if (currentId !== id || !scene) return;
+  Object.assign(scene, WINDOW_SETUP[id]);
   renderer.setScene(scene);
   showName(scene);
   hud.classList.remove("switch");
@@ -404,7 +418,7 @@ addEventListener("resize", bandLeft);
 // ~45% of it opens the window and sends the fish off-screen; the pond stops once they're gone.
 // The last page is empty too, and the fish swim back in there with the whole screen to themselves.
 const endPage = $("#end");
-let heroMode = null, endMode = null, bandMode = null, fishScene = null;
+let heroMode = null, endMode = null, bandMode = null, fishScene = null, heroTop = 0;
 function updateHero() {
   const inHero = !pinScene && sections[0].getBoundingClientRect().bottom > innerHeight * 0.55;
   const atEnd = !pinScene && endPage.getBoundingClientRect().top < innerHeight * 0.5;
@@ -444,6 +458,7 @@ function updateHero() {
 }
 loadScene("fish").then((scene) => {
   fishScene = scene;
+  scene.top = heroTop;
   scene.onGone = () => {
     if (heroMode || endMode) return;
     pondEl.classList.add("gone");
@@ -716,6 +731,9 @@ function heroClear() {
     right = Math.max(right, range.getBoundingClientRect().right);
   }
   root.style.setProperty("--hero-clear", Math.round(right) + "px");
+  const facts = $(".hero .facts");
+  heroTop = mobileMQ.matches && facts ? (facts.getBoundingClientRect().bottom + scrollY) / innerHeight : 0;
+  if (fishScene) fishScene.top = heroTop;
 }
 addEventListener("resize", heroClear);
 
@@ -733,19 +751,6 @@ document.addEventListener("pointerdown", (e) => !topbar.contains(e.target) && to
 const clockEl = $("#clock");
 const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const tickClock = () => (clockEl.textContent = fmt.format(new Date()));
-
-function printCV() {
-  window.print();
-}
-// the real name only exists in the printed / saved CV, never in the page text or metadata
-const PRINT_NAME = "TmlraXRhIE1lbG5pa292";
-addEventListener("beforeprint", () => {
-  $$(".js-print-name").forEach((el) => (el.textContent = atob(PRINT_NAME)));
-});
-addEventListener("afterprint", () => {
-  $$(".js-print-name").forEach((el) => (el.textContent = "delirium"));
-});
-$("#btn-print").addEventListener("click", printCV);
 
 /* ═════════════ terminal + keys ═════════════ */
 /* ═════════════ sensor bleed ═════════════ */
@@ -782,7 +787,6 @@ const term = initTerminal({
   pin,
   sceneIds: SCENE_IDS,
   toast,
-  printCV,
   boot: () => boot(true),
   themes: THEMES,
   layouts: LAYOUTS,

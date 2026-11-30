@@ -34,6 +34,7 @@ function spy() {
   }
   if (focus !== pipeline.focus) {
     pipeline.focus = focus;
+    pipeline.regionY = regionY();
     // still mode: run the scene forward so the stage has finished opening, then draw once
     if (!motion) renderer.prewarm();
     renderer.kick(true);
@@ -55,8 +56,14 @@ addEventListener(
   },
   { passive: true }
 );
-// phones: the pipeline takes the top half, the text card sits at the bottom
-const regionY = () => (wide.matches ? [0, 1] : [0, 0.56]);
+// phones: the text card rests at the bottom of its step; the pipeline takes the space above it
+function regionY() {
+  if (wide.matches) return [0, 1];
+  const step = steps.find((s) => +s.dataset.focus === pipeline.focus) || steps[0];
+  const card = step.querySelector(".tk-card");
+  const top = innerHeight * 0.97 - (card ? card.offsetHeight : 0) - 12;
+  return [0, Math.min(0.62, Math.max(0.36, top / innerHeight))];
+}
 addEventListener("resize", () => {
   pipeline.region = region();
   pipeline.regionY = regionY();

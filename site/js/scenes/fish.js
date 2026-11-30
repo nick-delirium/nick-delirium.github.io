@@ -24,6 +24,7 @@ const KINDS = [
   { glyphs: Array.from("§¶†‡±√∂∑∆∫≠≈≡∞※¤#%&@$*+=<>{}[]?!"), base: C.yellow, patch: C.black, cover: 0.18, fin: C.yellow, finRoot: C.black, line: C.yellow },
 ].map((k) => ({ ...k, ids: k.glyphs.map(G) }));
 
+let keepTop = 0;
 let openPond = false; // the last page: no text, so no keep-right zone
 let fish = [], ripples = [], motes = [], R, W = 1, Hp = 1, ax = 0.6, gone = false, seenShock = 0;
 const SX = new Float32Array(N), SY = new Float32Array(N), NX = new Float32Array(N), NY = new Float32Array(N);
@@ -145,7 +146,9 @@ function step(f, t, dt, input, flee) {
     // the text column is masked down behind the copy, so the keep-right zone stays narrow;
     // the right and bottom edges sit a little further in, so fish don't park in that corner
     const x0 = openPond ? m : Math.max(m, W > Hp * 1.6 ? W * 0.15 : wide ? W * 0.08 : 0);
-    const x1 = W - m - f.L * 0.3, y0 = m, y1 = Hp - m - f.L * 0.3;
+    // (phones: the top of the screen holds the hero text, so the water starts below it)
+    const x1 = W - m - f.L * 0.3, y1 = Hp - m - f.L * 0.3;
+    const y0 = openPond ? m : Math.max(m, Math.min(keepTop * Hp, y1 - f.L * 2));
     const look = f.L * 1.2;
     const lx = f.x + ch * look, ly = f.y + sh * look;
     const band = f.L * 0.35;
@@ -485,6 +488,7 @@ export default {
   extraHues: EXTRA_HUES,
   flee: false,
   open: false,
+  top: 0, // fraction of the height kept clear at the top (the hero text on phones)
   onGone: null,
   get school() {
     return fish; // for tests and tooling
@@ -498,9 +502,12 @@ export default {
     ax = S.ax;
     W = S.cols;
     Hp = S.rows / ax;
+    keepTop = this.top || 0;
     if (first || !fish.length) {
       const n = 3;
       fish = Array.from({ length: n }, (_, i) => spawn(i, false));
+      // phones: start in the water below the hero text
+      if (keepTop) for (const fi of fish) fi.y = keepTop * Hp + (fi.y / Hp) * (1 - keepTop) * Hp;
       // swim a little so the bodies start curved
       for (let s = 0; s < 120; s++) {
         for (const fi of fish) step(fi, s / 30, 1 / 30, { inside: false }, false);
@@ -522,6 +529,7 @@ export default {
 
   frame(f, t, dt, S, input) {
     openPond = !!this.open;
+    keepTop = this.top || 0;
     f.clear();
     // a fish leaving or arriving: hand the pond back to the page when empty, refill when asked
     if (!this.flee && gone) {

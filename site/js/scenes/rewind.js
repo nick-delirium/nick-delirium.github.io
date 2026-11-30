@@ -62,8 +62,17 @@ function nextWord() {
   // font pixels are square on screen: sites are 0.6 as wide as tall… per cell 2×2 sites keep the cell aspect
   const n = word.length, fw = n * 6 - 1;
   // font pixels in whole cells (2×2 sites), roughly square on screen (a cell is 0.6 as wide as tall)
-  const ky = Math.max(1, Math.min(Math.floor((H * 0.25) / 7), Math.floor((W * 0.4 * 0.6) / fw)));
-  const sy = 2 * ky, sx = 2 * Math.max(1, Math.round(ky / 0.6));
+  const syMax = 2 * Math.max(1, Math.floor((H * 0.25) / 7));
+  let sx, sy;
+  if (W >= 260) {
+    const ky = Math.max(1, Math.min(syMax / 2, Math.floor((W * 0.4 * 0.6) / fw)));
+    (sy = 2 * ky), (sx = 2 * Math.max(1, Math.round(ky / 0.6)));
+  } else {
+    // a narrow band (phones): the word fills the width, in pixels a little taller than square (a pixel
+    // may then straddle a cell, which the 2×2 sub-cell glyphs draw fine)
+    sx = Math.max(1, Math.floor((W * 0.94) / fw));
+    sy = Math.max(2, Math.min(syMax, Math.round(sx * 0.6 * 1.5)));
+  }
   const x0 = 2 * Math.floor((W - fw * sx) / 4), y0 = 2 * Math.floor((H - 7 * sy) / 4);
   const r = rng(1000 + st.word * 77);
   for (let k = 0; k < n; k++) {
