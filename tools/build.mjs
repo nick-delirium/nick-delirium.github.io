@@ -3,23 +3,38 @@
 // CSS is minified, the HTML is minified, and asset names carry content hashes for long-term caching.
 import { build } from "esbuild";
 import { minify } from "html-minifier-terser";
-import { readFile, writeFile, rm, mkdir, copyFile, readdir, stat } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { readFile, writeFile, rm, mkdir, copyFile, readdir, stat, access } from "node:fs/promises";
+import { join, relative, dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const SRC = "site";
 const OUT = "dist";
 const STATIC = ["favicon.svg", "og.png"];
+// Each page names how its HTML refers to the shared stylesheet and to its own script. Pages that
+// can be served from any depth (the 404 page, anything in a folder) use root-absolute paths.
+const PAGES = [
+  { html: "index.html", js: "js/main.js", refs: ["css/main.css", "js/main.js"], base: "" },
+  { html: "404.html", js: "js/notfound.js", refs: ["/css/main.css", "/js/notfound.js"], base: "/" },
+  { html: "tracker/index.html", js: "js/tracker.js", refs: ["/css/main.css", "/js/tracker.js"], base: "/" },
+];
+// fonts the first paint needs: worth a preload instead of waiting for the stylesheet
+const PRELOAD_FONTS = ["jetbrains-mono-400-latin", "chakra-petch-400-latin"];
+
+const exists = (p) => access(p).then(() => true, () => false);
+const pages = [];
+for (const p of PAGES) if (await exists(join(SRC, p.html))) pages.push(p);
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 
 const result = await build({
-  entryPoints: [join(SRC, "js/main.js"), join(SRC, "css/main.css")],
+  entryPoints: [...pages.map((p) => join(SRC, p.js)), join(SRC, "css/main.css")],
   outbase: SRC,
   outdir: join(OUT, "assets"),
   entryNames: "[dir]/[name]-[hash]",
   chunkNames: "js/chunks/[name]-[hash]",
+  assetNames: "fonts/[name]-[hash]",
+  loader: { ".woff2": "file" },
   bundle: true,
   splitting: true,
   format: "esm",
@@ -32,39 +47,53 @@ const result = await build({
 
 // map source entry → emitted file
 const emitted = {};
+const fonts = [];
 for (const [file, info] of Object.entries(result.metafile.outputs)) {
   if (info.entryPoint) emitted[info.entryPoint] = relative(OUT, file);
+  if (file.endsWith(".woff2")) fonts.push(relative(OUT, file));
 }
-const js = emitted[join(SRC, "js/main.js")];
 const css = emitted[join(SRC, "css/main.css")];
-if (!js || !css) throw new Error("build: entry outputs not found");
+if (!css) throw new Error("build: stylesheet output not found");
 
-let html = await readFile(join(SRC, "index.html"), "utf8");
-const swap = (from, to) => {
-  if (!html.includes(from)) throw new Error(`build: "${from}" not found in index.html`);
-  html = html.replace(from, to);
-};
-swap('href="css/main.css"', `href="${css}"`);
-swap('src="js/main.js"', `src="${js}"`);
-swap("</head>", `  <link rel="modulepreload" href="${js}" />\n</head>`);
-// compact the JSON-LD block (html-minifier leaves non-JS script types alone)
-html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (_, a, body, b) => a + JSON.stringify(JSON.parse(body)) + b);
+const htmlOut = {};
+for (const page of pages) {
+  const js = emitted[join(SRC, page.js)];
+  if (!js) throw new Error(`build: no output for ${page.js}`);
+  let html = await readFile(join(SRC, page.html), "utf8");
+  const swap = (from, to) => {
+    if (!html.includes(from)) throw new Error(`build: "${from}" not found in ${page.html}`);
+    html = html.replace(from, to);
+  };
+  const [cssRef, jsRef] = page.refs;
+  swap(`href="${cssRef}"`, `href="${page.base}${css}"`);
+  swap(`src="${jsRef}"`, `src="${page.base}${js}"`);
+  const preloads = PRELOAD_FONTS.map((name) => fonts.find((f) => new RegExp(`/${name}-[A-Z0-9]+\\.woff2$`).test(f)))
+    .filter(Boolean)
+    .map((f) => `  <link rel="preload" href="${page.base}${f}" as="font" type="font/woff2" crossorigin />\n`)
+    .join("");
+  swap("</head>", `${preloads}  <link rel="modulepreload" href="${page.base}${js}" />\n</head>`);
+  // compact the JSON-LD block (html-minifier leaves non-JS script types alone)
+  html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (_, a, body, b) => a + JSON.stringify(JSON.parse(body)) + b);
 
-html = await minify(html, {
-  collapseWhitespace: true,
-  conservativeCollapse: false,
-  removeComments: true,
-  removeRedundantAttributes: true,
-  removeScriptTypeAttributes: false,
-  useShortDoctype: true,
-  minifyCSS: true,
-  minifyJS: true,
-  sortAttributes: true,
-  sortClassName: true,
-});
-await writeFile(join(OUT, "index.html"), html);
+  html = await minify(html, {
+    collapseWhitespace: true,
+    conservativeCollapse: false,
+    removeComments: true,
+    removeRedundantAttributes: true,
+    removeScriptTypeAttributes: false,
+    useShortDoctype: true,
+    minifyCSS: true,
+    minifyJS: true,
+    sortAttributes: true,
+    sortClassName: true,
+  });
+  await mkdir(join(OUT, dirname(page.html)), { recursive: true });
+  await writeFile(join(OUT, page.html), html);
+  htmlOut[page.html] = { html, js };
+}
 
 for (const f of STATIC) await copyFile(join(SRC, f), join(OUT, f));
+await copyFile(join(SRC, "fonts/OFL.txt"), join(OUT, "assets/fonts/OFL.txt"));
 // GitHub Pages: skip Jekyll processing
 await writeFile(join(OUT, ".nojekyll"), "");
 
@@ -92,6 +121,7 @@ async function measure(dir) {
 const kb = (b) => (b / 1024).toFixed(1).padStart(7) + " KB";
 const src = await measure(SRC);
 const dst = await measure(OUT);
+const { html, js } = htmlOut["index.html"];
 const first = (await stat(join(OUT, js))).size + (await stat(join(OUT, css))).size + Buffer.byteLength(html);
 const firstGz =
   gzipSync(await readFile(join(OUT, js)), { level: 9 }).length +
@@ -99,7 +129,7 @@ const firstGz =
   gzipSync(html, { level: 9 }).length;
 
 console.log(`
-  built ${OUT}/  (${dst.n} text files)
+  built ${OUT}/  (${dst.n} text files, pages: ${pages.map((p) => p.html).join(", ")})
                     raw        gzip
   source     ${kb(src.raw)}  ${kb(src.gz)}
   build      ${kb(dst.raw)}  ${kb(dst.gz)}
