@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="night-city">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>How the tracker works · delirium</title>
+  <meta name="description" content="How the OpenReplay tracker records a web page and how the player replays it: capture, binary messages, batches, the Web Worker, ingest, storage and playback, animated in ASCII." />
+  <meta name="theme-color" content="#07080c" />
+  <link rel="canonical" href="https://nick-delirium.github.io/tracker/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="How the OpenReplay tracker works" />
+  <meta property="og:description" content="From a live page to a replay: the recording pipeline, stage by stage, animated in ASCII." />
+  <meta property="og:url" content="https://nick-delirium.github.io/tracker/" />
+  <meta property="og:image" content="https://nick-delirium.github.io/og.png?v=3" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <script>
+    // same saved theme as the rest of the site, applied before first paint
+    try {
+      const s = JSON.parse(localStorage.getItem("nd.settings") || "{}");
+      if (s.theme) document.documentElement.dataset.theme = s.theme;
+    } catch (e) {}
+  </script>
+</head>
+<body class="page-tracker">
+  <a class="skip" href="#tk-intro">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="delirium — home"><span class="brand-mark">◢</span><span class="brand-name">delirium</span></a>
+    <span class="tk-crumb">/ how the tracker works</span>
+    <div class="top-tools">
+      <a class="tool-btn" href="/#experience">back</a>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+  </header>
+
+  <div id="flow" aria-hidden="true"><canvas></canvas></div>
+
+  <main class="tk">
+    <section class="tk-step tk-intro" id="tk-intro" data-focus="-1">
+      <div class="tk-card">
+        <h1 class="tk-title">How an OpenReplay session gets recorded, and played back</h1>
+        <p class="tk-lede">The OpenReplay tracker turns a live web page into a stream of small binary messages, and the player turns that stream back into the page. This is the path between them, stage by stage.</p>
+        <ul class="facts tk-facts">
+          <li><b data-stat="npm">1.7M</b> tracker downloads a month</li>
+          <li><b>~79%</b> of tracker commits are mine</li>
+        </ul>
+        <p class="tk-hint">Scroll: the stage you're reading opens up on the right.</p>
+      </div>
+    </section>
+
+    <section class="tk-step" data-focus="0" aria-labelledby="tk-1">
+      <div class="tk-card">
+        <p class="tk-n">01</p>
+        <h2 id="tk-1">The page</h2>
+        <p>Recording starts in the visitor's browser. A <code>MutationObserver</code> sees every change to the DOM, event listeners catch clicks, inputs and scrolls, and Proxy wrappers record console and network calls without touching the app's own code.</p>
+        <p>Privacy is decided here: inputs and private text are masked before anything leaves the page, and <code>resanitize()</code> can mask more on the fly. Capturing network calls with payloads off costs about 65% less CPU than it used to.</p>
+      </div>
+    </section>
+
+    <section class="tk-step" data-focus="1" aria-labelledby="tk-2">
+      <div class="tk-card">
+        <p class="tk-n">02</p>
+        <h2 id="tk-2">Messages</h2>
+        <p>Every change becomes a small, typed message: <code>CreateElementNode</code>, <code>SetNodeAttribute</code>, <code>MouseClick</code>. Nodes are referred to by id rather than by their HTML, and an in-house CSS selector generator builds the selectors that identify what was clicked.</p>
+        <p>The work is scheduled with <code>requestIdleCallback</code>, so recording waits for the page to be idle instead of competing with its rendering.</p>
+      </div>
+    </section>
+
+    <section class="tk-step" data-focus="2" aria-labelledby="tk-3">
+      <div class="tk-card">
+        <p class="tk-n">03</p>
+        <h2 id="tk-3">Batches</h2>
+        <p>Messages are packed into versioned binary batches. Since tracker v18 a batch splits into lanes (player, assets, devtools, analytics), so each consumer reads only its own, and the player still reads every older version on its own.</p>
+      </div>
+    </section>
+
+    <section class="tk-step" data-focus="3" aria-labelledby="tk-4">
+      <div class="tk-card">
+        <p class="tk-n">04</p>
+        <h2 id="tk-4">The worker</h2>
+        <p>Compression and sending run in a Web Worker, off the main thread: batches are gzipped there and leave through a strict first-in, first-out sender.</p>
+        <p>Since v19 the worker also spots rage clicks, dead clicks, CPU spikes and memory pressure itself, a job that used to belong to the Go backend.</p>
+      </div>
+    </section>
+
+    <section class="tk-step" data-focus="4" aria-labelledby="tk-5">
+      <div class="tk-card">
+        <p class="tk-n">05</p>
+        <h2 id="tk-5">The wire</h2>
+        <p>Batches travel as compressed binary over plain HTTPS. When the connection drops, offline recording holds them and sends them in order once it's back; conditional recording only starts when a rule matches, so nothing is sent for sessions nobody asked for.</p>
+      </div>
+    </section>
+
+    <section class="tk-step" data-focus="5" aria-labelledby="tk-6">
+      <div class="tk-card">
+        <p class="tk-n">06</p>
+        <h2 id="tk-6">Ingest</h2>
+        <p>A Go pipeline takes the batches in, parses them and splits each session by kind of data. Reworking that pipeline cut its storage and processing time by 40–50%.</p>
+      </div>
+    </section>
+
+    <section class="tk-step" data-focus="6" aria-labelledby="tk-7">
+      <div class="tk-card">
+        <p class="tk-n">07</p>
+        <h2 id="tk-7">Storage</h2>
+        <p>Each session ends up as a handful of compressed files in object storage: the DOM stream, the devtools data and the assets, ready for the player to fetch.</p>
+      </div>
+    </section>
+
+    <section class="tk-step" data-focus="7" aria-labelledby="tk-8">
+      <div class="tk-card">
+        <p class="tk-n">08</p>
+        <h2 id="tk-8">The player</h2>
+        <p>The player downloads those files, decodes the messages and rebuilds the page inside a sandboxed iframe, frame by frame, with masked text still masked.</p>
+        <p>Its core was rewritten in 2026 on shallow observables, which keeps the CPU cost of playback and seeking down.</p>
+      </div>
+    </section>
+
+    <section class="tk-step tk-outro" data-focus="-1" aria-labelledby="tk-9">
+      <div class="tk-card">
+        <h2 id="tk-9">What's next</h2>
+        <p>A new tracker core, opt-in for now, passes all 26 scenarios of the new test harness; the current core passes 10 to 13. The whole thing is open source.</p>
+        <nav class="tk-links" aria-label="More">
+          <a class="hero-cta" href="https://github.com/openreplay/openreplay" rel="noopener">Read the source <i>↗</i></a>
+          <a class="panic-link" href="/">Back to delirium</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/tracker.js"></script>
+</body>
+</html>

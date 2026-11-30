@@ -2808,3 +2808,130 @@ button {
     opacity: 1;
   }
 }
+
+/* ═════════════ how the tracker works ═════════════ */
+.page-tracker #flow {
+  position: fixed;
+  inset: var(--top) 0 0 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tk-crumb {
+  flex: 1;
+  color: var(--fg-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tk {
+  position: relative;
+  z-index: 1;
+  padding: var(--top) clamp(16px, 4vw, 64px) 0;
+}
+.tk-step {
+  min-height: 92vh;
+  min-height: 92svh;
+  display: flex;
+  align-items: center;
+}
+.tk-intro {
+  min-height: calc(100vh - var(--top));
+  min-height: calc(100svh - var(--top));
+}
+.tk-card {
+  width: min(460px, 34vw);
+  padding: 26px 28px 24px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%);
+  transition: border-color 0.4s;
+}
+.tk-step.on .tk-card {
+  border-color: var(--main-a);
+}
+.tk-title {
+  margin: 0 0 18px;
+  font: 500 clamp(30px, 2.6vw, 42px) / 1.1 var(--sans);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.tk-lede {
+  margin: 0 0 20px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--fg);
+}
+.tk-facts {
+  grid-template-columns: 1fr;
+  margin-bottom: 18px;
+}
+.tk-card .tk-hint {
+  margin: 0;
+  font: 500 12px/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--fg-mute);
+}
+.tk-n {
+  margin: 0 0 6px;
+  font: 700 13px var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--main);
+}
+.tk-card h2 {
+  margin: 0 0 14px;
+  font: 500 30px/1.15 var(--sans);
+}
+.tk-card p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.62;
+  color: color-mix(in srgb, var(--fg) 88%, var(--bg));
+}
+.tk-card p:last-child {
+  margin-bottom: 0;
+}
+.tk-card code {
+  font: 500 0.86em var(--mono);
+  color: var(--alt);
+}
+.tk-outro {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.tk-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 18px;
+}
+@media (max-width: 860px) {
+  .tk-step {
+    min-height: 100vh;
+    min-height: 100svh;
+    align-items: flex-end;
+    padding-bottom: 10vh;
+  }
+  .tk-intro {
+    align-items: center;
+    padding-bottom: 0;
+  }
+  .tk-card {
+    width: 100%;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+  }
+  .tk-crumb {
+    display: none;
+  }
+  .page-tracker .topbar {
+    justify-content: space-between;
+  }
+}
+@media print {
+  .page-tracker #flow {
+    display: none;
+  }
+}

@@ -39,6 +39,7 @@ const LOADERS = {
   solaris: () => import("./solaris.js"),
   sauron: () => import("./sauron.js"),
   llm: () => import("./llm.js"),
+  pipeline: () => import("./pipeline.js"),
   fish: () => import("./fish.js"),
   hdd: () => import("./hdd.js"),
   aurora: () => import("./aurora.js"),

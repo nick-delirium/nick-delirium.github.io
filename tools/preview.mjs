@@ -1,5 +1,5 @@
 // Dev harness: run a scene headless and print frames as plain ASCII.
-// usage: node tools/preview.mjs <scene> [--size 120x70] [--at 1,3,6] [--hue] [--mouse x,y]
+// usage: node tools/preview.mjs <scene> [--size 120x70] [--at 1,3,6] [--hue] [--mouse x,y] [--set focus=2]
 import { Field, GLYPHS, RAMP, RAMP_LEN, SLICES } from "../site/js/engine/util.js";
 
 const args = process.argv.slice(2);
@@ -12,6 +12,8 @@ const [cols, rows] = opt("--size", "120x70").split("x").map(Number);
 const at = opt("--at", "3").split(",").map(Number);
 const showHue = args.includes("--hue");
 const mouse = opt("--mouse", null);
+// --set key=value[,key=value]: scene properties a page would set (numbers parsed)
+const sets = (opt("--set", "") || "").split(",").filter(Boolean).map((kv) => kv.split("="));
 
 const scene = (await import(`../site/js/scenes/${name}.js`)).default;
 const f = new Field(cols, rows);
@@ -21,6 +23,7 @@ if (mouse) {
   const [mx, my] = mouse.split(",").map(Number);
   Object.assign(input, { x: mx, y: my, inside: true });
 }
+for (const [k, v] of sets) scene[k] = isNaN(+v) ? v : +v;
 scene.init?.(f, S);
 
 const dt = 1 / 30;

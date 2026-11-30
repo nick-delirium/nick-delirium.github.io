@@ -11,6 +11,7 @@ const LINKS = {
   linkedin: "https://www.linkedin.com/in/deliriumnick",
   openreplay: "https://openreplay.com",
   repo: "https://github.com/openreplay/openreplay",
+  tracker: "/tracker/",
   dolly: "https://github.com/nick-delirium/dolly",
   "disk-check": "https://github.com/nick-delirium/disk-check",
   aurora: "https://nick-delirium.github.io/aurora/",
