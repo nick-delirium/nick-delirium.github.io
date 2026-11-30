@@ -2734,3 +2734,77 @@ button {
     animation: none;
   }
 }
+
+/* ═════════════ 404: a kernel panic over the pond ═════════════ */
+.page-404 #pond {
+  inset: 0;
+}
+.panic {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 22px;
+  width: min(680px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0;
+}
+.panic-title {
+  margin: 0;
+  font: 300 clamp(72px, 14vw, 148px) / 0.9 var(--sans);
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 2px var(--bg), 0 0 18px var(--bg);
+}
+.panic-title span {
+  color: var(--main);
+}
+.panic-log {
+  margin: 0;
+  max-width: 100%;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  font: 500 13px/1.7 var(--mono);
+  color: var(--fg-dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.panic-log b {
+  color: var(--hot);
+  font-weight: 500;
+}
+.panic-log span {
+  display: inline-block;
+}
+.panic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+.panic-link {
+  padding: 12px 0;
+  color: var(--fg-dim);
+  font: 500 12px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.panic-link:hover {
+  color: var(--main);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panic-log span {
+    opacity: 0;
+    animation: panic-line 0.01s steps(1) forwards;
+    animation-delay: calc(0.25s + var(--i) * 0.11s);
+  }
+}
+@keyframes panic-line {
+  to {
+    opacity: 1;
+  }
+}

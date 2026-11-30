@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="night-city">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>404 · delirium</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#07080c" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <script>
+    // same saved theme as the rest of the site, applied before first paint
+    try {
+      const s = JSON.parse(localStorage.getItem("nd.settings") || "{}");
+      if (s.theme) document.documentElement.dataset.theme = s.theme;
+    } catch (e) {}
+  </script>
+</head>
+<body class="page-404">
+  <div id="pond" aria-hidden="true"><canvas></canvas></div>
+
+  <main class="panic" aria-labelledby="panic-title">
+    <h1 id="panic-title" class="panic-title">404<span>.</span></h1>
+    <pre class="panic-log"><span style="--i:0">[  404.000] kernel panic - not syncing: page not found</span>
+<span style="--i:1">[  404.001] path: <b id="panic-path">/</b></span>
+<span style="--i:2">[  404.002] Call trace:</span>
+<span style="--i:3">[  404.002]  route_lookup+0x194/0x194</span>
+<span style="--i:4">[  404.003]  delirium_router+0x1f/0x2a</span>
+<span style="--i:5">[  404.004]  koi_swim+0x0/0x∞</span>
+<span style="--i:6">[  404.005] ---[ end kernel panic: the fish ate this page ]---</span></pre>
+    <nav class="panic-actions" aria-label="Where next">
+      <a class="hero-cta" href="/">Back to delirium <i>→</i></a>
+      <a class="panic-link" href="/cv.txt">cv.txt</a>
+      <a class="panic-link" href="https://github.com/nick-delirium" rel="noopener">GitHub ↗</a>
+    </nav>
+  </main>
+
+  <script type="module" src="/js/notfound.js"></script>
+</body>
+</html>
