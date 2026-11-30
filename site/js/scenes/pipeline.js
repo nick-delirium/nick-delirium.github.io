@@ -371,7 +371,9 @@ export default {
     // 0–7 open that stage; -1 (intro) and 8 (closing) show the overview
     const open = focus >= 0 && focus < N ? focus : -1;
     const L = layout(S, open, this.region, this.regionY, dt);
-    L.gate = focus < 0 ? 0 : focus >= N - 1 ? N : focus + 1;
+    // before the session starts (the intro) the whole loop runs as a dimmed preview
+    L.gate = focus < 0 || focus >= N - 1 ? N : focus + 1;
+    L.ghost = focus < 0;
     // the open stage's detail, and the geometry its dots fill
     for (let i = 0; i < N; i++) {
       const r = L.rects[i];
@@ -397,6 +399,6 @@ export default {
       f.set(L.bus, r.y + r.h - 1, 0.5, focused ? HUE.main : HUE.fg, G("┼"));
       if (c) DETAIL[i][2](f, c, t, r.open, L.geo[i]);
     }
-    drawStream(f);
+    drawStream(f, L.ghost ? 0.5 : 1);
   },
 };

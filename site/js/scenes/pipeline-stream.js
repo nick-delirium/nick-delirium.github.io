@@ -9,8 +9,10 @@
 // bus. All of it under spring physics, pushed aside by the cursor.
 //
 // It is one session, and it keeps pace with the reader: `L.gate` is the first stage the data may
-// not enter yet. Data piles up at that door and is let through when the reader opens the stage;
-// before the first stage nothing exists, and from the player on the whole pipeline loops. What
+// not enter yet. Data piles up at that door and is let through when the reader opens the stage.
+// The page never stops producing, so the open stage keeps working: once the queue at the door is
+// full, whatever else reaches it merges in and goes. Before the first stage (`L.ghost`) the whole
+// loop runs dimmed, as a preview; from the player on it runs for real. What
 // waited at a door is let through with the timing it arrived with (a replay of its arrival), once
 // the stage has opened, so a stage that is read late still plays out in full.
 import { clamp, noise2, hash1, dotGlyph } from "../engine/util.js";
@@ -39,7 +41,7 @@ let P = null;
 let packets = [], nextId = 1, seq = 41;
 let storedQ = [], workerQ = [], wireQ = [];
 const storedPos = [];
-let pullT = 0, sendT = 0, lastLog = 0, emitAcc = 0, prevGate = 0;
+let pullT = 0, sendT = 0, lastLog = 0, emitAcc = 0, prevGate = 0, shelfCap = Infinity;
 let waitQ = []; // dots queued at the door of the next, unopened stage
 let rel = null; // the door that just opened: { t0, a0, k }, its queue leaves at t0 + (arrival - a0) * k
 const REPLAY_MAX = 10; // s: however long the queue took to build, it plays back within this
@@ -221,6 +223,8 @@ function enters(i, s, L, st, t) {
 }
 
 function shelve(i) {
+  // a full shelf (while the player is still closed) takes no more
+  if (storedQ.length >= shelfCap) return void (P.mode[i] = HIDDEN);
   P.mode[i] = STORED;
   storedQ.push(i);
 }
@@ -267,17 +271,17 @@ export function stepStream(L, t, dt, input, focus, st) {
     P.mode[i] = FLOW;
     enters(i, P.stage[i], L, st, t);
   }
-  // the session emits from the page until the queue at the door is full
+  // the page keeps producing; the queue at the door holds what fits (and leaves room for the stream)
   const door = doorGeometry(L, gate);
-  let alive = 0;
-  for (let i = 0; i < P.n; i++) if (P.mode[i] !== HIDDEN) alive++;
+  const doorCap = Math.min(door.cap, Math.floor(P.n * 0.45));
+  let atDoor = 0;
+  for (const i of waitQ) if (P.stage[i] === gate) atDoor++;
+  const brickCap = Math.max(2, Math.floor((L.x1 - door.x - 4 - Math.ceil(atDoor / 8) * 0.5) / 7.5));
   if (gate >= 1) {
-    emitAcc += dt * 260;
+    emitAcc += dt * (L.ghost ? 120 : 260);
     for (let i = 0; i < P.n && emitAcc >= 1; i++) {
       if (P.mode[i] !== HIDDEN) continue;
-      if (!loop && alive >= door.cap) break;
       respawn(i, L, st);
-      alive++;
       emitAcc--;
     }
     emitAcc = Math.min(emitAcc, 4);
@@ -320,6 +324,11 @@ export function stepStream(L, t, dt, input, focus, st) {
       if (pk.stage === 3 && pk.u > 0.45) pk.squeeze = 2;
       pk.u += (v * dt) / busLen(L, pk.stage);
       if (pk.u >= 1 && pk.stage + 1 >= gate && pk.stage + 1 < NS) {
+        // a full row of bricks at the door: this one merges in and goes
+        if (packets.filter((p) => p.waiting && p.stage === pk.stage).length >= brickCap) {
+          pk.state = "gone";
+          continue;
+        }
         pk.u = 1;
         pk.waiting = true;
         pk.wt = t;
@@ -388,6 +397,8 @@ export function stepStream(L, t, dt, input, focus, st) {
   storedPos.length = 0;
   storedQ.forEach((i, q) => (storedPos[i] = q));
   const shelf = shelfGeometry(L);
+  // (and never holds so much that the stream itself runs dry)
+  shelfCap = gate > 7 ? Infinity : Math.min(shelf.perBand * shelf.bands, Math.max(1, Math.floor((P.n * 0.45) / BLOCK))) * BLOCK;
   if (gate > 7 && ready && pullT <= 0 && storedQ.length >= 40) {
     pullT = storedQ.length > BLOCK * 4 ? 0.35 : 1.25;
     const take = storedQ.splice(0, BLOCK);
@@ -427,7 +438,12 @@ export function stepStream(L, t, dt, input, focus, st) {
           continue;
         }
         if (s + 1 >= gate) {
-          // the next stage isn't open yet: queue at its door
+          // the next stage isn't open yet: queue at its door, or merge into a full queue and go
+          if (atDoor >= doorCap) {
+            P.mode[i] = HIDDEN;
+            continue;
+          }
+          atDoor++;
           P.mode[i] = WAIT;
           P.stage[i] = s + 1;
           P.wt[i] = t;
@@ -464,7 +480,11 @@ export function stepStream(L, t, dt, input, focus, st) {
       c = 13;
       calm = true;
     } else if (mode === PACKET) {
-      const pk = pkById.get(P.pk[i]);
+      const pk = pkById.get(P.pk[i]) ?? packets.find((p) => p.id === P.pk[i]);
+      if (pk?.state === "gone") {
+        P.mode[i] = HIDDEN;
+        continue;
+      }
       if (!pk || pk.state === "done") {
         unpack(i, pk, L, st);
         continue;
@@ -542,7 +562,7 @@ export function stepStream(L, t, dt, input, focus, st) {
     P.x[i] += P.vx[i] * dt;
     P.y[i] += P.vy[i] * dt;
   }
-  packets = packets.filter((p) => p.state !== "done");
+  packets = packets.filter((p) => p.state !== "done" && p.state !== "gone");
 }
 
 /** a packet came apart: where its dots go next depends on what kind of packet it was */
@@ -639,7 +659,7 @@ function shelfGeometry(L) {
 
 /** rasterise: up to eight particles share a cell as sub-cell dots; the commonest kind colours it */
 let bits = null, count = null, votes = null;
-export function drawStream(f) {
+export function drawStream(f, dim = 1) {
   if (!P) return;
   const n = f.cols * f.rows, K = KINDS.length;
   if (!bits || bits.length !== n) {
@@ -673,6 +693,6 @@ export function drawStream(f) {
       const v = votes[o * K + k];
       if (v > bv) (bv = v), (best = k);
     }
-    f.set(o % cols, (o / cols) | 0, Math.min(1, 0.45 + count[o] * 0.09), KINDS[best][0], dotGlyph(bits[o]));
+    f.set(o % cols, (o / cols) | 0, Math.min(1, 0.45 + count[o] * 0.09) * dim, KINDS[best][0], dotGlyph(bits[o]));
   }
 }
