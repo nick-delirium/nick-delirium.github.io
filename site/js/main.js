@@ -8,6 +8,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const root = document.documentElement;
+// the animation windows play through one of two screens, picked per visit: a worn tape or a glass tube
+root.dataset.screen = Math.random() < 0.5 ? "crt" : "vhs";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // phones always get the full-background layout; the saved layout applies on wider screens
 const mobileMQ = matchMedia("(max-width: 860px)");
@@ -396,10 +398,13 @@ function startBand(b) {
   b.r.setRes(mobileMQ.matches ? "hi" : "med");
   b.r.setOptions({ bloom: settings.bloom, lens: false, motion: settings.motion });
   b.r.setPalette(palette());
+  b.r.paused = b.hold;
   loadScene(b.id).then((sc) => {
     if (!sc) return;
     sc.scroll = scrollY;
     b.r.setScene(sc);
+    // held until it is properly on screen: show its opening frame meanwhile
+    if (b.r.paused) sc.frame(b.r.field, 0.02, 0.02, b.r.S(), b.r.input), (b.r.sceneT = 1), b.r.kick(true);
   });
 }
 const bandIO = new IntersectionObserver(
@@ -409,6 +414,19 @@ const bandIO = new IntersectionObserver(
   { rootMargin: "100% 0px" }
 );
 bands.forEach((b) => bandIO.observe(b.el));
+// a band holds its first frame until about half of it is on screen, so its animation starts where it can be seen
+const bandPlayIO = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      const b = bands.find((x) => x.el === e.target);
+      b.hold = e.intersectionRatio < 0.45;
+      if (b.r?.scene) b.r.scene.resync = true;
+      if (b.r) (b.r.paused = b.hold), b.r.kick(true);
+    }
+  },
+  { threshold: [0, 0.45] }
+);
+bands.forEach((b) => ((b.hold = true), bandPlayIO.observe(b.el)));
 // bands run edge to edge: they step out of the content column, whichever layout it is in
 const bandLeft = () => root.style.setProperty("--content-left", $("#content").getBoundingClientRect().left + "px");
 addEventListener("resize", bandLeft);
@@ -682,6 +700,35 @@ function setupTitleDecode() {
   $$(".sec-title").forEach((el) => io.observe(el));
 }
 
+// Dither: text resolves through an ordered-dither mask, once when its section comes into view and
+// briefly when a heading is hovered. The frames are 4×4 Bayer tiles at rising density (CSS steps
+// through them); content is never hidden without them.
+function setupDither() {
+  if (!settings.motion) return;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const c = document.createElement("canvas");
+  c.width = c.height = 12;
+  const x = c.getContext("2d");
+  for (let k = 1; k <= 7; k++) {
+    x.clearRect(0, 0, 12, 12);
+    for (let i = 0; i < 16; i++) if (BAYER[i] < k * 2) x.fillRect((i % 4) * 3, ((i / 4) | 0) * 3, 3, 3);
+    root.style.setProperty("--dz" + k, `url(${c.toDataURL()})`);
+  }
+  root.classList.add("dz-on");
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        e.target.classList.add("dz-run");
+        setTimeout(() => e.target.classList.remove("dz-run"), 900);
+      }
+    },
+    { threshold: 0.12 }
+  );
+  $$("main .page").forEach((el) => io.observe(el));
+}
+
 /* ═════════════ misc ═════════════ */
 const toastEl = $("#toast");
 let toastTimer = 0;
@@ -837,6 +884,7 @@ fontsReady.then(() => {
 });
 await boot();
 setupTitleDecode();
+setupDither();
 scheduleBleed(true);
 if (!store.get("nd.seen", false)) {
   store.set("nd.seen", true);

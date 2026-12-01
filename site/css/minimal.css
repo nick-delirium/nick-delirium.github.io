@@ -1,0 +1,415 @@
+/* ═════════════ minimal: a strict, quiet page around the animations ═════════════
+   Trial layer over main.css. The page goes black, neutral and typographic (a reading serif, with the
+   mono kept as the machine's voice for data); the colour and the detail live in the scenes. */
+
+:root,
+[data-theme="night-city"] {
+  --bg: #000;
+  --bg-2: #0a0a0a;
+  --bg-3: #151514;
+  --fg: #c9c7c1;
+  --fg-dim: #96948e;
+  --fg-mute: #7b7974;
+  --fg-faint: #45443f;
+  --ascii-fg: #85837d;
+  --white: #f3f0e6;
+  --on-main: #000;
+}
+:root {
+  --top: 44px;
+  --line: color-mix(in srgb, var(--fg) 14%, transparent);
+  --line-2: color-mix(in srgb, var(--fg) 9%, transparent);
+  --main-a: color-mix(in srgb, var(--main) 45%, transparent);
+  --glow-main: none;
+  --glow-alt: none;
+  --sans: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --notch: 0px;
+}
+
+body {
+  font: 400 18px/1.62 var(--sans);
+  font-optical-sizing: auto;
+}
+/* no blueprint grid */
+body::before {
+  display: none;
+}
+
+/* links in running text: the text colour, underlined; the accent on hover */
+main p a:not([class]),
+main li a:not([class]),
+.tk-card p a {
+  color: var(--fg);
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--fg-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+main p a:not([class]):hover,
+main li a:not([class]):hover,
+.tk-card p a:hover {
+  color: var(--main);
+  text-decoration-color: var(--main);
+}
+
+/* ── top bar: a thin line of small type, nothing else ── */
+.topbar {
+  gap: 20px;
+  padding: 0 clamp(16px, 2vw, 28px);
+  background: linear-gradient(var(--bg) 35%, transparent);
+  backdrop-filter: none;
+  border-bottom: 0;
+  font: 400 11.5px var(--mono);
+  letter-spacing: 0;
+}
+.brand {
+  font: 500 12.5px var(--mono);
+  gap: 7px;
+}
+.brand-mark {
+  font-size: 9px;
+}
+.nav {
+  justify-content: flex-end;
+  gap: 0;
+}
+.nav a {
+  padding: 6px 8px;
+  text-transform: none;
+  color: var(--fg-mute);
+}
+.nav a:hover,
+.nav a.on {
+  color: var(--fg);
+}
+.nav a.on::after {
+  display: none;
+}
+.nav a.on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin-top: -1px;
+  background: var(--main);
+}
+.clock {
+  display: none;
+}
+.tool-btn {
+  border: 0;
+  padding: 6px 4px;
+  color: var(--fg-mute);
+  font: 400 11.5px var(--mono);
+  clip-path: none;
+}
+.tool-btn:hover,
+.tool-btn[aria-expanded="true"] {
+  background: none;
+  color: var(--main);
+}
+.tool-nav {
+  text-transform: none;
+}
+.progress {
+  top: 0;
+  bottom: auto;
+  height: 1px;
+}
+.progress i {
+  background: var(--fg-mute);
+}
+
+/* ── animation window: no frame furniture, one quiet caption ── */
+.corner {
+  display: none;
+}
+.viz-hud {
+  font: 400 10.5px var(--mono);
+  letter-spacing: 0;
+}
+.hud-tl {
+  background: none;
+  padding: 0;
+}
+.hud-tl b {
+  color: var(--fg-mute);
+  font-weight: 400;
+}
+.hud-br {
+  background: none;
+  padding: 0;
+  color: var(--fg-faint);
+}
+[data-layout="window"] #viz {
+  box-shadow: 0 30px 80px #000c;
+}
+.band-name {
+  background: none;
+  padding: 0;
+  font: 400 10.5px var(--mono);
+  letter-spacing: 0;
+  color: var(--fg-mute);
+}
+
+/* ── sections ── */
+.sec-head {
+  border-bottom-color: var(--line-2);
+}
+.sec-head::after {
+  display: none;
+}
+.sec-title {
+  font: 300 clamp(30px, 3.4vw, 46px) / 1.05 var(--sans);
+  letter-spacing: -0.01em;
+  text-transform: lowercase;
+}
+.sec-title::first-letter {
+  text-transform: uppercase;
+}
+.sec-meta {
+  font: 400 11.5px var(--mono);
+}
+.lead {
+  color: var(--fg);
+}
+
+/* ── first page ── */
+.hero-name {
+  font: 300 clamp(60px, 7.4vw, 6.4rem) / 0.95 var(--sans);
+  letter-spacing: -0.025em;
+}
+.hero-role {
+  text-transform: none;
+  letter-spacing: 0;
+  font: 400 12.5px var(--mono);
+}
+.hero-lede {
+  font: 300 clamp(24px, 1.5vw + 11px, 34px) / 1.22 var(--sans);
+  letter-spacing: -0.01em;
+}
+.facts b {
+  font: 500 16px var(--sans);
+}
+.hero-cta {
+  gap: 10px;
+  padding: 9px 16px;
+  border: 1px solid var(--fg-faint);
+  color: var(--fg);
+  background: none;
+  font: 400 12.5px var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+  clip-path: none;
+}
+.hero-cta:hover {
+  background: none;
+  color: var(--main);
+  border-color: var(--main);
+}
+.hero-links a,
+.hero-links button {
+  font: 400 12.5px var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg-mute);
+}
+.scroll-cue {
+  text-transform: none;
+  letter-spacing: 0;
+}
+[data-layout="bg"] .page-inner {
+  clip-path: none;
+}
+
+/* ── names and headings: the serif, light ── */
+.entry-name,
+.card-name,
+.mini-co,
+.degree h3,
+.hb-k {
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+.hb-k {
+  font-size: 20px;
+}
+.job-co {
+  font: 300 clamp(32px, 3.4vw, 46px) / 1.05 var(--sans);
+  letter-spacing: -0.015em;
+}
+.exp-rail b {
+  font: 400 16px/1.3 var(--sans);
+}
+.cl-v {
+  font: 400 clamp(17px, 2vw, 23px) var(--sans);
+}
+.tk-title {
+  font: 300 clamp(32px, 2.7vw, 44px) / 1.08 var(--sans);
+  letter-spacing: -0.015em;
+}
+.tk-card h2 {
+  font: 300 32px/1.12 var(--sans);
+  letter-spacing: -0.01em;
+}
+.panic-title {
+  font-weight: 200;
+}
+.job-list b,
+.job-impact b,
+.mini-list b,
+.timeline-log b,
+main p b,
+main li b {
+  font-weight: 600;
+  color: var(--white);
+}
+
+/* ── small mono labels: lower case, no tracking ── */
+.entry-meta,
+.card-meta,
+.stack-k,
+.stack-legend,
+.cl-k,
+.cl-copy,
+.boot-skip,
+.panic-link,
+.sys-group legend,
+.sys-actions button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.stack-k {
+  font-weight: 400;
+  color: var(--fg-mute);
+}
+
+/* ── cards and rows: a hairline above, no box ── */
+.card,
+.card-feature {
+  padding: 16px 4px 14px 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  clip-path: none;
+}
+.card::after,
+.contact-line::after,
+.tk-card::after {
+  display: none;
+}
+.card:hover,
+.card.on {
+  background: none;
+  border-color: var(--fg-mute);
+  transform: none;
+}
+.card-feature {
+  border-top-color: var(--main-a);
+}
+.card-feature:hover,
+.card-feature.on {
+  border-top-color: var(--main);
+}
+.contact-line {
+  padding: 18px 4px 18px 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  clip-path: none;
+}
+.contact-line:hover {
+  background: none;
+  border-color: var(--main);
+  transform: none;
+}
+.cl-go {
+  font-weight: 400;
+  color: var(--fg-mute);
+}
+.contact-line:hover .cl-go {
+  color: var(--main);
+}
+.tk-card {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  clip-path: none;
+}
+.tk-step.on .tk-card {
+  border-color: var(--fg-faint);
+}
+.tk-n {
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--fg-mute);
+}
+
+/* ── tags ── */
+.tags li {
+  background: none;
+  border-color: var(--line-2);
+  font-weight: 400;
+}
+.tags li:hover {
+  color: var(--fg);
+  border-color: var(--fg-faint);
+}
+.tags .t1 {
+  color: var(--white);
+  border-color: var(--fg-faint);
+}
+
+/* ── controls ── */
+.exp-btn {
+  border-color: var(--line);
+  color: var(--fg-dim);
+  font-weight: 400;
+  clip-path: none;
+}
+.sys {
+  clip-path: none;
+}
+.boot-logo {
+  text-shadow: none;
+}
+
+/* ── experience: the pinned slide has to fit one screen ── */
+.exp .sec-title {
+  font-size: clamp(24px, 2.4vw, 32px);
+}
+.job-when,
+.job-when b {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dive-link {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* ── toast ── */
+.toast {
+  background: var(--bg);
+  border-color: var(--line);
+  font: 400 12px var(--mono);
+  box-shadow: none;
+}
+.toast b {
+  font-weight: 400;
+  color: var(--fg);
+}
+.cl-copy {
+  background: none;
+  border: 0;
+  font-weight: 400;
+  color: var(--fg-mute);
+}
+.cl-copy:hover {
+  background: none;
+  color: var(--main);
+}

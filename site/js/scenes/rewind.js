@@ -148,6 +148,8 @@ export default {
 
     // ── timeline: idle playback, scroll scrubbing, the cycle of words ──
     const sc = this.scroll ?? 0;
+    // the page held the band still for a while: scrolling done meanwhile doesn't count
+    if (this.resync) (st.lastScroll = null), (this.resync = false);
     const dScroll = st.lastScroll === null ? 0 : sc - st.lastScroll;
     st.lastScroll = sc;
     if (st.phase === "play") {

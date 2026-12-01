@@ -20,7 +20,7 @@ const PAGES = [
   { html: "tracker/index.html", js: "js/tracker.js", refs: ["/css/main.css", "/js/tracker.js"], base: "/" },
 ];
 // fonts the first paint needs: worth a preload instead of waiting for the stylesheet
-const PRELOAD_FONTS = ["jetbrains-mono-400-latin", "chakra-petch-400-latin"];
+const PRELOAD_FONTS = ["jetbrains-mono-400-latin", "newsreader-latin-opsz-normal"];
 
 const exists = (p) => access(p).then(() => true, () => false);
 const pages = [];
