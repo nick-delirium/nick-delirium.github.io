@@ -700,9 +700,10 @@ function setupTitleDecode() {
   $$(".sec-title").forEach((el) => io.observe(el));
 }
 
-// Dither: text resolves through an ordered-dither mask, once when its section comes into view and
-// briefly when a heading is hovered. The frames are 4×4 Bayer tiles at rising density (CSS steps
-// through them); content is never hidden without them.
+// Dither: text is tied to the scroll. A block breaks up into an ordered-dither pattern as it leaves the
+// window and forms again as it comes in, so there is nothing to wait for: what sits in the reading
+// area is always whole. Headings also dither briefly on hover (CSS). The frames are 4×4 Bayer tiles
+// at rising density.
 function setupDither() {
   if (!settings.motion) return;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -715,18 +716,41 @@ function setupDither() {
     root.style.setProperty("--dz" + k, `url(${c.toDataURL()})`);
   }
   root.classList.add("dz-on");
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        io.unobserve(e.target);
-        e.target.classList.add("dz-run");
-        setTimeout(() => e.target.classList.remove("dz-run"), 900);
+  // blocks: each section's direct children; a tall one (a grid, a list) goes by its own children
+  const blocks = [];
+  for (const el of $$("main .page-inner > *")) {
+    const kids = [...el.children];
+    if (el.offsetHeight > innerHeight * 0.45 && kids.length > 1 && !el.closest(".exp")) blocks.push(...kids);
+    else blocks.push(el);
+  }
+  const level = new Map();
+  const update = () => {
+    const vh = innerHeight, top = parseFloat(getComputedStyle(root).getPropertyValue("--top")) || 0;
+    const max = root.scrollHeight - vh;
+    // the zones where text is in pieces: a strip at the bottom edge and one under the top bar.
+    // They close at the ends of the page, where nothing can be scrolled further into view.
+    const zb = Math.min(vh * 0.25, Math.max(0, max - scrollY)), zt = Math.min(vh * 0.16, scrollY);
+    for (const el of blocks) {
+      const r = el.getBoundingClientRect();
+      let k = 8;
+      if (r.bottom > -40 && r.top < vh + 40) {
+        const a = zb > 1 ? (vh - r.top) / zb : 1, b = zt > 1 ? (r.bottom - top) / zt : 1;
+        k = Math.max(1, Math.min(8, Math.ceil(Math.min(a, b) * 8)));
       }
-    },
-    { threshold: 0.12 }
-  );
-  $$("main .page").forEach((el) => io.observe(el));
+      if (level.get(el) === k) continue;
+      level.set(el, k);
+      el.style.webkitMaskImage = el.style.maskImage = k >= 8 ? "" : `var(--dz${k})`;
+    }
+  };
+  let queued = false;
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => ((queued = false), update()));
+  };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  update();
 }
 
 /* ═════════════ misc ═════════════ */
@@ -795,9 +819,6 @@ navBtn.addEventListener("click", () => toggleNav());
 $(".nav").addEventListener("click", (e) => e.target.closest("a") && toggleNav(false));
 document.addEventListener("pointerdown", (e) => !topbar.contains(e.target) && toggleNav(false));
 
-const clockEl = $("#clock");
-const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-const tickClock = () => (clockEl.textContent = fmt.format(new Date()));
 
 /* ═════════════ terminal + keys ═════════════ */
 /* ═════════════ sensor bleed ═════════════ */
@@ -866,8 +887,6 @@ addEventListener("keydown", (e) => {
 /* ═════════════ start ═════════════ */
 fillDynamic();
 refreshStats();
-tickClock();
-setInterval(tickClock, 1000);
 apply();
 spy();
 if (query.get("scene")) pin(query.get("scene"));
