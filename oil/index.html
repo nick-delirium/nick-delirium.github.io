@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>delirium, frontend engineer</title>
+<meta name="description" content="I build the worlds I see in my dreams. Founding engineer at OpenReplay, based in Paris.">
+<link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://nick-delirium.github.io/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="sections.css">
+<style>
+/* The page: a gallery walk. Each section hangs one painting; the work section sets its plate into the text. */
+.wall { position: relative; padding: 0 var(--mat); }
+.wall > .frame { min-height: min(86vh, 820px); display: flex; align-items: flex-end; }
+.wall > .placard { padding: var(--s3) 2px var(--s4); }
+.over { position: relative; z-index: 2; padding: var(--s8) var(--gutter) clamp(26px, 5vh, 56px); max-width: calc(600px + var(--gutter)); }
+.over .title { margin: var(--s2) 0 var(--s3); }
+.over .points { color: var(--linen); margin-top: var(--s5); }
+.over .row { margin-top: var(--s5); }
+.wall > .frame.shade::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(14, 13, 10, 0.72), rgba(14, 13, 10, 0.3) 42%, transparent 62%); }
+.after-wall { padding-top: var(--s8); }
+.work-plate { margin: 0 0 var(--s6); }
+.figure-line { display: grid; grid-template-columns: auto minmax(0, 24em); gap: var(--s5); align-items: center; margin-top: var(--s6); color: var(--linen-dim); }
+.figure-line b { font-weight: 300; font-size: var(--t-title); line-height: 1; letter-spacing: -0.02em; color: var(--linen); }
+.work-plate .frame { aspect-ratio: 2 / 1; }
+/* the work picture is a panorama a little over two frames wide. It slides sideways with the page scroll; without script or with
+   reduced motion it scrolls sideways by hand instead */
+.work-plate .frame { overflow-x: auto; overflow-y: hidden; }
+.work-plate .frame > canvas { inset: 0 auto 0 0; width: 230%; max-width: none; }
+.work-plate .frame.pan { overflow: hidden; }
+.work-plate .frame.pan > canvas { will-change: transform; }
+.projects.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.aside-pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s8); align-items: center; }
+.aside-pair .frame { aspect-ratio: 4 / 5; }
+.aside-pair .lede { max-width: 22em; }
+.wall > .frame.closing { min-height: min(80vh, 760px); display: flex; }
+.closing .over .title { font-size: clamp(34px, 4.6vw, 64px); margin: 0 0 var(--s3); }
+.closing .over .row { margin-top: var(--s5); }
+.project-wide { align-items: center; }
+@media (max-width: 720px) {
+  .aside-pair { grid-template-columns: 1fr; gap: var(--s5); }
+  .projects.pairs { grid-template-columns: 1fr; }
+  .closing .over { padding-bottom: 96px; }      /* room for the signature under the links */
+  .work-plate .frame { aspect-ratio: 4 / 3; }
+  .aside-pair .frame { aspect-ratio: 3 / 2; }
+  .wall > .frame.shade::after { background: linear-gradient(to top, rgba(14, 13, 10, 0.86), rgba(14, 13, 10, 0.5) 55%, rgba(14, 13, 10, 0.15)); }
+
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="frame"><canvas id="c" aria-hidden="true"></canvas></div>
+  <nav class="top nav" aria-label="Sections">
+    <a class="plain worlds-link" href="/worlds/"><span>Back to worlds</span></a>
+    <a class="plain" href="#work">Work</a>
+    <a class="plain" href="#projects">Projects</a>
+    <a class="plain" href="#contact">Contact</a>
+  </nav>
+  <div class="words">
+    <h1 class="display">delirium</h1>
+    <p class="lede">I build the worlds I see in my dreams.</p>
+    <p class="prose">Founding engineer at <a class="link" href="https://openreplay.com" rel="noopener">OpenReplay</a>, the open-source session replay platform. Based in Paris.</p>
+    <div class="row">
+      <a class="btn" href="#contact">Get in touch</a>
+      <a class="plain" href="https://github.com/nick-delirium" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ───────── Work ───────── -->
+<section id="work" class="wrap section">
+  <div class="section-head">
+    <h2 class="title">Work</h2>
+  </div>
+
+  <figure class="work-plate">
+    <div class="frame"><canvas data-plate="encode" aria-hidden="true"></canvas></div>
+  </figure>
+
+  <article class="entry">
+    <p class="entry-when">May 2022 to now<br>Paris</p>
+    <div>
+      <h3 class="entry-role">Founding engineer <span class="entry-at">at <a class="link" href="https://openreplay.com" rel="noopener">OpenReplay</a></span></h3>
+      <p class="prose entry-body">I own the frontend end to end: the web app, the tracker, the player, the Swift, Flutter and React Native SDKs and the Spot extension.</p>
+      <ul class="points">
+        <li>Cut the main pipeline's storage and processing time by 40–50%.</li>
+        <li>Rewrote the player core and the tracker's wire format, now a versioned binary protocol gzipped in a worker.</li>
+        <li>Made the app bundle about 40% smaller, and builds a minute or two faster.</li>
+      </ul>
+      <div class="row" style="margin-top: var(--s5)">
+        <a class="btn btn-quiet" href="/tracker/">How the tracker works</a>
+        <a class="plain" href="https://github.com/openreplay/openreplay" rel="noopener">Source</a>
+      </div>
+      <p class="figure-line"><b>~79%</b><span>of the tracker's commits are mine, and about 61% of the player's. I am the second-largest contributor to the project overall.</span></p>
+    </div>
+  </article>
+
+  <article class="entry">
+    <p class="entry-when">2021 to 2022</p>
+    <div>
+      <h3 class="entry-role">Senior frontend engineer <span class="entry-at">at OZON</span></h3>
+      <p class="prose entry-body">Delivery and warehouse tooling for one of Russia's largest online marketplaces. Co-wrote the secure delivery flow with one-time-code confirmation.</p>
+    </div>
+  </article>
+  <article class="entry">
+    <p class="entry-when">2020 to 2021</p>
+    <div>
+      <h3 class="entry-role">Senior frontend engineer <span class="entry-at">at Fortis</span></h3>
+      <p class="prose entry-body">Cargo tracking, document signing and hauling auctions for a logistics platform. Co-founded its component library and mentored the juniors.</p>
+    </div>
+  </article>
+  <article class="entry">
+    <p class="entry-when">2018 to 2020</p>
+    <div>
+      <h3 class="entry-role">Three roles in Saint Petersburg, from first job to senior</h3>
+      <p class="prose entry-body">At Studybay, Kupibilet and BMSGroup I ported a Backbone app to React, rebuilt a flight-booking flow end to end, and wrote a generator that made a client's website from a WhatsApp message.</p>
+    </div>
+  </article>
+</section>
+
+<!-- ───────── Projects ───────── -->
+<section id="projects" class="wrap section">
+  <div class="section-head">
+    <h2 class="title">Projects</h2>
+    <p>Built on my own time. Mostly tools I wanted to exist, lately for AI coding agents.</p>
+  </div>
+  <div class="projects pairs">
+    <article class="project project-wide">
+      <div>
+        <div class="frame plate"><canvas data-plate="dolly" aria-hidden="true"></canvas></div>
+      </div>
+      <div>
+        <h3>dolly</h3>
+        <p class="prose">Task memory for AI coding agents, kept as Markdown in the repo: a board, a decision log and versioned specs, so the next session picks up where the last one stopped.</p>
+        <div class="row"><a class="btn btn-quiet" href="https://github.com/nick-delirium/dolly" rel="noopener">Read the source</a><span class="meta">Open source, version 1.0</span></div>
+      </div>
+    </article>
+    <article class="project">
+      <div class="frame plate"><canvas data-plate="aurora" aria-hidden="true"></canvas></div>
+      <h3><a class="link" href="https://nick-delirium.github.io/aurora/" rel="noopener">Aurora</a></h3>
+      <p class="prose">Generative wallpapers: glowing, grainy gradients drawn on the GPU under a glass interface that really refracts.</p>
+    </article>
+    <article class="project">
+      <div class="frame plate"><canvas data-plate="diskcheck" aria-hidden="true"></canvas></div>
+      <h3><a class="link" href="https://github.com/nick-delirium/disk-check" rel="noopener">Disk Check</a></h3>
+      <p class="prose">Shows what fills a Mac's disk and clears it out safely: a live treemap, cleanup hints, a Trash with undo.</p>
+    </article>
+    <article class="project">
+      <div class="frame plate"><canvas data-plate="arctius" aria-hidden="true"></canvas></div>
+      <h3><a class="link" href="https://github.com/nick-delirium/lemmy-fennec" rel="noopener">Arctius</a></h3>
+      <p class="prose">A fast, accessible mobile client for Lemmy, the decentralised link aggregator.</p>
+    </article>
+    <article class="project">
+      <div class="frame plate"><canvas data-plate="notation" aria-hidden="true"></canvas></div>
+      <h3><a class="link" href="https://nick-delirium.github.io/notalearn/" rel="noopener">Notation Quest</a></h3>
+      <p class="prose">Learn chess notation by playing: rebuild real games move by move, or find hidden pieces from the notation.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ───────── Off the clock ───────── -->
+<section id="off" class="wrap section">
+  <div class="aside-pair">
+    <div>
+      <div class="frame"><canvas data-plate="offclock" aria-hidden="true"></canvas></div>
+    </div>
+    <div>
+      <p class="lede">Off the clock I fly spaceships in EVE Online, race GT3 cars in the simulator, and have a weakness for mechanical watches that tick 28,800 times an hour.</p>
+      <p class="prose" style="margin-top: var(--s5)">I read Dune, Neuromancer and Solaris, and watch Akira, Gundam and Mushishi. I trained as a chemical engineer in Saint Petersburg before any of this, which is where the habit of measuring things comes from.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Contact: the same picture, closer, and signed ───────── -->
+<section id="contact" class="wall" style="padding-top: var(--s6); padding-bottom: var(--mat)">
+  <div class="frame closing shade">
+    <canvas aria-hidden="true"></canvas>
+    <div class="over">
+      <h2 class="title">Still up. Write to me.</h2>
+      <p class="status">Open to senior frontend and AI engineering roles in Paris</p>
+      <div class="row">
+        <a class="btn js-mail" href="#contact" data-u="nick.delirium" data-d="proton.me">Send an email</a>
+        <a class="plain" href="https://github.com/nick-delirium" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <!-- the painter's signature, in pencil, the way they are: quick, slanted, barely legible -->
+    <svg class="signature" viewBox="8 6 284 86" role="img" aria-label="Signed: delirium, 2026">
+      <defs>
+        <filter id="pencil" x="-5%" y="-20%" width="110%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="wob"/>
+          <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.6" result="shaky"/>
+          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="grain"/>
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.4 -0.55" result="tooth"/>
+          <feComposite in="shaky" in2="tooth" operator="in"/>
+        </filter>
+      </defs>
+      <g filter="url(#pencil)">
+        <path class="sig-name" pathLength="1" d="M40,62 c-10,-8 -22,0 -20,12 c2,10 14,8 20,-4 c4,-10 6,-34 8,-48 c-4,22 -8,50 -2,58 c4,6 10,0 14,-8 c6,-10 12,-16 6,-18 c-8,-2 -10,14 -2,20 c6,4 12,-2 16,-10 c8,-14 12,-40 6,-46 c-8,-4 -8,36 -4,50 c2,8 8,6 12,-2 c4,-8 6,-14 8,-18 c-2,8 -4,18 0,20 c4,2 8,-4 10,-10 c2,-6 2,-12 4,-12 c4,0 6,4 10,2 c-4,6 -6,16 -2,18 c4,2 8,-4 10,-8 c4,-8 6,-12 6,-14 c-2,8 -2,14 2,16 c4,2 8,-6 10,-10 c2,-4 2,-6 4,-6 c-2,8 -2,16 4,16 c6,0 8,-10 10,-16 c-2,8 -2,16 4,16 c4,0 6,-4 8,-8 c2,-6 4,-10 6,-8 c2,4 0,12 0,16 c2,-10 6,-18 12,-16 c4,2 0,12 0,16 c2,-10 8,-18 14,-16 c4,2 0,10 2,14 c4,8 30,-6 60,-16"/>
+        <path class="sig-rest" pathLength="1" d="M105,37 l2,-4 M143,33 l2,-4 M34,84 c60,-7 150,-9 236,-16 M248,80 l3,-9 M256,72 c5,-3 9,0 5,5 c-3,4 -6,5 -6,5 l10,-1 M270,70 c-5,3 -7,10 -2,11 c5,1 7,-6 2,-6"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+</main>
+
+<script>
+document.querySelectorAll(".js-mail").forEach((a) => { a.href = "mailto:" + a.dataset.u + "@" + a.dataset.d; });
+// the signature is written when the last painting comes into view
+const sig = document.querySelector(".signature");
+if (sig) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { sig.classList.add("signed"); o.disconnect(); } }, { threshold: 0.6 }).observe(sig);
+
+// the work panorama: starts at its far left, begins to slide when a tenth of it is in view, and reaches its far right
+// once the whole picture is in view and the page has moved a quarter of its height further
+(() => {
+  const frame = document.querySelector(".work-plate .frame"), pic = frame && frame.querySelector("canvas");
+  if (!pic || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  frame.classList.add("pan");
+  let cur = -1, want = 0, raf = 0;
+  const step = () => {
+    raf = 0;
+    cur = cur < 0 ? want : cur + (want - cur) * 0.09;          // a little give, so a mouse wheel does not jump
+    if (Math.abs(want - cur) < 0.0004) cur = want;
+    pic.style.transform = "translate3d(" + (-cur * (pic.offsetWidth - frame.clientWidth)).toFixed(1) + "px,0,0)";
+    if (cur !== want) raf = requestAnimationFrame(step);
+  };
+  const read = () => {
+    const r = frame.getBoundingClientRect();
+    want = Math.min(1, Math.max(0, (innerHeight - r.top - 0.1 * r.height) / (1.15 * r.height)));
+    if (!raf && want !== cur) raf = requestAnimationFrame(step);
+  };
+  addEventListener("scroll", read, { passive: true });
+  addEventListener("resize", read);
+  read();
+})();
+// the hero painting hangs back a little once the page is half way past it
+(() => {
+  const hero = document.querySelector(".hero"), pic = hero && hero.querySelector(".frame > canvas");
+  if (!pic || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let raf = 0;
+  const move = () => {
+    raf = 0;
+    const h = hero.offsetHeight, past = Math.min(scrollY, h) - 0.5 * h;
+    pic.style.transform = past > 0 ? "translate3d(0," + (past * 0.16).toFixed(1) + "px,0)" : "";
+  };
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(move); }, { passive: true });
+  move();
+})();
+</script>
+<script src="painting.js"></script>
+<script src="plates/encode.js"></script>
+<script src="plates/dolly.js"></script>
+<script src="plates/aurora.js"></script>
+<script src="plates/diskcheck.js"></script>
+<script src="plates/arctius.js"></script>
+<script src="plates/notation.js"></script>
+<script src="plates/offclock.js"></script>
+<script src="plates.js"></script>
+</body>
+</html>

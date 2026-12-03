@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>delirium, two worlds</title>
+<meta name="description" content="The same person and the same work, laid out twice: as a gallery of oil paintings and as a terminal of ASCII scenes.">
+<link rel="canonical" href="https://nick-delirium.github.io/worlds/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/system.css">
+<style>
+body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: var(--s8) 0; overflow-x: hidden; }
+.worlds h1 { text-align: center; }
+.worlds .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); margin-top: var(--s8); }
+/* a card: the layout as it looks, and its name. Each hangs a little crooked and drifts; under the pointer it straightens */
+.world { display: block; rotate: var(--tilt); translate: 0 var(--drop); animation: drift var(--beat) ease-in-out infinite alternate; transition: rotate 0.5s var(--ease), scale 0.5s var(--ease); }
+.world:nth-child(1) { --tilt: -1.4deg; --drop: 0px; --beat: 7s; }
+.world:nth-child(2) { --tilt: 1.1deg; --drop: 28px; --beat: 9s; animation-delay: -3s; }
+@keyframes drift { from { translate: 0 calc(var(--drop) - 7px); } to { translate: 0 calc(var(--drop) + 7px); } }
+.world .frame { aspect-ratio: 16 / 10; border: 1px solid var(--rule); transition: border-color var(--quick); }
+.world h2 { margin-top: var(--s4); font-size: var(--t-large); font-weight: var(--w-text); line-height: 1.3; transition: color var(--quick); }
+.world p { margin-top: var(--s1); color: var(--linen-dim); }
+@media (hover: hover) {
+  .world:hover { rotate: 0deg; scale: 1.025; }
+  .world:hover .frame { border-color: var(--apricot); }
+  .world:hover h2 { color: var(--apricot); }
+}
+.world:active { scale: 0.985; transition-duration: 0.1s; }
+.world:focus-visible { rotate: 0deg; }
+@media (max-width: 720px) {
+  body { justify-content: flex-start; padding: var(--s7) 0; }
+  .worlds .pair { grid-template-columns: 1fr; gap: var(--s7); margin-top: var(--s7); }
+  .world:nth-child(2) { --drop: 0px; }
+}
+@media (prefers-reduced-motion: reduce) { .world { animation: none; } }
+</style>
+</head>
+<body>
+<main class="wrap worlds">
+  <h1 class="title">One person, two worlds</h1>
+  <div class="pair">
+    <a class="world" href="/">
+      <div class="frame"><img src="oil.jpg" width="1200" height="750" alt="The painted layout: a dusk landscape in oil with the name set over it"></div>
+      <h2>Painting</h2>
+      <p>A gallery of oil paintings, one for each project.</p>
+    </a>
+    <a class="world" href="/ascii/">
+      <div class="frame"><img src="ascii.jpg" width="1200" height="750" alt="The terminal layout: text and moving ASCII scenes on black"></div>
+      <h2>Terminal</h2>
+      <p>ASCII scenes and a command line.</p>
+    </a>
+  </div>
+</main>
+</body>
+</html>

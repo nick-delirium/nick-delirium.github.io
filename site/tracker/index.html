@@ -29,7 +29,7 @@
     <a class="brand" href="/" aria-label="delirium — home"><span class="brand-mark">◢</span><span class="brand-name">delirium</span></a>
     <span class="tk-crumb">/ how the tracker works</span>
     <div class="top-tools">
-      <a class="tool-btn" href="/#experience">back</a>
+      <a class="tool-btn" href="/" onclick="if(document.referrer.startsWith(location.origin)){history.back();return false}">back</a>
     </div>
     <div class="progress" aria-hidden="true"><i id="progress"></i></div>
   </header>

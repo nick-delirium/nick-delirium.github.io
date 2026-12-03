@@ -1,6 +1,6 @@
 name: Deploy site
 
-# Builds site/ and publishes it to https://nick-delirium.github.io/ (Pages source: GitHub Actions).
+# Builds site/ and oil/ and publishes them to https://nick-delirium.github.io/ (Pages source: GitHub Actions).
 # Also runs nightly, so the quoted numbers (contributor rank, npm downloads, stars) stay current.
 on:
   schedule:
@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "oil/**"
       - "tools/build.mjs"
       - "package.json"
       - "package-lock.json"

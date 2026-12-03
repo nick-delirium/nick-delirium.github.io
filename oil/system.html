@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>delirium: design system</title>
+<link rel="stylesheet" href="system.css">
+<style>
+/* specimen-page scaffolding only; nothing here is part of the system */
+.spec { padding: var(--s8) 0; border-top: 1px solid var(--rule); }
+.spec > h2 { font-size: var(--t-large); font-weight: var(--w-text); margin-bottom: var(--s2); }
+.spec > .why { color: var(--linen-dim); max-width: var(--measure); margin-bottom: var(--s6); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s5) var(--s4); }
+.sw i { display: block; height: 84px; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--c); }
+.sw b { display: block; margin-top: var(--s2); font-weight: var(--w-text); }
+.sw span { display: block; font-size: var(--t-small); color: var(--linen-mute); }
+.type-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--s5); align-items: baseline; padding: var(--s4) 0; border-bottom: 1px solid var(--rule); }
+.type-row > .meta { padding-top: 4px; }
+.scale i { display: block; height: 10px; background: var(--rule-strong); margin: 6px 0 2px; }
+.scale span { font-size: var(--t-small); color: var(--linen-mute); }
+.scale { display: flex; flex-wrap: wrap; gap: var(--s5); align-items: flex-end; }
+.demo { padding: var(--s6); border: 1px dashed var(--rule); }
+.demo + .demo { margin-top: var(--s5); }
+.demo > .meta { display: block; margin-bottom: var(--s4); }
+/* stand-in for a painting until each project has its own */
+.paint { width: 100%; height: 100%; background:
+  radial-gradient(120% 70% at 78% 62%, rgba(226, 176, 140, 0.75), transparent 60%),
+  linear-gradient(to top, #1c2219 0 22%, #3b4558 22% 30%, #b98a8a 34%, #5c6b84 62%, #1c2436); }
+.paint.b { background:
+  radial-gradient(90% 60% at 20% 70%, rgba(157, 151, 184, 0.7), transparent 60%),
+  linear-gradient(to top, #171c1a 0 30%, #586a5a 30% 36%, #8494ad 44%, #2a3246); }
+.paint.c { background:
+  radial-gradient(80% 60% at 60% 40%, rgba(179, 154, 104, 0.6), transparent 65%),
+  linear-gradient(to top, #1a1714 0 26%, #6a5a4a 26% 31%, #9d97b8 40%, #262a3c); }
+.rules li + li { margin-top: var(--s2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="padding: var(--s8) 0 var(--s7)">
+    <h1 class="title">A dark wall, paintings hung on it, and quiet type in between</h1>
+    <p class="prose" style="margin-top: var(--s4)">Every page is a room in a small gallery. A project is a painting with a label under it. The interface stays out of the way: one typeface, one accent, hairlines instead of boxes. All of it lives in <code>system.css</code>; the hero is <a class="link" href="index.html">index.html</a>.</p>
+  </header>
+
+  <section class="spec">
+    <h2>Colour</h2>
+    <p class="why">The wall and the linen do nearly all the work. The pigments are lifted from the paintings themselves, so anything coloured in the interface already exists in the picture above it. Contrast figures are against the wall.</p>
+    <div class="swatches">
+      <div class="sw" style="--c: var(--wall)"><i></i><b>Wall</b><span>#14130f · page</span></div>
+      <div class="sw" style="--c: var(--wall-raised)"><i></i><b>Wall, raised</b><span>#1c1a16 · panels, code</span></div>
+      <div class="sw" style="--c: var(--wall-sunk)"><i></i><b>Wall, sunk</b><span>#0e0d0a · behind paintings</span></div>
+      <div class="sw" style="--c: var(--linen)"><i></i><b>Linen</b><span>#e8e0cf · text · 14.6:1</span></div>
+      <div class="sw" style="--c: var(--linen-dim)"><i></i><b>Linen, dim</b><span>#bdb5a5 · secondary · 9.2:1</span></div>
+      <div class="sw" style="--c: var(--linen-mute)"><i></i><b>Linen, mute</b><span>#8f887b · meta · 5.3:1</span></div>
+    </div>
+    <div class="swatches" style="margin-top: var(--s6)">
+      <div class="sw" style="--c: var(--apricot)"><i></i><b>Apricot</b><span>#d8b193 · the one accent</span></div>
+      <div class="sw" style="--c: var(--rose)"><i></i><b>Rose</b><span>#b98a8a · horizon</span></div>
+      <div class="sw" style="--c: var(--slate)"><i></i><b>Slate</b><span>#8494ad · upper sky</span></div>
+      <div class="sw" style="--c: var(--sage)"><i></i><b>Sage</b><span>#8d9c82 · meadow</span></div>
+      <div class="sw" style="--c: var(--ochre)"><i></i><b>Ochre</b><span>#b39a68 · dry grass</span></div>
+      <div class="sw" style="--c: var(--lavender)"><i></i><b>Lavender</b><span>#9d97b8 · far ridges</span></div>
+      <div class="sw" style="--c: var(--lamp)"><i></i><b>Lamp</b><span>#f1c583 · one small use per screen</span></div>
+    </div>
+    <ul class="points rules" style="margin-top: var(--s6)">
+      <li>Apricot is the only colour that means "you can act on this": hover, focus ring, selection.</li>
+      <li>Rose, slate, sage, ochre and lavender mark kinds of things (a dot beside a tag, a quote rule). Never backgrounds, never body text.</li>
+      <li>Lamp is the lit window. It appears once on a screen, for the thing that is alive right now.</li>
+      <li>No pure black, no pure white, no gradients in the interface. Gradients belong to the paintings.</li>
+    </ul>
+  </section>
+
+  <section class="spec">
+    <h2>Type</h2>
+    <p class="why">One family, Newsreader, at a weight just under regular so it does not glare on the dark wall. Four sizes and a display size that is used once, for the name. Titles of works are italic, as they would be in print. Mono is for code only.</p>
+    <div class="type-row"><span class="meta">Display<br>64 to 176px</span><span class="display" style="font-size: clamp(56px, 9vw, 120px)">delirium</span></div>
+    <div class="type-row"><span class="meta">Title<br>30 to 46px</span><span class="title">Work that records the web</span></div>
+    <div class="type-row"><span class="meta">Lede<br>20 to 27px</span><span class="lede">I build the code that records the web, and the player that replays it.</span></div>
+    <div class="type-row"><span class="meta">Large<br>20px</span><span class="large">Founding engineer, frontend</span></div>
+    <div class="type-row"><span class="meta">Body<br>16px / 1.55</span><span class="prose">I own the frontend end to end: tracker, player, browser extension and mobile SDKs. Lines stay under about 34em so they are easy to read back.</span></div>
+    <div class="type-row"><span class="meta">Small<br>14px</span><span class="meta">Year to now, Paris</span></div>
+    <div class="type-row"><span class="meta">Code</span><span><code>tracker.start({ projectKey })</code></span></div>
+  </section>
+
+  <section class="spec">
+    <h2>Space and shape</h2>
+    <p class="why">One spacing scale. Corners are nearly square (2px). There are no shadows and no cards: things are separated by space and by hairlines.</p>
+    <div class="scale">
+      <div><i style="width: 4px"></i><span>s1 · 4</span></div>
+      <div><i style="width: 8px"></i><span>s2 · 8</span></div>
+      <div><i style="width: 12px"></i><span>s3 · 12</span></div>
+      <div><i style="width: 16px"></i><span>s4 · 16</span></div>
+      <div><i style="width: 24px"></i><span>s5 · 24</span></div>
+      <div><i style="width: 32px"></i><span>s6 · 32</span></div>
+      <div><i style="width: 48px"></i><span>s7 · 48</span></div>
+      <div><i style="width: 72px"></i><span>s8 · 72</span></div>
+      <div><i style="width: 112px"></i><span>s9 · 112</span></div>
+    </div>
+  </section>
+
+  <section class="spec">
+    <h2>Actions</h2>
+    <p class="why">One loud button per screen, for the thing you most want the visitor to do. Everything else is a quiet button or a link. All are at least 44px tall to the finger.</p>
+    <div class="demo">
+      <span class="meta">Button, quiet button, text link, plain link (nav and footer), current page</span>
+      <div class="row">
+        <a class="btn" href="#">Get in touch</a>
+        <a class="btn btn-quiet" href="#">Read the source</a>
+        <a class="link" href="#">OpenReplay</a>
+        <a class="plain" href="#">GitHub</a>
+        <a class="plain" href="#" aria-current="page">Work</a>
+      </div>
+    </div>
+    <div class="demo">
+      <span class="meta">Navigation</span>
+      <nav class="nav" aria-label="Example">
+        <a class="plain" href="#" aria-current="page">Work</a><a class="plain" href="#">Projects</a><a class="plain" href="#">Now</a><a class="plain" href="#">Contact</a>
+      </nav>
+    </div>
+    <div class="demo">
+      <span class="meta">Status (uses Lamp), tags, a tag with a pigment dot</span>
+      <div class="row">
+        <span class="status">Open to senior frontend and AI engineering roles in Paris</span>
+      </div>
+      <ul class="tags" style="margin-top: var(--s4)">
+        <li class="tag">TypeScript</li><li class="tag">WebGL</li><li class="tag">Session replay</li>
+        <li class="tag"><i class="swatch-dot" style="--c: var(--sage)"></i>Open source</li>
+        <li class="tag"><i class="swatch-dot" style="--c: var(--lavender)"></i>On-device ML</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="spec">
+    <h2>Painting and label</h2>
+    <p class="why">The signature part. Every project gets a painting, live or still, in a plain frame with its label on the wall beneath: the title in italic, then the medium. Three sizes: full (the hero), plate (3:2, a project) and study (square, small).</p>
+    <div class="projects">
+      <div>
+        <div class="frame plate"><div class="paint"></div></div>
+        <p class="placard"><em>Still up</em><span>Shader on canvas, painted as you arrived</span></p>
+      </div>
+      <div style="max-width: 220px">
+        <div class="frame study"><div class="paint b"></div></div>
+        <p class="placard"><em>Study</em><span>Square</span></p>
+      </div>
+    </div>
+    <ul class="points rules" style="margin-top: var(--s6)">
+      <li>A painting paints itself in once, layout first and detail after, then holds still.</li>
+      <li>Dither is reserved for things that move: the pointer's wake, light on water. Nothing static is dithered.</li>
+      <li>Text never sits on a painting except in the hero, where the meadow is painted dark for it.</li>
+      <li>With reduced motion on, the finished painting is shown at once and nothing moves.</li>
+    </ul>
+  </section>
+
+  <section class="spec">
+    <h2>Section head and work entry</h2>
+    <p class="why">A section opens with its title on the left and one sentence on the right, over a hairline. A job is a row: dates in the narrow column, role and what was done in the wide one.</p>
+    <div class="section-head">
+      <h2 class="title">Work</h2>
+      <p>One sentence on what ties the jobs together goes here.</p>
+    </div>
+    <article class="entry">
+      <p class="entry-when">Year to now<br>Paris</p>
+      <div>
+        <h3 class="entry-role">Founding engineer <span class="entry-at">at <a class="link" href="#">OpenReplay</a></span></h3>
+        <p class="prose entry-body">Open-source session replay. I own the frontend end to end.</p>
+        <ul class="points">
+          <li>Wrote the tracker that records the DOM, network and console in the browser.</li>
+          <li>Built the player that replays a session frame for frame.</li>
+          <li>Shipped the browser extension and the mobile SDKs.</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="spec">
+    <h2>Project</h2>
+    <p class="why">A painting, its label, then a title, two lines on what the thing is, and where to find it. The first project in a list can run wide.</p>
+    <div class="projects">
+      <article class="project project-wide">
+        <div>
+          <div class="frame plate"><div class="paint"></div></div>
+          <p class="placard"><em>The recorder</em><span>Animation, loops</span></p>
+        </div>
+        <div>
+          <h3>Tracker</h3>
+          <p class="prose">The script that records a page as it changes, small enough to load on every visit.</p>
+          <ul class="tags row"><li class="tag">TypeScript</li><li class="tag"><i class="swatch-dot" style="--c: var(--sage)"></i>Open source</li></ul>
+          <div class="row"><a class="btn btn-quiet" href="#">Read the source</a><a class="plain" href="#">How it works</a></div>
+        </div>
+      </article>
+      <article class="project">
+        <div class="frame plate"><div class="paint b"></div></div>
+        <p class="placard"><em>Playback</em><span>Oil, still</span></p>
+        <h3>Player</h3>
+        <p class="prose">Replays a recorded session frame for frame, with the network and console alongside.</p>
+      </article>
+      <article class="project">
+        <div class="frame plate"><div class="paint c"></div></div>
+        <p class="placard"><em>Small things</em><span>Oil, still</span></p>
+        <h3>Compression</h3>
+        <p class="prose">How a recording gets small enough to keep.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="spec">
+    <h2>Facts, figures, quote</h2>
+    <p class="why">Rows of key and value for contact and "now". Figures only for numbers that are real and matter. One quote style.</p>
+    <dl class="facts">
+      <div><dt>Email</dt><dd><a class="link" href="#">Write to me</a></dd></div>
+      <div><dt>GitHub</dt><dd><a class="link" href="#">nick-delirium</a></dd></div>
+      <div><dt>Based in</dt><dd>Paris</dd></div>
+    </dl>
+    <div class="figures" style="margin-top: var(--s7)">
+      <div class="figure"><b>00</b><span>placeholder: a real number and what it counts</span></div>
+      <div class="figure"><b>4</b><span>surfaces owned: tracker, player, extension, mobile</span></div>
+    </div>
+    <blockquote class="quote" style="margin-top: var(--s7)">Placeholder for a line someone said about the work.<footer>Who said it, where</footer></blockquote>
+  </section>
+
+  <footer class="foot">
+    <span>delirium</span>
+    <span class="row"><a class="plain" href="#">GitHub</a><a class="plain" href="#">Email</a></span>
+  </footer>
+</div>
+</body>
+</html>

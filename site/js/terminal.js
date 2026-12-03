@@ -158,9 +158,9 @@ city    Paris, France (CET)`);
 <span class="c-hot">3.</span> ${cmd("bees")}`);
       if (a === "cv.txt") {
         // the build writes it; the dev server has none
-        fetch("cv.txt")
+        fetch("/cv.txt")
           .then((r) => (r.ok ? r.text() : Promise.reject()))
-          .then((t) => print(pre([esc(t)]) + `<a href="cv.txt" target="_blank" rel="noopener">cv.txt</a> · or <span class="c-alt">curl nick-delirium.github.io/cv.txt</span>`))
+          .then((t) => print(pre([esc(t)]) + `<a href="/cv.txt" target="_blank" rel="noopener">cv.txt</a> · or <span class="c-alt">curl nick-delirium.github.io/cv.txt</span>`))
           .catch(() => print(`cat: cv.txt: only in the built site · <a href="https://nick-delirium.github.io/cv.txt" target="_blank" rel="noopener">open it</a>`));
         return;
       }

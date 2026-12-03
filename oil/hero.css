@@ -1,0 +1,56 @@
+/* the hero: one full painting with the words on its dark meadow. Everything else comes from system.css */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--mat) var(--mat) var(--label);
+}
+.hero > .frame { position: absolute; inset: var(--mat) var(--mat) var(--label); background: #2a2622; }
+/* a quiet shade where the words sit; the meadow there is painted dark already */
+.hero > .frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(16, 16, 13, 0.5), rgba(16, 16, 13, 0.12) 36%, transparent 54%),
+    linear-gradient(to bottom, rgba(16, 16, 13, 0.3), transparent 15%);
+}
+.top, .words { position: relative; z-index: 2; }
+.top { padding: clamp(6px, 1.4vw, 16px) calc(var(--gutter) - 8px) 0; }
+.words { padding: 28px var(--gutter) clamp(22px, 4.5vh, 50px); max-width: calc(640px + var(--gutter)); }
+.words .display { margin-left: -0.05em; }
+.words .lede { margin-top: clamp(16px, 2.6vh, 30px); }
+.words .prose { margin-top: 14px; }
+.words .row { margin-top: clamp(16px, 2.6vh, 26px); gap: var(--s2) var(--s3); }
+.words .row .btn { margin-right: var(--s3); }
+.hero > .placard {
+  position: absolute;
+  left: calc(var(--mat) + 2px);
+  right: calc(var(--mat) + 2px);
+  bottom: 0;
+  height: var(--label);
+  padding: 0;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+@media (max-width: 520px) {
+  .hero > .placard .medium { display: none; }
+}
+/* short windows: the name gives way before anything overlaps */
+@media (max-height: 640px) {
+  .words .display { font-size: clamp(48px, 20vh, 176px); }
+  .words .prose { display: none; }
+}
+@media (max-height: 430px) {
+  .words .lede { font-size: 18px; margin-top: 10px; }
+  .words { padding-top: 8px; padding-bottom: 12px; }
+}
+
+/* no label under the painting: the frame runs to the same thin mat on every side */
+.hero { padding-bottom: var(--mat); }
+.hero > .frame { inset: var(--mat); }

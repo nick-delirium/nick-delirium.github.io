@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plate test</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="sections.css">
+<style>body { padding: 24px; } .frame { max-width: 1180px; margin: 0 auto; }</style>
+</head>
+<body>
+<!-- one painting on its own, for working on it: plate.html?name=dolly&asp=1.5 (asp = width / height) -->
+<div class="frame" id="f"></div>
+<script>
+const q = new URLSearchParams(location.search), name = q.get("name") || "encode";
+document.getElementById("f").style.aspectRatio = q.get("asp") || "1.5";
+document.getElementById("f").innerHTML = '<canvas data-plate="' + name + '"></canvas>';
+document.write('<script src="plates/' + name + '.js?' + Date.now() + '"><\/script><script src="plates.js?' + Date.now() + '"><\/script>');
+</script>
+</body>
+</html>

@@ -1,9 +1,11 @@
-// Production build: site/ → dist/
+// Production build: site/ + oil/ → dist/
+// The painted layout (oil/) is the front page. The ASCII layout (site/) lives under /ascii/, its tracker page under
+// /tracker/, and /worlds/ (in oil/worlds/) lets a visitor choose between the two.
 // JS is bundled and minified with code splitting, so every scene stays a lazily loaded chunk.
 // CSS is minified, the HTML is minified, and asset names carry content hashes for long-term caching.
 import { build } from "esbuild";
 import { minify } from "html-minifier-terser";
-import { readFile, writeFile, rm, mkdir, copyFile, readdir, stat, access } from "node:fs/promises";
+import { readFile, writeFile, rm, mkdir, copyFile, readdir, stat, access, cp } from "node:fs/promises";
 import { join, relative, dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import { stats } from "../site/js/stats.js";
@@ -15,7 +17,7 @@ const STATIC = ["favicon.svg", "og.png"];
 // Each page names how its HTML refers to the shared stylesheet and to its own script. Pages that
 // can be served from any depth (the 404 page, anything in a folder) use root-absolute paths.
 const PAGES = [
-  { html: "index.html", js: "js/main.js", refs: ["css/main.css", "js/main.js"], base: "" },
+  { html: "index.html", out: "ascii/index.html", js: "js/main.js", refs: ["/css/main.css", "/js/main.js"], base: "/" },
   { html: "404.html", js: "js/notfound.js", refs: ["/css/main.css", "/js/notfound.js"], base: "/" },
   { html: "tracker/index.html", js: "js/tracker.js", refs: ["/css/main.css", "/js/tracker.js"], base: "/" },
 ];
@@ -96,12 +98,21 @@ for (const page of pages) {
     sortAttributes: true,
     sortClassName: true,
   });
-  await mkdir(join(OUT, dirname(page.html)), { recursive: true });
-  await writeFile(join(OUT, page.html), html);
+  const outFile = join(OUT, page.out ?? page.html);
+  await mkdir(dirname(outFile), { recursive: true });
+  await writeFile(outFile, html);
   htmlOut[page.html] = { html, js };
 }
 
 for (const f of STATIC) await copyFile(join(SRC, f), join(OUT, f));
+// the painted layout is copied as it is: it has no build step. Its test pages stay behind.
+const OIL = "oil";
+const OIL_SKIP = new Set(["plate.html", "system.html"]);
+for (const e of await readdir(OIL)) {
+  if (OIL_SKIP.has(e) || e.startsWith(".")) continue;
+  if (await exists(join(OUT, e))) throw new Error(`build: ${OIL}/${e} would overwrite ${OUT}/${e}`);
+  await cp(join(OIL, e), join(OUT, e), { recursive: true });
+}
 // plain-text CV for people (curl) and agents (llms.txt), straight from the page
 const SITE = "https://nick-delirium.github.io/";
 const hasTracker = pages.some((p) => p.html === "tracker/index.html");
