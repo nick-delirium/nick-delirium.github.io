@@ -428,19 +428,23 @@ function program(fs) {
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     gl.attachShader(p, s);
+    p["s" + type] = s;
   }
   gl.bindAttribLocation(p, 0, "a");
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   return p;
 }
-let scene, paint, comp;
-const tc0 = performance.now();
-try { scene = program(SCENE); paint = program(PAINT); comp = program(COMP); }
-catch (e) { console.error(e); return; }
-window.__compile = performance.now() - tc0;
+/* The three programs are handed to the driver without asking how they went: asking would hold the page until the
+   compile is done, which on a phone is long enough to feel. Where the browser can say "finished" without waiting,
+   it is polled once a frame; the rest of the setup runs when all three are ready. */
+const scene = program(SCENE), paint = program(PAINT), comp = program(COMP);
+const par = gl.getExtension("KHR_parallel_shader_compile");
+const begin = () => {
+for (const p of [scene, paint, comp]) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+  console.error(gl.getProgramInfoLog(p), gl.getShaderInfoLog(p["s" + gl.FRAGMENT_SHADER]));
+  return;
+}
 const loc = (p, names) => Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(p, n)]));
 const US = loc(scene, ["asp", "t"]);
 const UP = loc(paint, ["asp", "t", "R", "prog", "cell", "VIEW"]);
@@ -454,11 +458,15 @@ gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 const tex = gl.createTexture(), fbo = gl.createFramebuffer();       // the motif, small
 const ptex = gl.createTexture(), pfbo = gl.createFramebuffer();     // the finished painting, at full size
 let W = 0, H = 0, TW = 0, TH = 0, dpr = 1, A = 1, view = [0, 0, 1, 1];
+/* returns false when the canvas is the size it already was. A phone fires "resize" every time its address bar
+   slides away, and repainting the whole picture for that is what made scrolling past it stutter. */
 function resize() {
   dpr = Math.min(devicePixelRatio || 1, 1.5);
   const r = canvas.getBoundingClientRect();
-  W = canvas.width = Math.max(2, Math.round(r.width * dpr));
-  H = canvas.height = Math.max(2, Math.round(r.height * dpr));
+  const w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
+  if (w === W && h === H) return false;
+  W = canvas.width = w;
+  H = canvas.height = h;
   A = opt.aspect || W / H;                       // the shape of the whole composition
   view = opt.view ? opt.view(W / H, A) : [0, 0, 1, 1];
   TW = 1024; TH = Math.max(2, Math.round(1024 / A));
@@ -472,10 +480,15 @@ function resize() {
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   gl.bindFramebuffer(gl.FRAMEBUFFER, pfbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ptex, 0);
+  return true;
 }
 let sceneDirty = true;
 resize();
-addEventListener("resize", () => { resize(); sceneDirty = true; if (reduce) draw(performance.now()); });
+let resizeTimer = 0;
+addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (!resize()) return; sceneDirty = true; if (reduce) draw(performance.now()); }, 150);
+});
 
 /* The pointer is a small lantern. It follows with a little lag and dims when the hand rests. */
 const hero = opt.host;
@@ -562,11 +575,18 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 if (reduce) draw(performance.now()); else requestAnimationFrame(loop);
+};
+const wait = () => {
+  if (par && ![scene, paint, comp].every((p) => gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR))) return requestAnimationFrame(wait);
+  begin();
+};
+wait();
 }
 
 /* the hero: the whole picture, arriving in dither, with weather */
 const hero = document.querySelector(".hero");
-if (hero) mount(hero.querySelector("canvas"), { host: hero, reveal: true, weather: true });
+/* started after the first frame is on screen, so the words are never held back by the painting */
+if (hero) requestAnimationFrame(() => setTimeout(() => mount(hero.querySelector("canvas"), { host: hero, reveal: true, weather: true }), 0));
 
 /* the closing frame: the same picture from closer in, on the lit window. Painted only when it is nearly on screen. */
 const closing = document.querySelector(".closing canvas");

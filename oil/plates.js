@@ -93,47 +93,87 @@ void main(){
 }`;
 const VS = `attribute vec2 a; varying vec2 uv; void main(){ uv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }`;
 
-function paint(canvas) {
+/* Painting a picture is heavy for a phone: a long shader to compile, then about a hundred motif samples per pixel.
+   So it is done politely. One picture at a time; the compile is not waited for where the browser can report it
+   without blocking; and the picture is laid down in strips, one strip a frame, so no single frame carries all of it. */
+const STRIP = 90000;                       /* pixels painted per frame */
+const queue = [];
+let busy = false;
+function next() {
+  if (busy) return;
+  const canvas = queue.shift();
+  if (!canvas) return;
+  busy = true;
+  paint(canvas, () => { busy = false; next(); });
+}
+function paint(canvas, done) {
   const src = MOTIFS[canvas.dataset.plate];
-  if (!src) return;
-  const gl = canvas.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: true });
-  if (!gl) return;
+  const gl = src && canvas.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  if (!gl) return done();
   const prog = gl.createProgram();
+  let frag;
   for (const [type, text] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, COMMON + src + PAINTER]]) {
     const s = gl.createShader(type);
     gl.shaderSource(s, text);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(canvas.dataset.plate, gl.getShaderInfoLog(s)); return; }
     gl.attachShader(prog, s);
+    frag = s;
   }
   gl.bindAttribLocation(prog, 0, "a");
   gl.linkProgram(prog);
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const uR = gl.getUniformLocation(prog, "R");
-  const draw = () => {
+  const par = gl.getExtension("KHR_parallel_shader_compile");
+  let uR, cssW = 0, cssH = 0, job = 0;
+  const draw = (after) => {
     const r = canvas.getBoundingClientRect();
+    cssW = Math.round(r.width); cssH = Math.round(r.height);
     /* a very wide picture is painted a little coarser, and never wider than the card can draw */
     let dpr = Math.min(devicePixelRatio || 1, r.width > 2400 ? 1.5 : 2);
     dpr = Math.min(dpr, Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0]) / r.width);
-    canvas.width = Math.max(2, Math.round(r.width * dpr));
-    canvas.height = Math.max(2, Math.round(r.height * dpr));
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uR, canvas.width, canvas.height);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const W = canvas.width = Math.max(2, Math.round(r.width * dpr));
+    const H = canvas.height = Math.max(2, Math.round(r.height * dpr));
+    gl.viewport(0, 0, W, H);
+    gl.uniform2f(uR, W, H);
+    gl.enable(gl.SCISSOR_TEST);
+    const rows = Math.max(8, Math.ceil(STRIP / W)), mine = ++job;
+    let y = H;
+    const strip = () => {
+      if (mine !== job) return;                       /* a newer size took over */
+      const h = Math.min(rows, y);
+      y -= h;
+      gl.scissor(0, y, W, h);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (y > 0) requestAnimationFrame(strip); else if (after) after();
+    };
+    strip();
   };
-  draw();
-  let timer = 0;
-  addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(draw, 200); });
+  const ready = () => {
+    if (par && !gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR)) return requestAnimationFrame(ready);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(canvas.dataset.plate, gl.getProgramInfoLog(prog), gl.getShaderInfoLog(frag)); return done(); }
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    uR = gl.getUniformLocation(prog, "R");
+    draw(done);
+    /* repainted only when the picture really changed size; a phone's address bar sliding away does not count */
+    let timer = 0;
+    addEventListener("resize", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const r = canvas.getBoundingClientRect();
+        if (Math.round(r.width) !== cssW || Math.round(r.height) !== cssH) draw();
+      }, 300);
+    });
+  };
+  ready();
 }
 
 const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
   if (!e.isIntersecting) return;
   seen.unobserve(e.target);
-  paint(e.target);
-}), { rootMargin: "500px" });
+  queue.push(e.target);
+  next();
+}), { rootMargin: "900px" });
 document.querySelectorAll("canvas[data-plate]").forEach((c) => seen.observe(c));
 })();
