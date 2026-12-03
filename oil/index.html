@@ -34,6 +34,7 @@
 .wall > .frame.shade::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(14, 13, 10, 0.72), rgba(14, 13, 10, 0.3) 42%, transparent 62%); }
 .after-wall { padding-top: var(--s8); }
 .work-plate { margin: 0 0 var(--s6); }
+.points b { color: var(--linen); font-weight: var(--w-strong); }
 .figure-line { display: grid; grid-template-columns: auto minmax(0, 24em); gap: var(--s5); align-items: center; margin-top: var(--s6); color: var(--linen-dim); }
 .figure-line b { font-weight: 300; font-size: var(--t-title); line-height: 1; letter-spacing: -0.02em; color: var(--linen); }
 .work-plate .frame { aspect-ratio: 2 / 1; }
@@ -100,9 +101,12 @@
       <h3 class="entry-role">Founding engineer <span class="entry-at">at <a class="link" href="https://openreplay.com" rel="noopener">OpenReplay</a></span></h3>
       <p class="prose entry-body">I own the frontend end to end: the web app, the tracker, the player, the Swift, Flutter and React Native SDKs and the Spot extension.</p>
       <ul class="points">
-        <li>Cut the main pipeline's storage and processing time by 40–50%.</li>
-        <li>Rewrote the player core and the tracker's wire format, now a versioned binary protocol gzipped in a worker.</li>
-        <li>Made the app bundle about 40% smaller, and builds a minute or two faster.</li>
+        <li>Rebuilt the tracker's recording core: one observer for the page, its iframes and shadow roots, and a versioned binary format that is encoded and compressed in a worker while the session is still running.</li>
+        <li>Reworked the player core and the recording reader. The same engine now replays sessions in the web app, for mobile recordings and inside the MCP app.</li>
+        <li>Designed the new tracker-to-player pipeline, which cut storage and processing time by 40–50%.</li>
+        <li>Built Spot, a browser extension that records a bug as a video with its console and network logs, and the player for it.</li>
+        <li>Built the MCP app: search sessions, draw charts and watch replays from inside Claude or any other MCP host.</li>
+        <li>Led the UI 2.0 redesign, removed Redux from the app, moved the build to Vite and cut the entry bundle from 850 to 500 kB.</li>
       </ul>
       <div class="row" style="margin-top: var(--s5)">
         <a class="btn btn-quiet" href="/tracker/">How the tracker works</a>
@@ -129,8 +133,12 @@
   <article class="entry">
     <p class="entry-when">2018 to 2020</p>
     <div>
-      <h3 class="entry-role">Three roles in Saint Petersburg, from first job to senior</h3>
-      <p class="prose entry-body">At Studybay, Kupibilet and BMSGroup I ported a Backbone app to React, rebuilt a flight-booking flow end to end, and wrote a generator that made a client's website from a WhatsApp message.</p>
+      <h3 class="entry-role">Previous positions</h3>
+      <ul class="points">
+        <li><b>Studybay</b>, an ed-tech platform: worked on its move from Backbone to React.</li>
+        <li><b>Kupibilet</b>: a new look and feel for the UI, and redux-saga optimisations that made concurrent requests faster.</li>
+        <li><b>BMSGroup</b>: wrote a landing-page generator that built a client's whole website and branding kit from a single WhatsApp message.</li>
+      </ul>
     </div>
   </article>
 </section>
@@ -182,8 +190,13 @@
       <div class="frame"><canvas data-plate="offclock" aria-hidden="true"></canvas></div>
     </div>
     <div>
-      <p class="lede">Off the clock I fly spaceships in EVE Online, race GT3 cars in the simulator, and have a weakness for mechanical watches that tick 28,800 times an hour.</p>
-      <p class="prose" style="margin-top: var(--s5)">I read Dune, Neuromancer and Solaris, and watch Akira, Gundam and Mushishi. I trained as a chemical engineer in Saint Petersburg before any of this, which is where the habit of measuring things comes from.</p>
+      <h2 class="title">Personal</h2>
+      <p class="lede" style="margin-top: var(--s5)">I enjoy EVE Online and sim racing. Otherwise it is reading, anime, films and watchmaking.</p>
+      <dl class="facts" style="margin-top: var(--s6)">
+        <div><dt>Books</dt><dd>Dune, Neuromancer, Solaris, The Invincible, Do Androids Dream of Electric Sheep?, Masters of Rome</dd></div>
+        <div><dt>Anime</dt><dd>Akira, Gundam, Legend of the Galactic Heroes, Frieren, Mushishi</dd></div>
+        <div><dt>Education</dt><dd>Bachelor's degree in Chemical Engineering, Saint Petersburg State Institute of Technology, 2014–2018</dd></div>
+      </dl>
     </div>
   </div>
 </section>
