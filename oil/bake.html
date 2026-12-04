@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>bake</title>
+<style>html, body { margin: 0; background: #14130f; } canvas { display: block; }</style>
+</head>
+<body>
+<!-- Renders one painting at an exact pixel size and leaves it, as base64 WebP, in window.__baked. Driven by
+     tools/bake.mjs; not part of the built site.
+     bake.html?bake=1&kind=plate&name=dolly&w=1440&h=960
+     bake.html?bake=1&kind=view&A=1.85&view=0,0,1,1&w=3840&h=2076 -->
+<canvas id="c"></canvas>
+<script>
+const q = new URLSearchParams(location.search), c = document.getElementById("c");
+/* ss: paint at this many times the size asked for and scale down, so the finest strokes are resolved, not aliased */
+const ss = +(q.get("ss") || 1), w = +q.get("w"), h = +q.get("h");
+c.style.width = w * ss + "px";
+c.style.height = h * ss + "px";
+window.__out = (src) => {
+  let canvas = src;
+  if (ss !== 1) {
+    canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const g = canvas.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.drawImage(src, 0, 0, w, h);
+  }
+  canvas.toBlob((b) => {
+  const r = new FileReader();
+  r.onload = () => { window.__baked = r.result.split(",")[1]; };
+  r.readAsDataURL(b);
+  }, "image/webp", +(q.get("q") || 0.9));
+};
+if (q.get("kind") === "plate") {
+  c.dataset.plate = q.get("name");
+  document.write('<script src="plates/' + q.get("name") + '.js"><\/script><script src="plates.js"><\/script>');
+  const poll = setInterval(() => { if (c.dataset.done) { clearInterval(poll); window.__out(c); } }, 100);
+} else document.write('<script src="painting.js"><\/script>');
+</script>
+</body>
+</html>

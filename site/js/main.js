@@ -166,6 +166,9 @@ function setupExperience() {
   // the longest role needs about 730px: below that the slider flows instead of pinning
   const pinned = matchMedia("(min-width: 900px) and (min-height: 740px)");
   const n = slides.length;
+  // one step of the pinned scroll: the pin is one (small) viewport tall, as in the CSS
+  const pin = section.querySelector(".exp-pin");
+  const step = () => pin.offsetHeight || innerHeight;
   let idx = -1;
 
   for (let i = 0; i < n; i++) {
@@ -216,7 +219,7 @@ function setupExperience() {
   const go = (i) => {
     i = clamp(i, 0, n - 1);
     if (pinned.matches) {
-      const top = section.getBoundingClientRect().top + scrollY + i * innerHeight;
+      const top = section.getBoundingClientRect().top + scrollY + i * step();
       suppress(1200);
       scrollTo({ top, behavior: settings.motion ? "smooth" : "auto" });
     } else {
@@ -250,7 +253,7 @@ function setupExperience() {
     }
     if (now > quietUntil) {
       const tol = innerHeight * 0.2;
-      for (const edge of [top, top + (n - 1) * innerHeight]) {
+      for (const edge of [top, top + (n - 1) * step()]) {
         const down = prevY < edge - 4 && y > edge + 4;
         const up = prevY > edge + 4 && y < edge - 4;
         // a movement that began at this edge is a deliberate exit: let it through
@@ -298,7 +301,7 @@ function setupExperience() {
     const r = section.getBoundingClientRect();
     // inside the slider every scroll lands on a role; elsewhere the page scrolls freely
     root.classList.toggle("snap-steps", r.top <= 1 && r.bottom >= innerHeight - 1);
-    set(Math.round(clamp(-r.top / innerHeight, 0, n - 1)));
+    set(Math.round(clamp(-r.top / step(), 0, n - 1)));
   };
   const inView = () => {
     const r = section.getBoundingClientRect();

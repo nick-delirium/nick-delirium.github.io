@@ -107,7 +107,7 @@ for (const page of pages) {
 for (const f of STATIC) await copyFile(join(SRC, f), join(OUT, f));
 // the painted layout is copied as it is: it has no build step. Its test pages stay behind.
 const OIL = "oil";
-const OIL_SKIP = new Set(["plate.html", "system.html"]);
+const OIL_SKIP = new Set(["plate.html", "system.html", "bake.html", "plates", "plates.js"]);   // the paintings ship as images (oil/art, from tools/bake.mjs)
 for (const e of await readdir(OIL)) {
   if (OIL_SKIP.has(e) || e.startsWith(".")) continue;
   if (await exists(join(OUT, e))) throw new Error(`build: ${OIL}/${e} would overwrite ${OUT}/${e}`);

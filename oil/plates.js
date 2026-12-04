@@ -104,7 +104,7 @@ function next() {
   const canvas = queue.shift();
   if (!canvas) return;
   busy = true;
-  paint(canvas, () => { busy = false; next(); });
+  paint(canvas, () => { canvas.dataset.done = "1"; busy = false; next(); });
 }
 function paint(canvas, done) {
   const src = MOTIFS[canvas.dataset.plate];

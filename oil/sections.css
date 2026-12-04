@@ -1,7 +1,7 @@
 /* Page parts that are not yet in system.css: live canvases in frames, the signed closing painting. */
 
 /* the black hole, and any other live canvas, fills its frame */
-.frame > canvas[data-art], .frame > canvas[data-plate] { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame > canvas[data-art], .frame > canvas[data-plate], .frame > img[data-plate] { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* the last frame: the hero's picture again, closer in on the lit window, and signed */
 .closing canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

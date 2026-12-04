@@ -7,7 +7,8 @@
     "dev": "node tools/serve.mjs site 8642",
     "build": "node tools/build.mjs",
     "preview": "npm run build && node tools/serve.mjs dist 8643",
-    "scene": "node tools/preview.mjs"
+    "scene": "node tools/preview.mjs",
+    "bake": "node tools/bake.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

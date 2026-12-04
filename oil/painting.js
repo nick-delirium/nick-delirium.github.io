@@ -5,7 +5,8 @@
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const q = new URLSearchParams(location.search);
 const SKIES = [120, 47, 251, 333, 18, 402];   // one of a few skies per visit, the same in every frame on the page
-const fixedSeed = q.has("seed") ? +q.get("seed") : SKIES[Math.floor(Math.random() * SKIES.length)];
+/* the hero is painted live with this sky; the closing frame is a rendering made ahead of time of the same sky */
+const sky = q.has("seed") ? +q.get("seed") : SKIES[Math.floor(Math.random() * SKIES.length)];
 const fixedProg = q.has("p") ? +q.get("p") : null;
 
 function mount(canvas, opt) {
@@ -359,6 +360,7 @@ void main(){
    lamp, light on the water, lightning, the pointer's candle, and the dither it arrives in. */
 const COMP = NOISE + `
 uniform sampler2D P;
+uniform vec4 TC;     /* the part of the painted image this canvas shows */
 uniform vec2 R;
 uniform float prog, cell;
 uniform vec3 LIGHT;
@@ -372,7 +374,7 @@ void main(){
   vec2 u = VIEW.xy + su * VIEW.zw;
   vec2 p = vec2((u.x - .5) * asp, u.y);
   vec2 pl = vec2(p.x, p.y - lift());
-  vec3 col = texture2D(P, su).rgb;
+  vec3 col = texture2D(P, TC.xy + su * TC.zw).rgb;
   if (p.y > .5){                                                    /* stars twinkle */
     vec2 c = floor(p * 40.); float h = hash(c + 7.);
     if (h < .07){
@@ -435,20 +437,23 @@ function program(fs) {
   gl.linkProgram(p);
   return p;
 }
-/* The three programs are handed to the driver without asking how they went: asking would hold the page until the
-   compile is done, which on a phone is long enough to feel. Where the browser can say "finished" without waiting,
-   it is polled once a frame; the rest of the setup runs when all three are ready. */
-const scene = program(SCENE), paint = program(PAINT), comp = program(COMP);
+/* On the page the painting itself comes as an image, rendered ahead of time by tools/bake.mjs, and only the light
+   pass (COMP) runs here. The motif and the brush strokes (SCENE, PAINT) are compiled only on the bake page.
+   Programs are handed to the driver without asking how they went: asking would hold the page until the compile is
+   done. Where the browser can say "finished" without waiting, it is polled once a frame. */
+const proc = !!opt.procedural, fixedSeed = opt.seed;
+const comp = program(COMP), scene = proc && program(SCENE), paint = proc && program(PAINT);
+const progs = proc ? [scene, paint, comp] : [comp];
 const par = gl.getExtension("KHR_parallel_shader_compile");
 const begin = () => {
-for (const p of [scene, paint, comp]) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+for (const p of progs) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
   console.error(gl.getProgramInfoLog(p), gl.getShaderInfoLog(p["s" + gl.FRAGMENT_SHADER]));
   return;
 }
 const loc = (p, names) => Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(p, n)]));
-const US = loc(scene, ["asp", "t"]);
-const UP = loc(paint, ["asp", "t", "R", "prog", "cell", "VIEW"]);
-const UC = loc(comp, ["asp", "t", "R", "prog", "cell", "LIGHT", "FLASH", "VIEW"]);
+const US = proc && loc(scene, ["asp", "t"]);
+const UP = proc && loc(paint, ["asp", "t", "R", "prog", "cell", "VIEW"]);
+const UC = loc(comp, ["asp", "t", "R", "prog", "cell", "LIGHT", "FLASH", "VIEW", "TC"]);
 
 gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -457,37 +462,82 @@ gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
 const tex = gl.createTexture(), fbo = gl.createFramebuffer();       // the motif, small
 const ptex = gl.createTexture(), pfbo = gl.createFramebuffer();     // the finished painting, at full size
-let W = 0, H = 0, TW = 0, TH = 0, dpr = 1, A = 1, view = [0, 0, 1, 1];
+let W = 0, H = 0, TW = 0, TH = 0, dpr = 1, A = 1, view = [0, 0, 1, 1], tc = [0, 0, 1, 1];
+let ready = proc, start = performance.now(), group = null, loadedW = 0, wanted = "";
+const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+function texParams(filter) {
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+}
+/* w = 0 is a group's preview: a few dozen pixels, carried in the manifest, shown until a real file has arrived */
+function load(src, w) {
+  if (w) wanted = src;
+  const img = new Image();
+  img.decoding = "async";
+  img.onload = () => {
+    if (w ? src !== wanted : loadedW || group.tiny !== src) return;
+    gl.bindTexture(gl.TEXTURE_2D, ptex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    texParams(gl.LINEAR);
+    loadedW = w;
+    if (!ready) { ready = true; start = performance.now(); }       /* the arrival starts when there is a picture */
+    if (reduce) draw(performance.now());
+  };
+  img.src = src;
+}
 /* returns false when the canvas is the size it already was. A phone fires "resize" every time its address bar
-   slides away, and repainting the whole picture for that is what made scrolling past it stutter. */
+   slides away, and redoing the picture for that is what made scrolling past it stutter. */
 function resize() {
-  dpr = Math.min(devicePixelRatio || 1, 1.5);
+  dpr = Math.min(devicePixelRatio || 1, proc ? 1.5 : 2);
   const r = canvas.getBoundingClientRect();
   const w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
   if (w === W && h === H) return false;
   W = canvas.width = w;
   H = canvas.height = h;
+  if (!proc) {
+    /* the rendering whose shape is nearest to this canvas, then the part of it that covers the canvas */
+    const ca = W / H;
+    let g = opt.bakes[0], best = 1e9;
+    for (const b of opt.bakes) { const d = Math.abs(Math.log(ca / (b.A * b.view[2] / b.view[3]))); if (d < best) { best = d; g = b; } }
+    const bv = g.view;
+    A = g.A;
+    let cw, ch;
+    if (ca >= A * bv[2] / bv[3]) { cw = bv[2]; ch = A * cw / ca; } else { ch = bv[3]; cw = ch * ca / A; }
+    const [fu, fp, ay] = opt.focus || [bv[0] + bv[2] / 2, 0.5, 0];
+    const x = Math.min(bv[0] + bv[2] - cw, Math.max(bv[0], fu - cw * fp)), y = bv[1] + (bv[3] - ch) * ay;
+    view = [x, y, cw, ch];
+    tc = [(x - bv[0]) / bv[2], (y - bv[1]) / bv[3], cw / bv[2], ch / bv[3]];
+    /* the smallest file that still has a pixel for every pixel of the canvas (nearly), and that the card can hold */
+    const files = g.files.filter((f) => f[0] <= maxTex && f[0] / (A * bv[2] / bv[3]) <= maxTex);
+    const need = (W / tc[2]) * 0.9;
+    const f = files.find((f) => f[0] >= need) || files[files.length - 1];
+    if (f && (g !== group || f[0] > loadedW) && f[1] !== wanted) {
+      if (g !== group) { loadedW = 0; if (g.tiny) { group = g; load(g.tiny, 0); } }
+      group = g; load(f[1], f[0]);
+    }
+    return true;
+  }
   A = opt.aspect || W / H;                       // the shape of the whole composition
-  view = opt.view ? opt.view(W / H, A) : [0, 0, 1, 1];
+  view = opt.view || [0, 0, 1, 1];
   TW = 1024; TH = Math.max(2, Math.round(1024 / A));
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TW, TH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  texParams(gl.LINEAR);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
   gl.bindTexture(gl.TEXTURE_2D, ptex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  texParams(gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, pfbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ptex, 0);
   return true;
 }
-let sceneDirty = true;
+let sceneDirty = proc;
 resize();
 let resizeTimer = 0;
 addEventListener("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { if (!resize()) return; sceneDirty = true; if (reduce) draw(performance.now()); }, 150);
+  resizeTimer = setTimeout(() => { if (!resize()) return; sceneDirty = proc; if (reduce) draw(performance.now()); }, 150);
 });
 
 /* The pointer is a small lantern. It follows with a little lag and dims when the hand rests. */
@@ -503,9 +553,9 @@ hero.addEventListener("pointerleave", () => { movedAt = -1e9; });
 let onScreen = true;
 if ("IntersectionObserver" in window) new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe(hero);
 
-const start = performance.now();
 let flash = null, nextFlash = performance.now() + 6000 + Math.random() * 3000;
 function draw(now) {
+  if (!ready) return;
   const el = (now - start) / 1000;
   let prog = reduce || !opt.reveal ? 1 : Math.min(1, el / 2.6);
   if (fixedProg !== null) prog = fixedProg;
@@ -530,6 +580,11 @@ function draw(now) {
     gl.uniform1f(UP.cell, Math.round(3 * dpr));
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (opt.onBaked) {
+      const px = new Uint8Array(W * H * 4);
+      gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      opt.onBaked(px, W, H);
+    }
   }
 
   // every frame after that is a light pass over the finished painting
@@ -541,6 +596,7 @@ function draw(now) {
   gl.uniform2f(UC.R, W, H);
   gl.uniform1f(UC.asp, A);
   gl.uniform4f(UC.VIEW, view[0], view[1], view[2], view[3]);
+  gl.uniform4f(UC.TC, tc[0], tc[1], tc[2], tc[3]);
   gl.uniform1f(UC.t, t);
   gl.uniform1f(UC.prog, prog);
   gl.uniform1f(UC.cell, Math.round(3 * dpr));
@@ -577,31 +633,41 @@ function loop(now) {
 if (reduce) draw(performance.now()); else requestAnimationFrame(loop);
 };
 const wait = () => {
-  if (par && ![scene, paint, comp].every((p) => gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR))) return requestAnimationFrame(wait);
+  if (par && !progs.every((p) => gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR))) return requestAnimationFrame(wait);
   begin();
 };
 wait();
 }
 
-/* the hero: the whole picture, arriving in dither, with weather */
-const hero = document.querySelector(".hero");
-/* started after the first frame is on screen, so the words are never held back by the painting */
-if (hero) requestAnimationFrame(() => setTimeout(() => mount(hero.querySelector("canvas"), { host: hero, reveal: true, weather: true }), 0));
-
-/* the closing frame: the same picture from closer in, on the lit window. Painted only when it is nearly on screen. */
-const closing = document.querySelector(".closing canvas");
-if (closing) {
-  const go = () => mount(closing, {
-    host: closing.parentElement,
-    aspect: 1.63,
-    view: (ca, A) => {
-      let h = 0.6, w = h * ca / A;
-      if (w > 1) { h /= w; w = 1; }
-      const x = Math.min(1 - w, Math.max(0, 0.655 - w * (ca > 1 ? 0.62 : 0.5)));
-      return [x, ca > 1 ? 0.03 : 0.0, w, h];
+const BAKED = window.BAKED || {};
+if (q.has("bake")) {
+  /* the bake page (bake.html, driven by tools/bake.mjs): paint one view at an exact pixel size and hand the pixels over */
+  const c = document.getElementById("c");
+  mount(c, {
+    host: c, procedural: true, seed: sky, aspect: +q.get("A"), view: q.get("view").split(",").map(Number),
+    onBaked: (px, w, h) => {
+      const out = document.createElement("canvas");
+      out.width = w; out.height = h;
+      const id = new ImageData(w, h);
+      for (let y = 0; y < h; y++) id.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+      out.getContext("2d").putImageData(id, 0, 0);
+      window.__out(out);
     },
   });
-  if ("IntersectionObserver" in window) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); go(); } }, { rootMargin: "700px" }).observe(closing);
-  else go();
+} else {
+  /* the hero: the whole picture, arriving in dither, with weather. Started after the first frame is on screen, so the
+     words are never held back by it. When it has to be cropped, the lit window stays a little right of the middle
+     and the sky is what goes. */
+  const hero = document.querySelector(".hero");
+  if (hero) requestAnimationFrame(() => setTimeout(() => mount(hero.querySelector("canvas"), { host: hero, reveal: true, weather: true, procedural: true, seed: sky }), 0));
+
+  /* the closing frame: the same picture from closer in, on the lit window. Loaded only when it is nearly on screen. */
+  const closing = document.querySelector(".closing canvas");
+  const cs = BAKED.closing && (BAKED.closing[sky] ? sky : SKIES[0]);
+  if (closing && cs && BAKED.closing[cs]) {
+    const go = () => mount(closing, { host: closing.parentElement, bakes: BAKED.closing[cs], seed: cs });
+    if ("IntersectionObserver" in window) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); go(); } }, { rootMargin: "700px" }).observe(closing);
+    else go();
+  }
 }
 })();

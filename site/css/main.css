@@ -1423,22 +1423,59 @@ button {
     display: block;
     padding: 0;
     height: calc(var(--n) * 100vh);
+    height: calc(var(--n) * 100svh);
   }
   .exp-pin {
     position: sticky;
     top: 0;
     height: 100vh;
+    height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: calc(var(--top) + 3vh) clamp(18px, 5vw, 80px) 5vh;
   }
+  /* the pin is exactly one screen: the heading and the controls always stay on it,
+     and a role taller than the room left between them scrolls inside its own slide.
+     The block may grow into the pin's padding, up to a few px under the top bar. */
+  .exp-pin > .page-inner {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    min-height: 0;
+    max-height: calc(98vh - var(--top) - 8px);
+    max-height: calc(98svh - var(--top) - 8px);
+  }
+  .exp-pin .sec-head,
+  .exp-pin .exp-ctrl {
+    flex: none;
+  }
+  .exp-pin .exp-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .exp-pin .exp-rail {
+    align-self: start;
+  }
+  .exp-pin .exp-slides {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .exp-pin .exp-slides > .job {
+    min-width: min-content;
+    min-height: 0;
+    overflow-y: auto;
+  }
   .exp-snap {
     position: absolute;
     left: 0;
     top: calc(var(--i) * 100vh);
+    top: calc(var(--i) * 100svh);
     width: 1px;
     height: 100vh;
+    height: 100svh;
     scroll-snap-align: start;
     pointer-events: none;
   }
