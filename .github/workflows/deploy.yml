@@ -11,6 +11,7 @@ on:
       - "site/**"
       - "oil/**"
       - "tools/build.mjs"
+      - "tools/textcv.mjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/deploy.yml"

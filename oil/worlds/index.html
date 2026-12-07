@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>delirium, two worlds</title>
-<meta name="description" content="The same person and the same work, laid out twice: as a gallery of oil paintings and as a terminal of ASCII scenes.">
+<title>delirium, three worlds</title>
+<meta name="description" content="The same person and the same work, laid out three times: as a gallery of oil paintings, as a terminal of ASCII scenes, and as a train that never stops.">
 <link rel="canonical" href="https://nick-delirium.github.io/worlds/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="delirium">
@@ -22,11 +22,12 @@
 <style>
 body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: var(--s8) 0; overflow-x: hidden; }
 .worlds h1 { text-align: center; }
-.worlds .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); margin-top: var(--s8); }
+.worlds .pair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); margin-top: var(--s8); }
 /* a card: the layout as it looks, and its name. Each hangs a little crooked and drifts; under the pointer it straightens */
 .world { display: block; rotate: var(--tilt); translate: 0 var(--drop); animation: drift var(--beat) ease-in-out infinite alternate; transition: rotate 0.5s var(--ease), scale 0.5s var(--ease); }
 .world:nth-child(1) { --tilt: -1.4deg; --drop: 0px; --beat: 7s; }
 .world:nth-child(2) { --tilt: 1.1deg; --drop: 28px; --beat: 9s; animation-delay: -3s; }
+.world:nth-child(3) { --tilt: -0.8deg; --drop: 10px; --beat: 8s; animation-delay: -5s; }
 @keyframes drift { from { translate: 0 calc(var(--drop) - 7px); } to { translate: 0 calc(var(--drop) + 7px); } }
 .world .frame { aspect-ratio: 16 / 10; border: 1px solid var(--rule); transition: border-color var(--quick); }
 .world h2 { margin-top: var(--s4); font-size: var(--t-large); font-weight: var(--w-text); line-height: 1.3; transition: color var(--quick); }
@@ -41,14 +42,34 @@ body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: col
 @media (max-width: 720px) {
   body { justify-content: flex-start; padding: var(--s7) 0; }
   .worlds .pair { grid-template-columns: 1fr; gap: var(--s7); margin-top: var(--s7); }
-  .world:nth-child(2) { --drop: 0px; }
+  .world:nth-child(2), .world:nth-child(3) { --drop: 0px; }
 }
 @media (prefers-reduced-motion: reduce) { .world { animation: none; } }
+/* the room (room.js). Until its first frame is drawn, and wherever WebGL is missing, the cards above are the page.
+   Once it is up, the cards stay as the links a keyboard or a screen reader uses, out of sight. */
+#room { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; pointer-events: none; touch-action: none; transition: opacity 0.9s var(--ease); }
+#room.on { opacity: 1; pointer-events: auto; }
+#caption, #sound { display: none; }
+html.room #sound { display: block; position: fixed; left: 50%; translate: -50% 0; top: max(var(--s3), env(safe-area-inset-top)); padding: var(--s1) var(--s3); background: rgba(7, 7, 10, 0.6); border: 0; border-radius: 2px; font: inherit; font-size: var(--t-small); color: var(--linen-dim); cursor: pointer; transition: color var(--quick); }
+html.room #sound:hover { color: var(--linen); }
+/* while the room is on its way the cards stay out of sight, so nobody starts reading one page and gets another.
+   The class is set by the small script in the head only where WebGL exists, and is dropped if the room never comes. */
+html.room-wait body, html.room body { overflow: hidden; padding: 0; background: #07070a; }
+html.room-wait .worlds { opacity: 0; pointer-events: none; }
+html.room .world { animation: none; }
+html.room .worlds { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the line that names the disk under the pointer is for screen readers; the room says it without words */
+html.room #caption { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
+<script>
+/* hide the cards at once where the room can run; give up on it after eight seconds */
+try { const c = document.createElement("canvas"); if (c.getContext("webgl2") || c.getContext("webgl")) { document.documentElement.classList.add("room-wait"); setTimeout(() => document.documentElement.classList.remove("room-wait"), 8000); } } catch {}
+</script>
 </head>
 <body>
+<canvas id="room" aria-hidden="true"></canvas>
 <main class="wrap worlds">
-  <h1 class="title">One person, two worlds</h1>
+  <h1 class="title">One person, three worlds</h1>
   <div class="pair">
     <a class="world" href="/">
       <div class="frame"><img src="oil.jpg" width="1200" height="750" alt="The painted layout: a dusk landscape in oil with the name set over it"></div>
@@ -60,7 +81,15 @@ body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: col
       <h2>Terminal</h2>
       <p>ASCII scenes and a command line.</p>
     </a>
+    <a class="world" href="/runner/">
+      <div class="frame"><img src="runner.jpg" width="1200" height="750" alt="The runner layout: a pixel-art armoured train crossing a snowbound land"></div>
+      <h2>Runner</h2>
+      <p>A train that never stops, a carriage for each chapter.</p>
+    </a>
   </div>
 </main>
+<p id="caption" aria-live="polite"></p>
+<button id="sound" type="button" aria-pressed="false">Sound off</button>
+<script type="module" src="room.js"></script>
 </body>
 </html>

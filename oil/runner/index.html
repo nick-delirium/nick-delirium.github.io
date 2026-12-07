@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>delirium, runner</title>
+<meta name="description" content="A CV as a train that never stops: a carriage for each chapter, crossing a worn-out land through four seasons.">
+<link rel="canonical" href="https://nick-delirium.github.io/runner/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/system.css">
+<style>
+html, body { height: 100%; }
+body { overflow: hidden; background: #07080a; }
+#c { position: fixed; left: 0; top: 0; transform-origin: 0 0; will-change: transform; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; cursor: grab; }
+/* the stops: one per carriage, front of the train on the right, as it is drawn */
+.stops { position: fixed; top: max(var(--s3), env(safe-area-inset-top)); left: 50%; translate: -50% 0; display: flex; flex-direction: row-reverse; gap: var(--s1); padding: var(--s1); background: rgba(12, 13, 15, 0.72); border: 1px solid var(--rule); }
+.stops button { font: inherit; font-size: var(--t-small); color: var(--linen-dim); background: none; border: 0; min-height: 34px; padding: var(--s1) var(--s3); cursor: pointer; }
+.stops button:hover { color: var(--linen); }
+.stops button[aria-current="true"] { color: var(--wall); background: var(--linen); }
+/* the manifest: what the carriage in the middle of the screen carries. At the engine it is a few lines under the
+   train. Further back the view closes in on one carriage: on a wide screen the text stands beside it, on a narrow one
+   under it. It scrolls on its own when it is longer than its box. */
+.manifest { position: fixed; left: 50%; translate: -50% 0; bottom: max(var(--s5), env(safe-area-inset-bottom)); width: min(680px, calc(100vw - 2 * var(--s4))); max-height: 44vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4a4d53 transparent;
+  /* a plate bolted to the air: stepped corners like everything else here, a lit top edge, a bolt in each corner */
+  --px: 3px; padding: calc(var(--s5) + 2px) var(--s6) var(--s5);
+  background:
+    radial-gradient(circle at 10px 10px, #6d7178 0 2px, #17181b 2px 3.5px, transparent 4px),
+    radial-gradient(circle at calc(100% - 10px) 10px, #6d7178 0 2px, #17181b 2px 3.5px, transparent 4px),
+    radial-gradient(circle at 10px calc(100% - 10px), #6d7178 0 2px, #17181b 2px 3.5px, transparent 4px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #6d7178 0 2px, #17181b 2px 3.5px, transparent 4px),
+    linear-gradient(#3a3d43, #3a3d43) 0 0 / 100% var(--px) no-repeat,
+    linear-gradient(#0c0d0f, #0c0d0f) 0 100% / 100% var(--px) no-repeat,
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 3px, transparent 3px 6px),
+    rgba(20, 21, 24, 0.93);
+  border: var(--px) solid #26282d;
+  clip-path: polygon(0 calc(2 * var(--px)), var(--px) calc(2 * var(--px)), var(--px) var(--px), calc(2 * var(--px)) var(--px), calc(2 * var(--px)) 0, calc(100% - 2 * var(--px)) 0, calc(100% - 2 * var(--px)) var(--px), calc(100% - var(--px)) var(--px), calc(100% - var(--px)) calc(2 * var(--px)), 100% calc(2 * var(--px)), 100% calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) 100%, calc(2 * var(--px)) 100%, calc(2 * var(--px)) calc(100% - var(--px)), var(--px) calc(100% - var(--px)), var(--px) calc(100% - 2 * var(--px)), 0 calc(100% - 2 * var(--px)));
+}
+body[data-at="engine"] .manifest { max-height: 40vh; }
+/* the way out: on the same kind of plate as the stops, so it can be read over any sky */
+.way-out { position: fixed; left: var(--s3); top: max(var(--s3), env(safe-area-inset-top)); display: flex; align-items: center; min-height: 44px; padding: 0 var(--s3); background: rgba(12, 13, 15, 0.72); border: 1px solid var(--rule); font-size: var(--t-small); color: var(--linen-dim); }
+.way-out:hover { color: var(--linen); }
+.hint-touch { display: none; }
+@media (pointer: coarse) { .hint-fine { display: none; } .hint-touch { display: block; } }
+body.side:not([data-at="engine"]) .manifest { left: auto; right: 4vw; translate: none; top: 13vh; bottom: auto; width: min(520px, 36vw); max-height: 74vh; }
+.manifest h1, .manifest h2 { font-size: 26px; font-weight: var(--w-text); line-height: 1.15; letter-spacing: -0.01em; }
+.manifest h1 { font-size: 40px; }
+/* the tag: a stencilled plate, as on the side of the carriage */
+.manifest .car-tag { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #cdb878; background: #17181b; border-top: 1px solid #8c7a4b; border-bottom: 1px solid #8c7a4b; padding: 3px var(--s2); margin: 0 0 var(--s3); }
+.manifest h1 + p, .manifest h2 + p, .manifest h2 + ul { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px dashed #3a3d43; }
+.manifest p, .manifest li { color: var(--linen-dim); margin-top: var(--s2); max-width: 64ch; }
+.manifest ul { list-style: none; padding: 0; }
+.manifest li { padding-left: 14px; background: linear-gradient(#8c7a4b, #8c7a4b) 0 0.72em / 5px 5px no-repeat; }
+.manifest li + li { margin-top: var(--s3); }
+.manifest li b { color: var(--linen); font-weight: var(--w-strong); }
+.manifest li a { color: var(--linen); font-weight: var(--w-strong); border-bottom: 1px solid #8c7a4b; transition: color var(--quick), border-color var(--quick); }
+.manifest li a:hover { color: var(--apricot); border-color: var(--apricot); }
+.manifest .row { display: flex; gap: var(--s4); margin-top: var(--s4); align-items: center; }
+@media (max-width: 900px) { .stops { top: calc(max(var(--s3), env(safe-area-inset-top)) + 52px); max-width: calc(100vw - 2 * var(--s3)); } }
+@media (max-width: 720px) { .manifest { padding: var(--s4); } .stops button { padding: var(--s1) var(--s2); font-size: 13px; min-height: 40px; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<a class="worlds-link way-out" href="/worlds/"><span>Back to worlds</span></a>
+<nav class="stops" aria-label="Carriages">
+  <button type="button">Engine</button>
+  <button type="button">Work</button>
+  <button type="button">Earlier</button>
+  <button type="button">Projects</button>
+  <button type="button">Personal</button>
+  <button type="button">Contact</button>
+</nav>
+<main class="manifest">
+  <section data-car="engine">
+    <p class="car-tag">Engine</p>
+    <h1>delirium</h1>
+    <p>I build the worlds I see in my dreams. Founding engineer at OpenReplay, the open-source session replay platform. Based in Paris.</p>
+    <p class="hint-fine">Scroll, drag or use the arrow keys to walk back along the train.</p>
+    <p class="hint-touch">Swipe sideways, or tap a carriage above, to walk back along the train.</p>
+  </section>
+  <section data-car="work" hidden>
+    <p class="car-tag">Car 1, May 2022 to now, Paris</p>
+    <h2>Founding engineer at OpenReplay</h2>
+    <ul>
+      <li>I own the frontend end to end: the web app, the tracker, the player, the Swift, Flutter and React Native SDKs and the Spot extension.</li>
+      <li>Rebuilt the tracker's recording core: one observer for the page, its iframes and shadow roots, and a versioned binary format encoded and compressed in a worker while the session is still running.</li>
+      <li>Reworked the player core and the recording reader. The same engine now replays sessions in the web app, for mobile recordings and inside the MCP app.</li>
+      <li>Designed the new tracker-to-player pipeline, which cut storage and processing time by 40–50%.</li>
+      <li>Built Spot, a browser extension that records a bug as a video with its console and network logs, and the player for it.</li>
+      <li>Built the MCP app: search sessions, draw charts and watch replays from inside Claude or any other MCP host.</li>
+      <li>Led the UI 2.0 redesign, removed Redux from the app, moved the build to Vite and cut the entry bundle from 850 to 500 kB.</li>
+    </ul>
+  </section>
+  <section data-car="earlier" hidden>
+    <p class="car-tag">Car 2, 2018 to 2022</p>
+    <h2>Earlier</h2>
+    <ul>
+      <li><b>OZON</b>, senior frontend engineer, 2021 to 2022. Delivery and warehouse tooling for one of Russia's largest online marketplaces. Co-wrote the secure delivery flow with one-time-code confirmation.</li>
+      <li><b>Fortis</b>, senior frontend engineer, 2020 to 2021. Cargo tracking, document signing and hauling auctions for a logistics platform. Co-founded its component library and mentored the juniors.</li>
+      <li><b>Studybay</b>, an ed-tech platform: worked on its move from Backbone to React.</li>
+      <li><b>Kupibilet</b>: a new look and feel for the UI, and redux-saga optimisations that made concurrent requests faster.</li>
+      <li><b>BMSGroup</b>: wrote a landing-page generator that built a client's whole website and branding kit from a single WhatsApp message.</li>
+    </ul>
+  </section>
+  <section data-car="projects" hidden>
+    <p class="car-tag">Car 3, built on my own time</p>
+    <h2>Projects</h2>
+    <ul>
+      <li><a href="https://github.com/nick-delirium/dolly" rel="noopener">dolly</a>. Task memory for AI coding agents, kept as Markdown in the repo: a board, a decision log and versioned specs.</li>
+      <li><a href="https://nick-delirium.github.io/aurora/" rel="noopener">Aurora</a>. Generative wallpapers: glowing, grainy gradients drawn on the GPU under a glass interface that really refracts.</li>
+      <li><a href="https://github.com/nick-delirium/disk-check" rel="noopener">Disk Check</a>. Shows what fills a Mac's disk and clears it out safely: a live treemap, cleanup hints, a Trash with undo.</li>
+      <li><a href="https://github.com/nick-delirium/lemmy-fennec" rel="noopener">Arctius</a>. A fast, accessible mobile client for Lemmy, the decentralised link aggregator.</li>
+      <li><a href="https://nick-delirium.github.io/notalearn/" rel="noopener">Notation Quest</a>. Learn chess notation by playing: rebuild real games move by move.</li>
+    </ul>
+  </section>
+  <section data-car="personal" hidden>
+    <p class="car-tag">Car 4</p>
+    <h2>Personal</h2>
+    <p>I enjoy EVE Online and sim racing. Otherwise it is reading, anime, films and watchmaking.</p>
+    <ul>
+      <li><b>Books</b>. Dune, Neuromancer, Solaris, The Invincible, Do Androids Dream of Electric Sheep?, Masters of Rome</li>
+      <li><b>Anime</b>. Akira, Gundam, Legend of the Galactic Heroes, Frieren, Mushishi</li>
+      <li><b>Education</b>. Bachelor's degree in Chemical Engineering, Saint Petersburg State Institute of Technology, 2014–2018</li>
+    </ul>
+  </section>
+  <section data-car="contact" hidden>
+    <p class="car-tag">Last car</p>
+    <h2>Still up. Write to me.</h2>
+    <p>Open to senior frontend and AI engineering roles in Paris.</p>
+    <div class="row">
+      <a class="btn js-mail" href="#" data-u="nick.delirium" data-d="proton.me">Send an email</a>
+      <a class="plain" href="https://github.com/nick-delirium" rel="noopener">GitHub</a>
+    </div>
+  </section>
+</main>
+<script>document.querySelectorAll(".js-mail").forEach((a) => { a.href = "mailto:" + a.dataset.u + "@" + a.dataset.d; });</script>
+<script type="module" src="runner.js"></script>
+</body>
+</html>

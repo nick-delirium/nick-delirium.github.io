@@ -35,7 +35,7 @@
 .after-wall { padding-top: var(--s8); }
 .work-plate { margin: 0 0 var(--s6); }
 .points b { color: var(--linen); font-weight: var(--w-strong); }
-.figure-line { display: grid; grid-template-columns: auto minmax(0, 24em); gap: var(--s5); align-items: center; margin-top: var(--s6); color: var(--linen-dim); }
+.figure-line { display: grid; grid-template-columns: max-content minmax(0, 24em); justify-content: start; gap: var(--s5); align-items: center; margin-top: var(--s6); color: var(--linen-dim); }
 .figure-line b { font-weight: 300; font-size: var(--t-title); line-height: 1; letter-spacing: -0.02em; color: var(--linen); }
 .work-plate .frame { aspect-ratio: 2 / 1; }
 /* the work picture is a panorama a little over two frames wide. It slides sideways with the page scroll; without script or with
@@ -248,10 +248,13 @@ if (sig) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { sig.cla
   const frame = document.querySelector(".work-plate .frame"), pic = frame && frame.querySelector("img");
   if (!pic || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   frame.classList.add("pan");
-  let cur = -1, want = 0, raf = 0;
-  const step = () => {
+  let cur = -1, want = 0, raf = 0, then = 0;
+  const step = (now) => {
     raf = 0;
-    cur = cur < 0 ? want : cur + (want - cur) * 0.09;          // a little give, so a mouse wheel does not jump
+    /* a little give, so a mouse wheel does not jump; by the clock, so it is the same on a fast screen */
+    const dt = Math.min(0.05, Math.max(0, (now - then) / 1000) || 0.016);
+    then = now;
+    cur = cur < 0 ? want : cur + (want - cur) * (1 - Math.exp(-dt * 5.7));
     if (Math.abs(want - cur) < 0.0004) cur = want;
     pic.style.transform = "translate3d(" + (-cur * (pic.offsetWidth - frame.clientWidth)).toFixed(1) + "px,0,0)";
     if (cur !== want) raf = requestAnimationFrame(step);

@@ -2,7 +2,7 @@
 // usage: node tools/serve.mjs <dir> [port]
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { join, normalize, extname, resolve } from "node:path";
+import { join, normalize, extname, resolve, sep } from "node:path";
 
 const root = resolve(process.argv[2] || "site");
 const port = Number(process.argv[3] || 8642);
@@ -23,7 +23,7 @@ createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
     let file = normalize(join(root, path));
-    if (!file.startsWith(root)) throw Object.assign(new Error("forbidden"), { code: 403 });
+    if (file !== root && !file.startsWith(root + sep)) throw Object.assign(new Error("forbidden"), { code: 403 });
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, "index.html");
     const body = await readFile(file);
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "cache-control": "no-cache" });

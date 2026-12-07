@@ -13,7 +13,8 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "html-minifier-terser": "^7.2.0",
-    "linkedom": "^0.18.15"
+    "linkedom": "^0.18.15",
+    "three": "^0.187.0"
   },
   "engines": {
     "node": ">=20"

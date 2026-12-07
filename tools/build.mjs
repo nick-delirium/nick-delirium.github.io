@@ -1,6 +1,6 @@
 // Production build: site/ + oil/ → dist/
 // The painted layout (oil/) is the front page. The ASCII layout (site/) lives under /ascii/, its tracker page under
-// /tracker/, and /worlds/ (in oil/worlds/) lets a visitor choose between the two.
+// /tracker/, the train (oil/runner/) at /runner/, and /worlds/ (in oil/worlds/) lets a visitor choose between them.
 // JS is bundled and minified with code splitting, so every scene stays a lazily loaded chunk.
 // CSS is minified, the HTML is minified, and asset names carry content hashes for long-term caching.
 import { build } from "esbuild";
@@ -113,6 +113,8 @@ for (const e of await readdir(OIL)) {
   if (await exists(join(OUT, e))) throw new Error(`build: ${OIL}/${e} would overwrite ${OUT}/${e}`);
   await cp(join(OIL, e), join(OUT, e), { recursive: true });
 }
+// /worlds/ is a three.js room: its script is bundled with the library, over the copy of its source
+await build({ entryPoints: [join(OIL, "worlds/room.js")], outfile: join(OUT, "worlds/room.js"), allowOverwrite: true, bundle: true, format: "esm", target: ["es2022", "chrome100", "firefox100", "safari15.4"], minify: true, legalComments: "none", logLevel: "warning" });
 // plain-text CV for people (curl) and agents (llms.txt), straight from the page
 const SITE = "https://nick-delirium.github.io/";
 const hasTracker = pages.some((p) => p.html === "tracker/index.html");

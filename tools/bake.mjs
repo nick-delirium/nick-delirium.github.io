@@ -76,6 +76,8 @@ const chrome = spawn(
   { stdio: "ignore" }
 );
 const stop = (code) => { chrome.kill(); server.kill(); process.exit(code); };
+/* if the page server dies (port taken, wrong folder) there is nothing to render from: say so at once */
+server.on("exit", (code) => { console.log(`✗ the page server stopped (exit ${code})`); chrome.kill(); process.exit(1); });
 let list;
 for (let i = 0; i < 60; i++) {
   try {
@@ -84,7 +86,9 @@ for (let i = 0; i < 60; i++) {
   } catch {}
   await sleep(150);
 }
-const ws = new WebSocket(list.find((t) => t.type === "page").webSocketDebuggerUrl);
+const tab = (list || []).find((t) => t.type === "page");
+if (!tab) { console.log("✗ Chrome did not open a page in time"); stop(1); }
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener("open", r, { once: true }));
 let id = 0;
 const pending = new Map();
