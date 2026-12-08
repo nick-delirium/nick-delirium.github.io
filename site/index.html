@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>delirium — Senior Software Engineer</title>
-  <meta name="description" content="delirium — Senior Software Engineer and founding engineer at OpenReplay, Paris. Frontend and JavaScript lead: session-replay internals, fast tracker and player cores, mobile SDKs, AI tooling." />
+  <title>delirium, Senior Software Engineer</title>
+  <meta name="description" content="delirium is a Senior Software Engineer and the founding engineer at OpenReplay, in Paris. I lead its frontend and JavaScript work: session-replay internals, the tracker and player cores, mobile SDKs and AI tooling." />
   <meta name="theme-color" content="#07080c" />
   <link rel="canonical" href="https://nick-delirium.github.io/ascii/" />
   <meta property="og:type" content="profile" />
-  <meta property="og:title" content="delirium — Senior Software Engineer" />
+  <meta property="og:title" content="delirium, Senior Software Engineer" />
   <meta property="og:description" content="Founding engineer at OpenReplay. I build the code that records the web and the player that replays it." />
   <meta property="og:url" content="https://nick-delirium.github.io/ascii/" />
   <meta property="og:image" content="https://nick-delirium.github.io/og.png?v=3" />
@@ -69,7 +69,7 @@
 
   <!-- ───────── top bar ───────── -->
   <header class="topbar">
-    <a class="brand" href="#whoami" aria-label="delirium — top">
+    <a class="brand" href="#whoami" aria-label="delirium, top">
       <span class="brand-mark">◢</span><span class="brand-name">delirium</span>
     </a>
     <a class="worlds-link" href="/worlds/"><span>Back to worlds</span></a>
@@ -172,7 +172,7 @@
         <ul class="facts">
           <li><b data-stat="rank">#2</b> of <span data-stat="contributors">77</span> contributors to OpenReplay</li>
           <li><b data-stat="npm">1.7M</b> monthly npm downloads of the tracker</li>
-          <li><b>40–50%</b> cut in pipeline storage and processing time</li>
+          <li><b>40 to 50%</b> cut in pipeline storage and processing time</li>
           <li><b data-years-since="2018-01">8+</b> years shipping</li>
         </ul>
         <div class="hero-foot">
@@ -202,7 +202,7 @@
             <h3 class="entry-name"><a href="https://github.com/nick-delirium/dolly" rel="noopener">dolly</a></h3>
             <p class="entry-meta">open source · v1.0 <span class="state ok">live</span></p>
             <div class="entry-body">
-              <p>Task memory for AI coding agents, kept as Markdown in the repo: a task board, a decision log and versioned specs, so the next session picks up where the last one stopped. Works with Claude Code, Codex, Cursor, opencode, pi and more; zero runtime dependencies.</p>
+              <p>Task memory for AI coding agents, kept as Markdown in the repo: a task board, a decision log and versioned specs, so the next session picks up where the last one stopped. It works with Claude Code, Codex, Cursor, opencode, pi and others, and has no runtime dependencies.</p>
               <ul class="tags"><li>TypeScript</li><li>Claude Code</li><li>MCP</li></ul>
             </div>
           </li>
@@ -210,7 +210,7 @@
             <h3 class="entry-name"><span class="redact" aria-label="redacted project name">██████</span>.js</h3>
             <p class="entry-meta">in the lab <span class="state wip">classified</span></p>
             <div class="entry-body">
-              <p>Contextual search powered by a small Gemma embedding model running in the browser. No server round-trips: the vectors live next to your data. More soon.</p>
+              <p>Contextual search powered by a small Gemma embedding model running in the browser. Nothing goes to a server, because the vectors live next to your data. More soon.</p>
               <ul class="tags"><li>Gemma</li><li>embeddings</li><li>WebGPU / WASM</li></ul>
             </div>
           </li>
@@ -247,10 +247,10 @@
                 <div class="job-when"><span>MAY 2022 → NOW</span><i data-since="2022-05"></i><em>Paris · open source</em></div>
                 <p class="job-impact">I own the frontend end to end: the web app and cloud console, the replay player, the JS tracker (<a href="/tracker/">how it works</a>) and network proxy, the Swift, Flutter and React Native SDKs, the <b>Spot</b> extension and the MCP apps server. I work with enterprise clients every day.</p>
                 <ul class="job-list">
-                  <li><b>Cut the main processing pipeline's storage and processing time by 40–50%</b>, saving most enterprise clients hundreds of thousands of USD a year.</li>
-                  <li><b>Rewrote the player core and the tracker's wire format:</b> the player on shallow observables, the tracker on a versioned binary batch protocol gzipped in a Web Worker. A next-generation tracker core, opt-in for now, passes all 26 test-harness scenarios; the current core passes 10–13.</li>
-                  <li><b>Made the frontend bundle ~40% smaller</b> and builds 1–2 minutes faster (webpack 1 → Parcel → Vite), and led the full UI rework of the replayer with legacy support across enterprise deployments.</li>
-                  <li><b>Moved session heuristics into the tracker:</b> rage and dead clicks, CPU and memory issues are detected in its worker, not the Go backend. Tracker test coverage up from 48% to 61%.</li>
+                  <li><b>Cut the main processing pipeline's storage and processing time by 40 to 50%</b>, saving most enterprise clients hundreds of thousands of USD a year.</li>
+                  <li><b>Rewrote the player core and the tracker's wire format:</b> the player on shallow observables, the tracker on a versioned binary batch protocol gzipped in a Web Worker. A next-generation tracker core, opt-in for now, passes all 26 test-harness scenarios; the current core passes 10 to 13.</li>
+                  <li><b>Made the frontend bundle ~40% smaller</b> and builds 1 to 2 minutes faster (webpack 1 → Parcel → Vite), and led the full UI rework of the replayer with legacy support across enterprise deployments.</li>
+                  <li><b>Moved session heuristics into the tracker:</b> rage and dead clicks, CPU and memory issues are detected in its worker, not the Go backend. Tracker test coverage went up from 48% to 61%.</li>
                   <li><b>Built scroll maps end to end</b>, from tracker capture to the UI and a Go and ClickHouse service.</li>
                   <li><b>Built a session-to-video exporter</b> for LLM agents: CDP screencast to ffmpeg, with failed requests and clicks streamed to Kafka.</li>
                   <li>Built offline and conditional recording and multi-tab sessions; fixed tracker memory leaks. Set up commit linting, AI PR review, per-module coverage and CI/CD from zero, all under HIPAA, GDPR, CCPA and SOC 2.</li>
@@ -288,7 +288,7 @@
                 <p class="job-impact">Delivery and warehouse tooling for Russia's largest online marketplace.</p>
                 <ul class="job-list">
                   <li>Co-authored the secure delivery flow with OTP confirmation.</li>
-                  <li>Implemented a new warehouse management solution.</li>
+                  <li>Implemented a new warehouse management system.</li>
                   <li>Worked with UX design to fix what users struggled with in the product delivery flow.</li>
                   <li>Completed management and team-lead training.</li>
                 </ul>
@@ -448,14 +448,14 @@
         </header>
         <div class="degree">
           <h3>Bachelor's degree, Chemical Engineering</h3>
-          <p>Saint Petersburg State Institute of Technology (Technical University) · 2014–2018</p>
+          <p>Saint Petersburg State Institute of Technology (Technical University) · 2014 to 2018</p>
         </div>
         <ul class="certs">
           <li><b>Winner</b> · HackUniversity hackathon, track powered by HERE</li>
           <li><b>Certified</b> · Triplebyte</li>
         </ul>
         <p class="lead">
-          My background is chemical process engineering, and I brought its systems thinking, measurement and rigour into software.
+          My background is chemical process engineering. I still think in systems and measure before I change anything, and both habits came from there.
           I began programming alongside my studies and moved into it professionally in 2018, when a crypto startup brought me in to help build its product.
         </p>
       </div>
@@ -486,7 +486,7 @@
           <h2 id="h-contact" class="sec-title" data-text="CONTACT">CONTACT</h2>
           <span class="sec-meta">// open channel</span>
         </header>
-        <p class="lead">An interesting problem, an ambitious team, or just a chat about session replay, AI or EVE? Get in touch.</p>
+        <p class="lead">Have a hard problem, or want to talk about session replay, AI or EVE? Get in touch.</p>
         <p class="status">Open to senior frontend &amp; AI engineering roles in Paris</p>
         <div class="contact">
           <div class="contact-mail">

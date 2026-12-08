@@ -26,7 +26,7 @@
 <body class="page-tracker">
   <a class="skip" href="#tk-intro">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="delirium — home"><span class="brand-mark">◢</span><span class="brand-name">delirium</span></a>
+    <a class="brand" href="/" aria-label="delirium, home"><span class="brand-mark">◢</span><span class="brand-name">delirium</span></a>
     <span class="tk-crumb">/ how the tracker works</span>
     <div class="top-tools">
       <a class="tool-btn" href="/" onclick="if(document.referrer.startsWith(location.origin)){history.back();return false}">back</a>
@@ -62,7 +62,7 @@
       <div class="tk-card">
         <p class="tk-n">02</p>
         <h2 id="tk-2">Messages</h2>
-        <p>Every change becomes a small, typed message: <code>CreateElementNode</code>, <code>SetNodeAttribute</code>, <code>MouseClick</code>. Nodes are referred to by id rather than by their HTML, and an in-house CSS selector generator builds the selectors that identify what was clicked.</p>
+        <p>Every change becomes a small, typed message: <code>CreateElementNode</code>, <code>SetNodeAttribute</code>, <code>MouseClick</code>. A message refers to a node by its id, never by its HTML, and an in-house CSS selector generator builds the selectors that identify what was clicked.</p>
         <p>The work is scheduled with <code>requestIdleCallback</code>, so recording waits for the page to be idle instead of competing with its rendering.</p>
       </div>
     </section>
@@ -96,7 +96,7 @@
       <div class="tk-card">
         <p class="tk-n">06</p>
         <h2 id="tk-6">Ingest</h2>
-        <p>A Go pipeline takes the batches in, parses them and splits each session by kind of data. Reworking that pipeline cut its storage and processing time by 40–50%.</p>
+        <p>A Go pipeline takes the batches in, parses them and splits each session by kind of data. Reworking that pipeline cut its storage and processing time by 40 to 50%.</p>
       </div>
     </section>
 
@@ -120,7 +120,7 @@
     <section class="tk-step tk-outro" data-focus="8" aria-labelledby="tk-9">
       <div class="tk-card">
         <h2 id="tk-9">What's next</h2>
-        <p>A new tracker core, opt-in for now, passes all 26 scenarios of the new test harness; the current core passes 10–13. The whole thing is open source.</p>
+        <p>A new tracker core, opt-in for now, passes all 26 scenarios of the new test harness; the current core passes 10 to 13. The whole thing is open source.</p>
         <nav class="tk-links" aria-label="More">
           <a class="hero-cta" href="https://github.com/openreplay/openreplay" rel="noopener">Read the source <i>↗</i></a>
           <a class="panic-link" href="/">Back to delirium</a>
