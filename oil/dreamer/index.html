@@ -4,8 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>delirium, dreamer</title>
-<meta name="description" content="A CV as the pause menu of a game that was never made, over a night meadow drawn in type.">
+<meta name="description" content="Delirium, dreamer of worlds">
 <link rel="canonical" href="https://nick-delirium.github.io/dreamer/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="delirium, dreamer">
+<meta property="og:description" content="Delirium, dreamer of worlds">
+<meta property="og:url" content="https://nick-delirium.github.io/dreamer/">
+<meta property="og:image" content="https://nick-delirium.github.io/og/dreamer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A green floppy disk labelled Dreamer on a desk beside an old keyboard.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nick-delirium.github.io/og/dreamer.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="materia/fonts/Reactor7.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="materia/mako.min.css">
@@ -17,7 +27,8 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
 body { overflow: hidden; }
-#field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+/* the field is as tall as the screen ever gets (a phone's bars come and go) and never moves with the page */
+#field { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; }
 /* the pointer: a small pixel arrow, the same over everything, so it belongs to the picture */
 html, body, .mako-root *, .mako-root *::before { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='26' viewBox='0 0 11 13' shape-rendering='crispEdges'><path fill='%2308081a' d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v2H5v-1H4v-1H3v1H2v1H0z'/><path fill='%23f4f5fa' d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2H5v-2H4v-1H3v1H2v1H1z'/><path fill='%2338c8e8' d='M1 2h1v8H1z'/></svg>") 1 1, auto !important; }
 a { color: inherit; }
@@ -153,7 +164,9 @@ body[data-col="detail"] .detail article.on .go, body[data-col="detail"] .sec.on 
 
 @media (max-width: 760px) {
   :root { --mako-font-size: 24px; }
-  body { overflow: auto; }
+  /* the page itself scrolls, not the body inside it, so the fixed field stays put behind */
+  html, body { height: auto; min-height: 100%; }
+  body { overflow: visible; }
   /* everything stacks, and takes only the room it needs: if it fits the screen, nothing scrolls */
   .screen { position: relative; inset: auto; height: auto; margin: 0 auto; padding: 46px 0 14px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 8px; }
   .top dl { display: none; }

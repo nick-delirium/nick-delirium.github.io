@@ -552,8 +552,11 @@ const glow = (x, y, r, color, a) => { if (a <= 0.004) return; const gr = g.creat
 
 function resize() {
   dpr = Math.min(devicePixelRatio || 1, 2);
-  W = innerWidth;
-  H = innerHeight;
+  /* the canvas's own box, which on a phone is the tallest the screen gets, not what is showing this instant */
+  const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
+  if (w === W && h === H && atlas.size) return;          // a phone's bars sliding in and out change nothing here
+  W = w;
+  H = h;
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);
   ch = W < 760 ? 9 : 10;                                 // small type, so there is a great deal of grass

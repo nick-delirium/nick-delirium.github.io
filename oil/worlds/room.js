@@ -11,6 +11,7 @@ const links = [...document.querySelectorAll("a.world")];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse = matchMedia("(pointer: coarse)").matches;
 const hold = new URLSearchParams(location.search).has("hold");
+const shotDisk = +(new URLSearchParams(location.search).get("disk") ?? -1);   // ?disk=N: a close portrait of one disk, for the link-preview pictures; ?disk=9: the whole row
 const forceEgg = new URLSearchParams(location.search).get("egg");   // ?egg=door|eyes|face: do that one now, and keep doing it   // ?hold: load the disk but stay, to look at the screen
 const PLASTIC = ["#34506e", "#23262b", "#6b3d36", "#3d5a44", "#5a4a70"];
 
@@ -868,7 +869,7 @@ function start() {
   /* ── pointer, camera ── */
   const ptr = { x: 0, y: coarse ? -0.25 : 0.35, seen: false };
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  let hover = -1, focused = -1, picked = -1, pickedAt = 0, gone = false;
+  let hover = -1, focused = shotDisk < disks.length ? shotDisk : -1, picked = -1, pickedAt = 0, gone = false;
   const caption = document.getElementById("caption");
   const at = (e) => {
     const r = canvas.getBoundingClientRect();
@@ -992,6 +993,12 @@ function start() {
     aim.lerp(wantAim, k);
     camera.position.copy(pos);
     camera.lookAt(aim);
+    if (shotDisk >= 0) {
+      const d = disks[shotDisk], snd = document.getElementById("sound");
+      if (snd) snd.style.display = "none";
+      if (d) { camera.position.set(d.home.x * 0.9, d.home.y + 0.15, d.home.z + 0.15); camera.lookAt(d.home.x, d.home.y + 0.012, d.home.z - 0.02); }
+      else { camera.position.set(0, TOP + 0.3, 0.78); camera.lookAt(0, TOP + 0.05, 0.22); }
+    }
 
     /* the disks */
     disks.forEach((d, i) => {
