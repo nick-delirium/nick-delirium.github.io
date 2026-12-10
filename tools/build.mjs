@@ -1,6 +1,6 @@
 // Production build: site/ + oil/ → dist/
 // The painted layout (oil/) is the front page. The ASCII layout (site/) lives under /ascii/, its tracker page under
-// /tracker/, the train (oil/runner/) at /runner/, and /worlds/ (in oil/worlds/) lets a visitor choose between them.
+// /tracker/, the train (oil/runner/) at /runner/, the game menu (oil/dreamer/) at /dreamer/, and /worlds/ (in oil/worlds/) lets a visitor choose between them.
 // JS is bundled and minified with code splitting, so every scene stays a lazily loaded chunk.
 // CSS is minified, the HTML is minified, and asset names carry content hashes for long-term caching.
 import { build } from "esbuild";
