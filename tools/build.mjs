@@ -1,6 +1,6 @@
 // Production build: site/ + oil/ → dist/
 // The painted layout (oil/) is the front page. The ASCII layout (site/) lives under /ascii/, its tracker page under
-// /tracker/, the train (oil/runner/) at /runner/, the game menu (oil/dreamer/) at /dreamer/, and /worlds/ (in oil/worlds/) lets a visitor choose between them.
+// /tracker/, the train (oil/runner/) at /runner/, the game menu (oil/dreamer/) at /dreamer/, the cockpit (oil/pilot/, React) at /pilot/, and /worlds/ (in oil/worlds/) lets a visitor choose between them.
 // JS is bundled and minified with code splitting, so every scene stays a lazily loaded chunk.
 // CSS is minified, the HTML is minified, and asset names carry content hashes for long-term caching.
 import { build } from "esbuild";
@@ -10,6 +10,7 @@ import { join, relative, dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import { stats } from "../site/js/stats.js";
 import { cvText, llmsText } from "./textcv.mjs";
+import { buildPilot } from "./pilot.mjs";
 
 const SRC = "site";
 const OUT = "dist";
@@ -115,6 +116,9 @@ for (const e of await readdir(OIL)) {
 }
 // /worlds/ is a three.js room: its script is bundled with the library, over the copy of its source
 await build({ entryPoints: [join(OIL, "worlds/room.js")], outfile: join(OUT, "worlds/room.js"), allowOverwrite: true, bundle: true, format: "esm", target: ["es2022", "chrome100", "firefox100", "safari15.4"], minify: true, legalComments: "none", logLevel: "warning" });
+// /pilot/ is a React page: only its HTML and its bundle ship, not the sources or the dev build
+for (const e of await readdir(join(OUT, "pilot"))) if (e !== "index.html") await rm(join(OUT, "pilot", e), { recursive: true, force: true });
+await buildPilot(join(OUT, "pilot/build"));
 // plain-text CV for people (curl) and agents (llms.txt), straight from the page
 const SITE = "https://nick-delirium.github.io/";
 const hasTracker = pages.some((p) => p.html === "tracker/index.html");
