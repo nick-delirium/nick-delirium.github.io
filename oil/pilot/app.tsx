@@ -26,7 +26,7 @@ const NOTICES = [
   { jp: "", msg: "" },
   { jp: "接触", msg: "CONTACT. ONE SYSTEM OFFLINE" },
   { jp: "危機", msg: "CRITICAL. LINKS OUT OF PHASE" },
-  { jp: "暴走", msg: "BERSERK. SYNCHRONIZATION LOST" },
+  { jp: "暴走", msg: "BERSERK. SYNCHRONISATION LOST" },
 ];
 const ORDER: Level[] = ["standby", "contact", "critical", "berserk"];
 const THEMES: { id: EvaTheme; label: string }[] = [
@@ -202,7 +202,7 @@ const FileRecord = () => (
       <h2>Service record</h2>
       <dl className="pl-log">
         <div><dt><b>OZON</b><span>2021 to 2022, senior frontend engineer</span></dt><dd>One of Russia's largest online marketplaces. Built delivery and warehouse tooling and co-wrote the secure delivery flow with one-time-code confirmation.</dd></div>
-        <div><dt><b>Fortis</b><span>2020 to 2021, senior frontend engineer</span></dt><dd>A logistics platform. Built cargo tracking, document signing and hauling auctions. Co-founded its component library and mentored the juniors.</dd></div>
+        <div><dt><b>Fortis</b><span>2020 to 2021, senior frontend engineer</span></dt><dd>A logistics platform. Built cargo tracking, document signing and hauling auctions. Co-founded its component library and mentored junior engineers.</dd></div>
         <div><dt><b>Studybay</b><span>2019 to 2020</span></dt><dd>An ed-tech platform. Moved it from Backbone to React.</dd></div>
         <div><dt><b>Kupibilet</b><span>2019</span></dt><dd>Gave the UI a new look, and reworked its redux-saga code so concurrent requests ran faster.</dd></div>
         <div><dt><b>BMSGroup</b><span>2018, first deployment</span></dt><dd>Wrote a landing-page generator that built a client's whole website and branding kit from a single WhatsApp message.</dd></div>
@@ -214,10 +214,10 @@ const FileComms = ({ onEject }: { onEject: () => void }) => (
       <h2>Hangar</h2>
       <dl className="pl-log">
         <div><dt><a href="https://github.com/nick-delirium/dolly" rel="noopener">dolly</a><span>Tool, open source</span></dt><dd>Task memory for AI coding agents: a board, a decision log and versioned specs kept as Markdown in the repo, so the next session picks up where the last one stopped.</dd></div>
-        <div><dt><a href="https://nick-delirium.github.io/aurora/">Aurora</a><span>Curio, in the browser</span></dt><dd>Generative wallpapers. Grainy gradients drawn on the GPU under glass that refracts the image behind it.</dd></div>
+        <div><dt><a href="https://nick-delirium.github.io/aurora/" rel="noopener">Aurora</a><span>Curio, in the browser</span></dt><dd>Generative wallpapers. Grainy gradients drawn on the GPU under glass that refracts the image behind it.</dd></div>
         <div><dt><a href="https://github.com/nick-delirium/disk-check" rel="noopener">Disk Check</a><span>Tool, for a Mac</span></dt><dd>Shows what fills a Mac's disk and clears it out safely. Live treemap, cleanup hints, a Trash with undo.</dd></div>
         <div><dt><a href="https://github.com/nick-delirium/lemmy-fennec" rel="noopener">Arctius</a><span>Reader, for a phone</span></dt><dd>A mobile client for Lemmy, the decentralised link aggregator.</dd></div>
-        <div><dt><a href="https://nick-delirium.github.io/notalearn/">Notation Quest</a><span>Game, in the browser</span></dt><dd>Teaches chess notation by play.</dd></div>
+        <div><dt><a href="https://nick-delirium.github.io/notalearn/" rel="noopener">Notation Quest</a><span>Game, in the browser</span></dt><dd>Teaches chess notation by play.</dd></div>
       </dl>
 
       <h2>Loadout</h2>
@@ -238,7 +238,7 @@ const FileComms = ({ onEject }: { onEject: () => void }) => (
       </table>
 
       <h2>Off duty</h2>
-      <p>EVE Online and sim racing. After that, reading, anime, films and watchmaking. Trained as a chemical engineer: Saint Petersburg State Institute of Technology, 2014 to 2018.</p>
+      <p>EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films, and watchmaking. Trained as a chemical engineer: Saint Petersburg State Institute of Technology, 2014 to 2018.</p>
 
       <h2>Open channel</h2>
       <p>Open to senior frontend and AI engineering roles in Paris.</p>
@@ -419,7 +419,7 @@ function App() {
                 scenario={sync.scenario}
                 threshold={sync.threshold}
                 duration={sync.duration}
-                title="SYNCHRONIZATION"
+                title="SYNCHRONISATION"
                 titleJp="同期"
                 source="OPENREPLAY · SYSTEM LINKS"
               />

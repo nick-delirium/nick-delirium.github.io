@@ -279,7 +279,7 @@ city    Paris, France (CET)`);
     },
     hire: () => hire(),
     rm() {
-      print("nice try. the filesystem is read-only, and so is my sense of humor about this.");
+      print("nice try. the filesystem is read-only, and so is my sense of humour about this.");
     },
     npm([sub, pkg]) {
       if ((sub === "i" || sub === "install") && pkg) {
@@ -428,7 +428,7 @@ one day this profile will be abandoned for a bee farm. ${cmd("scene off", "(rele
         : head === "scene" ? [...ctx.sceneIds, "off"]
         : head === "cd" ? SECTIONS
         : head === "open" ? Object.keys(LINKS)
-        : head === "cat" ? ["contact", "secrets.txt", "cv.pdf"]
+        : head === "cat" ? ["contact", "secrets.txt", "cv.txt"]
         : head === "ls" ? ["projects", "-la"]
         : [];
     }
