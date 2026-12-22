@@ -9,9 +9,20 @@ const SKIES = [120, 47, 251, 333, 18, 402];   // one of a few skies per visit, t
 const sky = q.has("seed") ? +q.get("seed") : SKIES[Math.floor(Math.random() * SKIES.length)];
 const fixedProg = q.has("p") ? +q.get("p") : null;
 
+/* where nothing can be painted live, the closing picture, which was rendered ahead of time, hangs in the frame */
+function still(canvas) {
+  const pics = (window.BAKED || {}).closing;
+  if (!pics || q.has("bake")) return;
+  const r = canvas.getBoundingClientRect(), group = (pics[sky] || pics[SKIES[0]])[r.width > r.height ? 0 : 1], files = group.files;
+  canvas.style.visibility = "hidden";
+  canvas.parentElement.style.background = `#2a2622 url(${files[r.width * (devicePixelRatio || 1) > files[0][0] ? files.length - 1 : 0][1]}) center / cover`;
+}
+
 function mount(canvas, opt) {
 const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" });
-if (!gl) return;
+if (!gl) return still(canvas);
+/* a card that gives up halfway leaves an empty canvas: the still picture takes its place */
+canvas.addEventListener("webglcontextlost", () => still(canvas));
 
 const VS = `attribute vec2 a; varying vec2 uv; void main(){ uv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }`;
 
@@ -269,7 +280,7 @@ vec4 strokes(vec2 p, float n, float L, float keep, float sky, float fine){
       vec2 g = vec2(lum(texture2D(T, tu + vec2(e0 / asp, 0.)).rgb), lum(texture2D(T, tu + vec2(0., e0)).rgb)) - lum(k);
       float gm = length(g);
       kp = max(kp, smoothstep(.012, .06, gm));
-      ang = mix(ang, atan(g.y, g.x) + 1.5708, smoothstep(.01, .05, gm) * .85 * (1. - .7 * cloudy));
+      ang = mix(ang, atan(g.y, g.x + 1e-6) + 1.5708, smoothstep(.01, .05, gm) * .85 * (1. - .7 * cloudy));
     }
     if (pr > kp) continue;
     vec2 d = (p - ctr) * n;

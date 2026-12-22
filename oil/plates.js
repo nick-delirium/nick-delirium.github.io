@@ -48,7 +48,7 @@ vec4 strokes(vec2 p, float n, float L, float keep, float fine){
       vec2 g = vec2(lum(motif(ctr + vec2(e0, 0.))), lum(motif(ctr + vec2(0., e0)))) - lum(k);
       float gm = length(g);
       kp = max(kp, smoothstep(.012, .06, gm));
-      ang = mix(ang, atan(g.y, g.x) + 1.5708, smoothstep(.01, .05, gm) * .85);
+      ang = mix(ang, atan(g.y, g.x + 1e-6) + 1.5708, smoothstep(.01, .05, gm) * .85);
     }
     if (pr > kp) continue;
     vec2 d = (p - ctr) * n;

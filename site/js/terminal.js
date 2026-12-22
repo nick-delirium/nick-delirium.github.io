@@ -3,7 +3,8 @@
 import { stats } from "./stats.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const MAIL = ["nick.delirium", "proton.me"].join("@");
+// put together from the page's own two halves: a literal here would be folded into one plain address by the bundler
+const MAIL = (({ u = "", d = "" }) => `${u}@${d}`)(document.querySelector(".js-mail")?.dataset ?? {});
 const OS_VER = ((d) => `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, "0")}`)(new Date());
 const SECTIONS = ["whoami", "now", "experience", "projects", "stack", "edu", "offduty", "contact"];
 const LINKS = {
@@ -15,11 +16,13 @@ const LINKS = {
   dolly: "https://github.com/nick-delirium/dolly",
   "disk-check": "https://github.com/nick-delirium/disk-check",
   aurora: "https://nick-delirium.github.io/aurora/",
-  notalearn: "https://nick-delirium.github.io/notalearn/",
+  "notation-quest": "https://nick-delirium.github.io/notalearn/",
   arctius: "https://github.com/nick-delirium/lemmy-fennec",
   bluejay: "https://github.com/nick-delirium/bluejay",
-  hsl: "https://github.com/nick-delirium/hsl",
+  "hansang-lab": "https://github.com/nick-delirium/hsl",
 };
+// the repositories' own names open them too
+const ALIAS = { notalearn: "notation-quest", hsl: "hansang-lab", "lemmy-fennec": "arctius" };
 const PROJECTS = {
   dolly: "task memory for AI coding agents · TypeScript · npm @dlrm/dolly · 2026",
   aurora: "generative wallpapers, liquid-glass UI · WebGL · 2026",
@@ -31,12 +34,13 @@ const PROJECTS = {
   "████.js": "on-device Gemma embeddings for contextual search · classified",
 };
 const LOGO = [
-  "███╗   ██╗███╗   ███╗",
-  "████╗  ██║████╗ ████║",
-  "██╔██╗ ██║██╔████╔██║",
-  "██║╚██╗██║██║╚██╔╝██║",
-  "██║ ╚████║██║ ╚═╝ ██║",
-  "╚═╝  ╚═══╝╚═╝     ╚═╝",
+  "            ██╗",
+  "          ████║",
+  "        ██████║",
+  "      ████████║",
+  "    ██████████║",
+  "  ████████████║",
+  "  ╚═══════════╝",
 ];
 const GITLOG = [
   ["f3a91c2", "HEAD -> main", "feat(player): rewrite core — shallow store, tail-only readers", "2026"],
@@ -99,7 +103,7 @@ export function initTerminal(ctx) {
         ["ls [dir]", "list sections / projects"],
         ["cd <section>", "jump to a section"],
         ["cat contact", "how to reach me"],
-        ["open <name>", "github · dolly · notalearn · repo · …"],
+        ["open <name>", "github · dolly · notation-quest · repo · …"],
         ["git log", "career, as commits"],
         ["neofetch", "system info"],
         ["sys", "display settings panel"],
@@ -117,14 +121,14 @@ export function initTerminal(ctx) {
     },
     whoami() {
       print(`<span class="c-main">delirium</span>
-Senior Software Engineer · founding engineer @ OpenReplay · Paris, FR
-I build the code that records the web and the player that replays it.
-Calm, curious, allergic to slow code. Into AI, LLMs and cyberpunk.`);
+Founding engineer at OpenReplay · Paris, FR
+I build the worlds I see in my dreams.
+By day: the code that records a page, and the player that brings it back.`);
     },
     ls(args) {
       const a = args.filter((x) => !x.startsWith("-"))[0];
       if (a && a.replace(/\/$/, "") === "projects") {
-        print(Object.entries(PROJECTS).map(([k, v]) => `  <span class="c-main">${esc(k.padEnd(16))}</span> <span class="c-dim">${esc(v)}</span>`).join("\n"));
+        print(Object.entries(PROJECTS).map(([k, v]) => `  ${LINKS[k] ? `<a href="#" data-cmd="open ${k}" class="c-main">${esc(k)}</a>` : `<span class="c-main">${esc(k)}</span>`}${" ".repeat(Math.max(1, 17 - k.length))}<span class="c-dim">${esc(v)}</span>`).join("\n"));
         return;
       }
       if (a) return print(`ls: ${esc(a)}: try ${cmd("ls projects")}`);
@@ -167,8 +171,9 @@ city    Paris, France (CET)`);
       if (a.startsWith("whoami") || a === "about") return C.whoami();
       print(`cat: ${esc(a)}: no such file`);
     },
-    open([a]) {
-      const url = LINKS[a];
+    open([a = ""]) {
+      a = a.toLowerCase();
+      const url = LINKS[ALIAS[a] || a];
       if (!url) return print(`open: unknown target · one of: ${Object.keys(LINKS).map((k) => cmd("open " + k, k)).join(" ")}`);
       window.open(url, "_blank", "noopener");
       print(`opening <a href="${url}" target="_blank" rel="noopener">${url}</a>`);
@@ -188,12 +193,12 @@ city    Paris, France (CET)`);
         `<span class="c-alt">Shell</span>    zsh + coffee`,
         `<span class="c-alt">Theme</span>    ${s.theme} · ${s.layout} · ${s.res}`,
         `<span class="c-alt">Langs</span>    en · ru · fr (basic)`,
-        `<span class="c-alt">Commits</span>  ${stats.commits} @ openreplay (${stats.rank} of ${stats.contributors})`,
+        `<span class="c-alt">Commits</span>  ${stats.commits} @ openreplay`,
         `<span class="c-alt">npm</span>      ${stats.npm} dl/mo @openreplay/tracker`,
         `<span class="c-alt">Hobbies</span>  EVE · sim racing · watches · anime`,
         `<span class="c-main">███</span><span class="c-alt">███</span><span class="c-hot">███</span><span class="c-dim">███</span>`,
       ];
-      const lines = info.map((l, i) => `<span class="c-main">${(LOGO[i] || "").padEnd(24)}</span>${l}`);
+      const lines = info.map((l, i) => `<span class="c-main">${(LOGO[i] || "").padEnd(19)}</span>${l}`);
       print(pre(lines));
     },
     theme([a]) {
@@ -284,7 +289,7 @@ city    Paris, France (CET)`);
     npm([sub, pkg]) {
       if ((sub === "i" || sub === "install") && pkg) {
         if (/delirium/.test(pkg)) {
-          return print(`added <span class="c-main">1 senior engineer</span> in ${yearsSince(2018, 1)}
+          return print(`added <span class="c-main">1 engineer</span> in ${yearsSince(2018, 1)}
 0 vulnerabilities · ${stats.commits} commits audited
 run ${cmd("sudo hire delirium")} to finish setup`);
         }

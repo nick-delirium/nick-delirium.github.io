@@ -11,12 +11,8 @@ const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M
 
 function format(d) {
   return {
-    rank: "#" + d.openreplay.rank,
-    contributors: String(d.openreplay.total),
     commits: d.openreplay.commits.toLocaleString("en-US"),
     npm: compact(d.trackerMonthly),
-    arctius: String(d.arctiusStars),
-    stars: compact(d.openreplayStars || 13207),
   };
 }
 

@@ -1,7 +1,7 @@
 import { Renderer } from "./engine/renderer.js";
 import { loadScene, SCENE_IDS } from "./scenes/index.js";
 import { initTerminal } from "./terminal.js";
-import { refreshStats, stats } from "./stats.js";
+import { refreshStats } from "./stats.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -314,7 +314,8 @@ function setupExperience() {
   prev.addEventListener("click", () => go(idx - 1));
   next.addEventListener("click", () => go(idx + 1));
   addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea") || !inView()) return;
+    // with a modifier the arrows are the browser's (back, forward)
+    if (e.altKey || e.metaKey || e.ctrlKey || e.target.closest("input, textarea") || !inView()) return;
     if (e.key === "ArrowRight") go(idx + 1);
     else if (e.key === "ArrowLeft") go(idx - 1);
     else return;
@@ -557,7 +558,8 @@ for (const el of $$("[data-scene-hover]")) {
   };
   el.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && hoverTo(el, 120));
   el.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && leave(e));
-  el.addEventListener("focusin", (e) => e.target.closest("[data-scene-hover]") === el && hoverTo(el, 120));
+  // only when the keyboard brought the focus: a tap focuses the row too, and would hold its scene for good
+  el.addEventListener("focusin", (e) => e.target.matches(":focus-visible") && e.target.closest("[data-scene-hover]") === el && hoverTo(el, 120));
   el.addEventListener("focusout", leave);
 }
 
@@ -647,10 +649,10 @@ async function boot(force = false) {
     [`DELIRIUM BIOS v${years}.${new Date().getFullYear() % 100} · (c) 2018–${new Date().getFullYear()} delirium`, "hl", 220],
     ["CPU0: human.cortex @ calm MHz ............... <span class=ok>[ OK ]</span>", "", 110],
     [`MEM : ${years} yrs production frontend ${".".repeat(Math.max(3, 15 - String(years).length))} <span class=ok>[ OK ]</span>`, "", 110],
-    [`probing /dev/openreplay ...................... <span class=ok>[ OK ]</span> ${stats.stars}★ · rank ${stats.rank}`, "", 140],
+    [`probing /dev/openreplay ...................... <span class=ok>[ OK ]</span>`, "", 140],
     ["loading tracker.core  (worker · gzip · v19) .. <span class=ok>[ OK ]</span>", "", 120],
     ["loading player.core   (shallow · fast) ....... <span class=ok>[ OK ]</span>", "", 120],
-    ["mounting /mnt/side-quests .................... <span class=ok>[ OK ]</span> dolly · notalearn · arctius", "", 120],
+    ["mounting /mnt/side-quests .................... <span class=ok>[ OK ]</span> dolly · aurora · arctius", "", 120],
     ["building glyph atlas ......................... <span class=ok>[ OK ]</span>", "", 110],
     ["checking coffee levels ....................... <span class=warn>[WARN]</span> low", "", 160],
     [`starting session as visitor_0x${id}`, "", 200],
@@ -727,17 +729,24 @@ function setupDither() {
     else blocks.push(el);
   }
   const level = new Map();
+  const pin = $(".exp-pin");
   const update = () => {
     const vh = innerHeight, top = parseFloat(getComputedStyle(root).getPropertyValue("--top")) || 0;
     const max = root.scrollHeight - vh;
     // the zones where text is in pieces: a strip at the bottom edge and one under the top bar.
     // They close at the ends of the page, where nothing can be scrolled further into view.
     const zb = Math.min(vh * 0.25, Math.max(0, max - scrollY)), zt = Math.min(vh * 0.16, scrollY);
+    // The pinned section stands still while its roles change, partly inside both strips. Its blocks go by how far the
+    // section is from standing still, so they are whole the moment it stops.
+    const stuck = pin && getComputedStyle(pin).position === "sticky";
+    const sec = stuck ? pin.parentElement.getBoundingClientRect() : null;
+    const coming = stuck ? Math.max(0, sec.top) : 0, going = stuck ? Math.max(0, vh - sec.bottom) : 0;
     for (const el of blocks) {
-      const r = el.getBoundingClientRect();
+      const r = el.getBoundingClientRect(), pinned = stuck && pin.contains(el);
       let k = 8;
       if (r.bottom > -40 && r.top < vh + 40) {
-        const a = zb > 1 ? (vh - r.top) / zb : 1, b = zt > 1 ? (r.bottom - top) / zt : 1;
+        const zbHere = pinned ? Math.min(zb, vh - (r.top - coming)) : zb, ztHere = pinned ? Math.min(zt, r.bottom + going - top) : zt;
+        const a = zbHere > 1 ? (vh - r.top) / zbHere : 1, b = ztHere > 1 ? (r.bottom - top) / ztHere : 1;
         k = Math.max(1, Math.min(8, Math.ceil(Math.min(a, b) * 8)));
       }
       if (level.get(el) === k) continue;
@@ -768,19 +777,10 @@ export function toast(html, ms = 3600) {
 
 function fillDynamic() {
   const now = new Date();
-  for (const el of $$("[data-since]")) {
-    const [y, m] = el.dataset.since.split("-").map(Number);
-    const months = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m) + 1; // inclusive, like LinkedIn
-    el.textContent = `${Math.floor(months / 12)} yr ${months % 12} mo`;
-  }
-  for (const el of $$("[data-years-since]")) {
-    const [y, m] = el.dataset.yearsSince.split("-").map(Number);
-    const years = Math.floor(((now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m)) / 12);
-    el.textContent = years + "+";
-  }
   $("#year").textContent = now.getFullYear();
   for (const el of $$(".js-mail")) el.href = `mailto:${el.dataset.u}@${el.dataset.d}`;
-  const addr = "nick.delirium" + "@" + "proton.me";
+  // from the page's two halves, never as one literal: the bundler would fold it into a plain address
+  const { u, d } = $(".js-mail").dataset, addr = `${u}@${d}`;
   for (const el of $$(".js-mail-text")) el.textContent = addr;
   // for visitors on webmail, where mailto: opens nothing
   for (const b of $$(".js-copy-mail"))

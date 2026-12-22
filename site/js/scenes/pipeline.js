@@ -268,8 +268,9 @@ function drawBatches(f, r, t, a, g) {
     track(f, g.x, y, g.w, a);
     f.text(g.x + g.w, y, "]", HUE.fg, v(0.45));
   });
-  f.text(g.x + g.w + 3, g.ys[0], "fills, then packs", HUE.fg, v(0.4));
-  if (st.flash > 0) f.text(g.x + g.w + 3, g.ys[0], "flush → worker   ", HUE.main, v(st.flash));
+  // one or the other: a space does not erase what is under it
+  if (st.flash > 0) f.text(g.x + g.w + 3, g.ys[0], "flush → worker", HUE.main, v(st.flash));
+  else f.text(g.x + g.w + 3, g.ys[0], "fills, then packs", HUE.fg, v(0.4));
 }
 
 function drawWorker(f, r, t, a, g) {

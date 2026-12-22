@@ -66,7 +66,13 @@ body.side:not([data-at="engine"]) .manifest { left: auto; right: 4vw; translate:
 .manifest li a:hover { color: var(--apricot); border-color: var(--apricot); }
 .manifest .row { display: flex; gap: var(--s4); margin-top: var(--s4); align-items: center; }
 @media (max-width: 900px) { .stops { top: calc(max(var(--s3), env(safe-area-inset-top)) + 52px); max-width: calc(100vw - 2 * var(--s3)); } }
-@media (max-width: 720px) { .manifest { padding: var(--s4); } .stops button { padding: var(--s1) var(--s2); font-size: 13px; min-height: 40px; } }
+/* more text below: it sinks into the plate at the lower edge */
+.manifest::after { content: ""; display: block; position: sticky; bottom: calc(-1 * var(--s5)); height: 52px; margin: -52px calc(-1 * var(--s5)) 0; background: linear-gradient(transparent, rgba(20, 21, 24, 0.97) 78%); opacity: 0; transition: opacity var(--quick); pointer-events: none; }
+.manifest[data-more]::after { opacity: 1; }
+@media (max-width: 720px) { .manifest { padding: var(--s4); } .manifest::after { bottom: calc(-1 * var(--s4)); margin-inline: calc(-1 * var(--s4)); }
+  /* all six stops share the width, down to the narrowest phone */
+  .stops { left: var(--s3); right: var(--s3); translate: none; gap: 0; padding: 3px; justify-content: space-between; }
+  .stops button { flex: 1 1 auto; padding: var(--s1) 2px; font-size: clamp(11.5px, 3.35vw, 14px); min-height: 42px; } }
 </style>
 </head>
 <body>
@@ -82,27 +88,26 @@ body.side:not([data-at="engine"]) .manifest { left: auto; right: 4vw; translate:
 </nav>
 <main class="manifest">
   <section data-car="engine">
-    <p class="car-tag">Engine</p>
     <h1>delirium</h1>
     <p>I build the worlds I see in my dreams. Founding engineer at OpenReplay, the open-source session replay and data platform. Based in Paris.</p>
     <p class="hint-fine">Scroll, drag or use the arrow keys to walk back along the train.</p>
     <p class="hint-touch">Swipe sideways, or tap a carriage above, to walk back along the train.</p>
   </section>
   <section data-car="work" hidden>
-    <p class="car-tag">Car 1, May 2022 to now, Paris</p>
+    <p class="car-tag">May 2022 to now, Paris</p>
     <h2>Founding engineer at OpenReplay</h2>
     <ul>
-      <li>I own the frontend end to end: the web app, the tracker, the player, the Swift, Flutter and React Native SDKs and the Spot extension.</li>
+      <li>I look after the whole frontend: the web app, the tracker, the player, the Swift, Flutter and React Native SDKs and the Spot extension. Largest contributor to its UI, tracker and replayer codebases.</li>
       <li>Rebuilt the tracker's recording core: one observer for the page, its iframes and shadow roots, and a versioned binary format encoded and compressed in a worker while the session is still running.</li>
       <li>Reworked the player core and the recording reader. The same engine now replays sessions in the web app, for mobile recordings and inside the MCP app.</li>
-      <li>Designed the new tracker-to-player pipeline, which cut storage and processing time by 40 to 50%.</li>
+      <li>Designed the new tracker-to-player pipeline, which stores and processes a session with far less work.</li>
       <li>Built Spot, a browser extension that records a bug as a video with its console and network logs, and the player for it.</li>
       <li>Built the MCP app: search sessions, draw charts and watch replays from inside Claude or any other MCP host.</li>
-      <li>Led the UI 2.0 redesign, removed Redux from the app, moved the build to Vite and cut the entry bundle from 850 to 500 kB.</li>
+      <li>Led the UI 2.0 redesign, removed Redux from the app and moved the build to Vite.</li>
     </ul>
   </section>
   <section data-car="earlier" hidden>
-    <p class="car-tag">Car 2, 2018 to 2022</p>
+    <p class="car-tag">2018 to 2022</p>
     <h2>Earlier</h2>
     <ul>
       <li><b>OZON</b>, senior frontend engineer, 2021 to 2022. Delivery and warehouse tooling for one of Russia's largest online marketplaces. Co-wrote the secure delivery flow with one-time-code confirmation.</li>
@@ -113,7 +118,7 @@ body.side:not([data-at="engine"]) .manifest { left: auto; right: 4vw; translate:
     </ul>
   </section>
   <section data-car="projects" hidden>
-    <p class="car-tag">Car 3, built on my own time</p>
+    <p class="car-tag">Built on my own time</p>
     <h2>Projects</h2>
     <ul>
       <li><a href="https://github.com/nick-delirium/dolly" rel="noopener">dolly</a>. Task memory for AI coding agents, kept as Markdown in the repo: a board, a decision log and versioned specs.</li>
@@ -124,9 +129,8 @@ body.side:not([data-at="engine"]) .manifest { left: auto; right: 4vw; translate:
     </ul>
   </section>
   <section data-car="personal" hidden>
-    <p class="car-tag">Car 4</p>
     <h2>Personal</h2>
-    <p>EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films, and watchmaking.</p>
+    <p>EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films and watchmaking.</p>
     <ul>
       <li><b>Books</b>. Dune, Neuromancer, Solaris, The Invincible, Do Androids Dream of Electric Sheep?, Masters of Rome</li>
       <li><b>Anime</b>. Akira, Gundam, Legend of the Galactic Heroes, Frieren, Mushishi</li>
@@ -134,7 +138,6 @@ body.side:not([data-at="engine"]) .manifest { left: auto; right: 4vw; translate:
     </ul>
   </section>
   <section data-car="contact" hidden>
-    <p class="car-tag">Last car</p>
     <h2>Still up. Write to me.</h2>
     <p>Open to senior frontend and AI engineering roles in Paris.</p>
     <div class="row">

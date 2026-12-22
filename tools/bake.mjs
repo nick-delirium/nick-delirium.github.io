@@ -11,6 +11,9 @@ import { join } from "node:path";
 const OUT = "oil/art";
 const only = process.argv[2] || "";
 const QUALITY = +process.env.Q || 0.85;
+/* the larger file only ever goes to a dense screen, where two of its pixels share one of the page's: it can be packed
+   tighter without showing */
+const QUALITY_2X = +process.env.Q || 0.74;
 
 /* ── what to render ──
    Still pictures: name, shape (width / height), and the widths to keep. The page picks by srcset, so the larger one
@@ -47,7 +50,7 @@ for (const [name, asp, , as = name] of PLATES) {
   jobs.push({ file: `tiny/${as}.webp`, q: tinyQ, url: `kind=plate&ss=8&name=${name}&w=${w}&h=${h}` });
 }
 for (const [name, asp, widths, as = name] of PLATES)
-  for (const w of widths) jobs.push({ file: `${as}-${w}.webp`, url: `kind=plate&ss=2&name=${name}&w=${w}&h=${Math.round(w / asp)}` });
+  for (const w of widths) jobs.push({ file: `${as}-${w}.webp`, q: w === widths[0] ? QUALITY : QUALITY_2X, url: `kind=plate&ss=2&name=${name}&w=${w}&h=${Math.round(w / asp)}` });
 const manifest = {};
 for (const [pic, groups] of Object.entries(VIEWS)) {
   manifest[pic] = {};

@@ -271,7 +271,7 @@ function boxcar() {
   /* the earlier jobs: one long wooden wagon, five doors, each with a name stencilled on it */
   const p = pen(214), { r, text, grime, streaks, len } = p;
   const wood = "#5a4a3c", woodD = "#43372d", woodL = "#6d5b4a", iron = "#2c2a29";
-  const NAMES = ["OZON", "FORTIS", "STUDYBAY", "KUPIBILET", "BMSGROUP"];
+  const NAMES = ["OZON", "FORTIS", "STUDYBAY", "KUPIBILET", "BMSGROUP"], SINCE = [21, 20, 19, 19, 18];
   r(3, BT + 1, len - 6, 31, wood);
   for (let i = 0; i < len - 6; i += 4) r(3 + i, BT + 1, 1, 31, woodD);
   r(1, BT - 2, len - 2, 3, "#2f2b28");
@@ -288,7 +288,7 @@ function boxcar() {
     r(dx + 18, BT + 15, 3, 3, "#7d7468");
     for (let k = 3; k < 36; k += 3) { r(dx + k, BT + 5 + (k * 0.72 | 0), 1, 1, tone(face, -0.2)); }      // a cross brace
     text(dx + ((38 - name.length * 4 + 1) >> 1), BT + 8, name, "#cabda6", 0.05);
-    text(dx + 14, BT + 22, String(18 + i), "#8a7d69");
+    text(dx + 14, BT + 22, String(SINCE[i]), "#8a7d69");
   });
   r(3, BT + 1, len - 6, 1, woodL);
   grime(3, BT + 1, len - 6, 31, 15, "#3a3028", "#66564a", 0.1);
@@ -315,7 +315,7 @@ function boxcar() {
   });
   R(len - 5, BT + 3, 2, 27, "#33291f");
   return { id: "earlier", ...p, inn: n, wheels,
-    live(d, ox, oy, T) { const sw = Math.round(Math.sin(T * 1.6) * 2); for (const lx of [66, 148]) { d(ox + lx + (sw >> 1), oy + BT + 3, 1, 4, "#17130f"); d(ox + lx + sw - 1, oy + BT + 7, 3, 3, "#f0c860"); d(ox + lx + sw - 2, oy + BT + 10, 5, 1, "#5a4526"); } } };
+    live(d, ox, oy, T) { const sw = Math.round(Math.sin(T * 1.6) * 2); for (const lx of [45, 127]) { d(ox + lx + (sw >> 1), oy + BT + 3, 1, 4, "#17130f"); d(ox + lx + sw - 1, oy + BT + 7, 3, 3, "#f0c860"); d(ox + lx + sw - 2, oy + BT + 10, 5, 1, "#5a4526"); } } };
 }
 function flatcar() {
   /* the projects: a flat wagon and five containers lashed to it. What is in them is not for reading: each holds one
@@ -577,8 +577,13 @@ function show(i) {
   stops.forEach((b, k) => b.setAttribute("aria-current", String(k === i)));
   document.body.dataset.at = CARS[i].id;
   sheet.scrollTop = 0;
+  more();
   if (sheet.animate && !calm) sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
 }
+/* the text fades out at its lower edge for as long as there is more of it */
+function more() { sheet.toggleAttribute("data-more", sheet.scrollTop + sheet.clientHeight < sheet.scrollHeight - 6); }
+sheet.addEventListener("scroll", more, { passive: true });
+addEventListener("resize", more);
 const lo = CARS[0].mid, hi = CARS[CARS.length - 1].mid;
 const heading = () => { let b = 0; CARS.forEach((c, i) => { if (Math.abs(c.mid - want) < Math.abs(CARS[b].mid - want)) b = i; }); return b; };
 const go = (i) => { want = CARS[clamp(i, 0, CARS.length - 1)].mid; };
@@ -649,7 +654,85 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
-const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+let out = g;                                           // where rect() draws: the picture, or for a moment one of the strips below
+const rect = (x, y, w, h, c) => { out.fillStyle = c; out.fillRect(x, y, w, h); };
+
+/* The far layers hardly change from one frame to the next: the land there moves a pixel every so often, and the light
+   turns over minutes. So each is kept on a strip of its own, as wide as the picture and wrapped round. Only the columns
+   that have just come into view are drawn, and a few of the old ones every frame, to keep up with the season. */
+const strips = {};
+function strip(name, off, h, column) {
+  let s = strips[name];
+  if (!s || s.c.width !== W || s.c.height !== h) { const c = document.createElement("canvas"); c.width = W; c.height = h; s = strips[name] = { c, x: c.getContext("2d"), at: null, turn: 0 }; }
+  const col = (wx) => { const x = mod(wx, W); s.x.clearRect(x, 0, 1, h); column(wx, x); };
+  const fresh = s.at === null || Math.abs(off - s.at) >= W, a = fresh || off < s.at ? off : s.at + W, b = fresh || off >= s.at ? off + W : s.at;
+  out = s.x;
+  for (let wx = a; wx < b; wx++) col(wx);
+  for (let i = Math.ceil(W / 50); i > 0; i--) { s.turn = (s.turn + 1) % W; col(off + s.turn); }
+  out = g;
+  s.at = off;
+  const x0 = mod(off, W);
+  g.drawImage(s.c, x0, 0, W - x0, h, 0, 0, W - x0, h);
+  if (x0) g.drawImage(s.c, 0, 0, x0, h, W - x0, 0, x0, h);
+}
+
+/* ── the lake ──
+   The line runs along the shore of one. Two textures for its surface, drawn once and slid along a row at a time, the
+   near rows faster: what lies on the ice (blown snow, cracks) and what moves on open water (short bright and dark dashes). */
+const LW = 1024, LH = 340;
+function lakeSkin(kind) {
+  const c = document.createElement("canvas");
+  c.width = LW;
+  c.height = LH;
+  const x = c.getContext("2d"), px = (a, b, w, col) => { x.fillStyle = col; x.fillRect(mod(a, LW), b, w, 1); };
+  const wrap = (v, y, cells, sd) => { const u = v / LW * cells, i = Math.floor(u), f = u - i, e = f * f * (3 - 2 * f), j = Math.floor(y), k = y - j, w = k * k * (3 - 2 * k), at = (a, b) => hash(mod(a, cells) + b * 57, sd); return (at(i, j) * (1 - e) + at(i + 1, j) * e) * (1 - w) + (at(i, j + 1) * (1 - e) + at(i + 1, j + 1) * e) * w; };
+  if (kind === "ice") {
+    for (let y = 0; y < LH; y++) {
+      const t = y / LH, v = Math.pow(t, 0.62) * 15;                // rows bunch up towards the far shore
+      for (let i = 0; i < LW; i++) {
+        const k = wrap(i, v, 9, 300) * 0.6 + wrap(i, v * 2.1, 23, 301) * 0.28 + wrap(i, v * 4.3, 61, 302) * 0.12, d = k - 0.555;
+        if (d > 0.03 || (d > 0 && ((i + y) & 1) === 0)) px(i, y, 1, d > 0.1 ? "rgba(236,240,244,.9)" : "rgba(222,228,234,.7)");
+        else if (d < -0.2 && hash(i * 3 + y * 131, 303) > 0.985) px(i, y, 2, "rgba(236,240,244,.35)");
+      }
+    }
+    for (let k = 0; k < 26; k++) {                                  // cracks: long, flat, forking once
+      let a = hash(k, 310) * LW, b = 6 + Math.pow(hash(k, 311), 1.5) * (LH - 20), run = 60 + hash(k, 312) * 160, dy = (hash(k, 313) - 0.5) * 0.5;
+      for (let i = 0; i < run; i++) { if (hash(i >> 3, 314 + k) > 0.7) dy = (hash(i >> 3, 350 + k) - 0.5) * 0.9; b += dy; if (b < 2 || b > LH - 2) break; px(a + i | 0, b | 0, 1, "rgba(24,32,42,.5)"); if (i & 1) px(a + i | 0, (b | 0) + 1, 1, "rgba(240,244,248,.4)"); }
+    }
+  } else for (let y = 1; y < LH; y++) {
+    const n = 26 - 14 * (y / LH);
+    for (let k = 0; k < n; k++) { const h1 = hash(k * 7 + y * 91, 320), w = 1 + (hash(k, y) * (2 + y * 0.05) | 0); px(h1 * LW | 0, y, w, hash(k + y * 13, 321) > 0.45 ? `rgba(226,232,236,${0.16 + 0.3 * hash(k, 322 + y)})` : "rgba(12,16,20,.28)"); }
+  }
+  return c;
+}
+let ICE = null, WAVES = null;
+const mirror = document.createElement("canvas"), mg = mirror.getContext("2d");
+/* what somebody left out there: a boat, a landing stage, a line of posts, a fishing hut with its lamp on */
+function lakeThing(kind, x, y, ice, k) {
+  const wood = "#3a322b", woodL = "#5d5145", dark = "#1b1a1a";
+  if (kind === 0) {
+    rect(x - 11, y - 4, 23, 1, woodL); rect(x - 10, y - 3, 21, 1, wood); rect(x - 8, y - 2, 17, 1, wood); rect(x - 6, y - 1, 13, 1, dark);
+    rect(x - 12, y - 5, 2, 1, woodL); rect(x + 11, y - 5, 2, 1, woodL); rect(x - 2, y - 5, 5, 1, dark); rect(x + 4, y - 7, 9, 1, woodL);
+    if (ice > 0.4) { rect(x - 9, y - 5, 6, 1, "#e4e7ea"); rect(x + 4, y - 5, 5, 1, "#d3d8dd"); }
+  } else if (kind === 1) {
+    for (let i = 0; i < 7; i++) { rect(x - 24 + i * 8, y - 6, 2, 8 + (hash(k, 330 + i) * 3 | 0), dark); if (i !== 4) { rect(x - 25 + i * 8, y - 7, 9, 2, wood); rect(x - 25 + i * 8, y - 7, 9, 1, ice > 0.4 ? "#dfe3e7" : woodL); } }
+    rect(x + 23, y - 14, 1, 8, dark); rect(x + 21, y - 15, 4, 2, "#2b2623"); rect(x + 22, y - 13, 2, 2, "#e8c46a");
+  } else if (kind === 2) for (let i = 0; i < 9; i++) { const h = 3 + (hash(k, 340 + i) * 6 | 0); rect(x - 32 + i * 8, y - h, 1, h + 1, dark); if (ice > 0.4) rect(x - 32 + i * 8, y - h - 1, 1, 1, "#e4e7ea"); }
+  else if (ice > 0.6) {
+    rect(x - 7, y - 13, 15, 13, wood); for (let i = 0; i < 15; i += 3) rect(x - 7 + i, y - 13, 1, 13, "#2d2621");
+    for (let i = 0; i < 5; i++) rect(x - 9 + i, y - 14 - i, 19 - i * 2, 1, i < 2 ? "#cfd5da" : "#e4e7ea");
+    rect(x - 4, y - 9, 4, 4, "#f0c860"); rect(x - 2, y - 9, 1, 4, wood); rect(x + 3, y - 9, 3, 9, dark); rect(x + 4, y - 22, 1, 5, dark);
+    rect(x - 7, y, 8, 1, "#d9b965");
+  }
+}
+/* What a billboard still shows: five faded pictures, 32 by 16, one for each world there is to visit. */
+const BOARD = [
+  (i, j) => { const d = (i - 22) ** 2 + (j - 6) ** 2; return j > 10 ? (((i * 3 + j * 5) % 7) < 2 ? "#a8876a" : "#3f4a5c") : j > 8 - 3 * Math.abs(Math.sin(i * 0.33)) ? "#4a4150" : d < 11 ? "#e6c08a" : j < 4 ? "#6b6f8c" : "#b08a78"; },        // dusk over water
+  (i, j) => (j % 3 === 1 && i > 2 && i < 5 + (hash(j, 360) * 22 | 0) ? (j === 4 ? "#d8c94a" : "#5f9a78") : j === 13 && i > 2 && i < 6 ? "#d8c94a" : "#14191a"),          // a terminal
+  (i, j) => { const w = 7 - Math.abs(j - 8) * 0.9; return Math.abs(i - 16) < w * 0.6 ? (i < 15 ? "#bfe0e6" : i < 17 ? "#86b6cc" : "#4f7fa6") : i === 1 || i === 30 || j === 1 || j === 14 ? "#c6cad6" : j < 8 ? "#28346e" : "#1c2450"; },   // a crystal in a blue window
+  (i, j) => { const y = 8 + Math.round(Math.sin(i * 0.55) * 4.4 * Math.exp(-((i - 16) ** 2) / 120)); return j === y ? "#f0a53c" : j === 8 && i % 2 ? "#7a2c20" : i % 8 === 0 || j % 5 === 3 ? "#2a1d1a" : "#170f0e"; },   // a waveform
+  (i, j) => (j > 12 ? "#8d9296" : j === 12 ? "#2a2c30" : j > 6 && j < 12 && i > 5 && i < 28 ? (j === 8 && i % 5 < 2 ? "#e0b84a" : "#3c4046") : (i > 23 && i < 26 && j > 3) ? "#2a2c30" : i < 24 && j < 5 && i > 8 && hash(i + j * 9, 361) > 0.4 ? "#6b6d72" : "#a9adb0"),   // a train
+];
 
 /* the line is cut into stretches. Some have a tunnel in them, some a bridge over water, some nothing. */
 const STRETCH = 5200;
@@ -744,34 +827,34 @@ function frame(now) {
   for (const [f, sc, base, amp, seed, depth] of [[0.022, 0.0052, 34, 78, 1, 1.0], [0.045, 0.0085, 14, 58, 5, 0.62]]) {
     const off = Math.floor(X0 * f), col = seed === 1 ? p.far : p.rock, ridge = (v, sd) => 1 - Math.abs(2 * n1(v, sd) - 1), big = (wx) => base + amp * (0.55 * ridge(wx * sc, seed) + 0.3 * ridge(wx * sc * 2.3 + 7, seed + 1) + 0.15 * ridge(wx * sc * 5.1, seed + 2)), hOf = (wx) => big(wx) + 3 * n1(wx * 0.09, seed + 3);
     const line = (seed === 1 ? 92 : 66) - (seed === 1 ? 46 : 38) * p.snow;
-    for (let x = 0; x < W; x++) {
+    const snowL = veil(WHITE, depth * 0.8), snowD = veil(mix(WHITE, col, 0.42), depth * 0.8), rockL = veil(mix(col, [255, 250, 240], 0.12), depth), rockD = veil(mix(col, INK, 0.2), depth);
+    strip("range" + seed, off, HZ + 1, (wx, x) => {
       /* which way a face looks is read from the broad shape of the range, a little further along for every step
          down the slope: that is what makes the shade run diagonally off each summit, the way spurs do */
-      const wx = x + off, h = hOf(wx), top = Math.round(HZ - h);
+      const h = hOf(wx), top = Math.round(HZ - h);
       const steep = Math.abs(big(wx + 4) - big(wx - 4)) > 3;
       const snowH = Math.round(h - line + 9 * n1(wx * 0.045, seed + 7) - (steep ? 6 : 0));
       for (let d = 0; top + d <= HZ; d += 3) {
         const sx = wx - d * 0.9, lit = big(sx + 4) - big(sx - 4) < -0.3, inSnow = d < snowH || (d < snowH + 4 && ((wx + d) & 1) === 0);
-        const c = inSnow ? (lit ? WHITE : mix(WHITE, col, 0.42)) : lit ? mix(col, [255, 250, 240], 0.12) : mix(col, INK, 0.2);
-        rect(x, top + d, 1, Math.min(3, HZ - top - d + 1), veil(c, inSnow ? depth * 0.8 : depth));
+        rect(x, top + d, 1, Math.min(3, HZ - top - d + 1), inSnow ? (lit ? snowL : snowD) : lit ? rockL : rockD);
       }
-    }
+    });
   }
   /* what is left of a city, a long way off: blocks with their windows out, a few towers, a crane nobody lowered */
   {
     const off = Math.floor(X0 * 0.075), col = veil(p.city, 0.85), colD = veil(mix(p.city, INK, 0.25), 0.8), colL = veil(mix(p.city, sky, 0.3), 0.8);
-    for (let x = 0; x < W; x++) {
-      const wx = x + off, cell = Math.floor(wx / 7), cx = wx - cell * 7, zone = clamp(n1(cell * 0.02, 5) * 3.6 - 2.0);
-      if (zone <= 0 || cx === 6) continue;
+    strip("city", off, HZ + 1, (wx, x) => {
+      const cell = Math.floor(wx / 7), cx = wx - cell * 7, zone = clamp(n1(cell * 0.02, 5) * 3.6 - 2.0);
+      if (zone <= 0 || cx === 6) return;
       let h = Math.round((7 + 44 * hash(cell, 6) * hash(cell, 61) + (hash(cell, 65) > 0.93 ? 26 : 0)) * zone);
       if (hash(cell, 7) > 0.55) h -= Math.round(cx * hash(cell, 8) * 2.4);           // a broken top
-      if (h < 3) continue;
+      if (h < 3) return;
       const top = HZ - h;
       rect(x, top, 1, h + 1, cx === 0 ? colL : cx === 5 ? colD : col);
       if (cx % 2 === 1) for (let y = top + 2; y < HZ - 1; y += 3) { const lit = hash(cell * 31 + cx * 7 + y, 62); rect(x, y, 1, 1, lit > 0.985 ? "#d0a85c" : lit > 0.3 ? colD : col); }
       if (hash(cell, 64) > 0.94 && cx === 3) rect(x, top - 10, 1, 10, colD);         // a mast
       if (hash(cell, 66) > 0.965 && zone > 0.5) { if (cx === 2) rect(x, top - 16, 1, 16, colD); rect(x, top - 16, 1, 1, colD); if (cx === 5) rect(x, top - 15, 1, 5, colD); }   // a crane
-    }
+    });
   }
   /* hills, with what was built on them */
   {
@@ -783,22 +866,24 @@ function frame(now) {
       relic(kind, wx - off, Math.round(HZ - hOf(wx)) + 1, relCol, relL, k);
       if (kind === 0 && hash(k + 1, 70) >= 0.45 && Math.floor(hash(k + 1, 73) * 5) === 0) { const wx2 = (k + 1) * 96 + Math.floor(hash(k + 1, 72) * 60), y1 = HZ - hOf(wx) - 21, y2 = HZ - hOf(wx2) - 21; for (let i = 0; i < wx2 - wx; i += 2) { const f = i / (wx2 - wx); rect(wx - off + i, Math.round(y1 + (y2 - y1) * f + Math.sin(f * Math.PI) * 6), 1, 1, relCol); } }
     }
-    for (let x = 0; x < W; x++) {
-      const wx = x + off, h = hOf(wx), top = Math.round(HZ - h), lit = hOf(wx + 2) < h;
-      rect(x, top, 1, HZ - top + 2, lit ? col : veil(mix(p.mid, INK, 0.1), 0.55));
-      if (p.snow > 0.3 && hash(wx, 13) < p.snow * 0.6) rect(x, top, 1, 1 + (hash(wx, 14) > 0.6 ? 1 : 0), veil(WHITE, 0.45));
-      if (hash(wx, 17) > 0.9) rect(x, top + 2 + (hash(wx, 18) * 5 | 0), 2, 1, veil(mix(p.mid, INK, 0.16), 0.5));
-    }
+    const colD = veil(mix(p.mid, INK, 0.1), 0.55), snow = veil(WHITE, 0.45), fleck = veil(mix(p.mid, INK, 0.16), 0.5);
+    strip("hills", off, HZ + 3, (wx, x) => {
+      const h = hOf(wx), top = Math.round(HZ - h), lit = hOf(wx + 2) < h;
+      rect(x, top, 1, HZ - top + 2, lit ? col : colD);
+      if (p.snow > 0.3 && hash(wx, 13) < p.snow * 0.6) rect(x, top, 1, 1 + (hash(wx, 14) > 0.6 ? 1 : 0), snow);
+      if (hash(wx, 17) > 0.9) rect(x, top + 2 + (hash(wx, 18) * 5 | 0), 1, 1, fleck);
+    });
   }
   /* a line of trees, some of them only trunks */
   {
     const off = Math.floor(X0 * 0.3), col = veil(p.wood, 0.32), colD = veil(mix(p.wood, INK, 0.2), 0.3);
-    for (let x = 0; x < W; x++) {
-      const wx = x + off, cell = Math.floor(wx / 7), ph = (wx - cell * 7) / 7, base = Math.round(3 + 8 * fbm(wx * 0.03, 14)), kind = hash(cell, 15);
+    const snow = veil([214, 218, 222], 0.3);
+    strip("trees", off, HZ + 4, (wx, x) => {
+      const cell = Math.floor(wx / 7), ph = (wx - cell * 7) / 7, base = Math.round(3 + 8 * fbm(wx * 0.03, 14)), kind = hash(cell, 15);
       const spike = kind > 0.3 ? Math.round((1 - Math.abs(ph - 0.5) * 2) * (5 + 9 * hash(cell, 16))) : kind > 0.12 && wx - cell * 7 === 3 ? 6 + (hash(cell, 19) * 8 | 0) : 0, top = HZ - base - spike;
       rect(x, top, 1, HZ - top + 3, ph > 0.5 ? colD : col);
-      if (p.snow > 0.3 && spike > 3 && ph > 0.5 && ((wx + top) & 1)) rect(x, top + 1, 1, 2, veil([214, 218, 222], 0.3));
-    }
+      if (p.snow > 0.3 && spike > 3 && ph > 0.5 && ((wx + top) & 1)) rect(x, top + 1, 1, 2, snow);
+    });
   }
   /* the ground, lighter far off, with furrows and patches that keep their place */
   for (let y = HZ + 2; y < R + 2; y++) { const t = (y - HZ - 2) / (R - HZ); rect(0, y, W, 1, veil(mix(p.ground, p.near, t), 0.25 - 0.2 * t)); }
@@ -859,7 +944,8 @@ function frame(now) {
         rect(x + 11, R - 62, 12, 1, st); rect(x + 22, R - 62, 1, 8, st);
       } else if (kind === 3) {                         // the frame of a billboard
         rect(x, R - 60, 2, 58, st); rect(x + 30, R - 60, 2, 58, st); rect(x - 2, R - 78, 36, 20, "#34363a");
-        for (let j = 0; j < 20; j += 1) for (let i = 0; i < 36; i++) if (hash(i * 3 + j * 41 + k, 113) > 0.42) rect(x - 2 + i, R - 78 + j, 1, 1, hash(i + j * 7 + k, 114) > 0.5 ? "#6a5f52" : "#4d4a45");
+        const pic = BOARD[Math.floor(hash(k, 113) * BOARD.length)];
+        for (let j = 0; j < 16; j++) for (let i = 0; i < 32; i++) { const worn = hash(i * 3 + j * 41 + k, 114); if (worn > 0.07 + 0.3 * hash((i >> 3) + (j >> 2) * 5 + k, 115) ** 3) rect(x + i, R - 76 + j, 1, 1, pic(i, j)); }
         rect(x - 2, R - 78, 36, 1, stL);
       } else {                                         // a light tower over a yard that is gone
         rect(x, R - 88, 2, 86, st); for (let i = 0; i < 84; i += 6) { rect(x - 2, R - 4 - i, 6, 1, stL); } rect(x - 6, R - 90, 14, 3, "#17181a"); for (const lx of [-5, -1, 3]) rect(x + lx, R - 87, 3, 1, hash(k + lx, 115) > 0.6 ? "#e8dba8" : "#3a3a36");
@@ -954,7 +1040,9 @@ function frame(now) {
     s.vy *= 0.982;
     const k = s.age / s.life, sz = Math.round(s.s + k * (s.s * 4.5)), x = Math.round(W / 2 - (s.x - (dist - s.d) * 0.62 - cam)) - Math.round((dist - s.d) * 1), y = Math.round(R - RY + s.y);
     const base = s.steam ? [200, 204, 208] : mix([40, 40, 44], [78, 76, 78], s.k);
-    for (let a = 0; a < sz; a++) for (let b = 0; b < sz; b++) { const rr = (a - sz / 2 + 0.5) ** 2 + (b - sz / 2 + 0.5) ** 2; if (rr <= (sz * sz) / 4 + 0.5 && hash(a * 5 + b * 11 + ((s.d * 7) | 0), 49) > k * 0.95) rect(x + a - (sz >> 1), y + b - (sz >> 1), 1, 1, css(mix(base, sky, 0.15 + k * 0.6 + (b < sz * 0.35 ? 0.12 : b > sz * 0.7 ? -0.1 : 0)))); }
+    if (x + sz < 0 || x - sz > W) continue;
+    const tones = [0.12, 0, -0.1].map((o) => css(mix(base, sky, 0.15 + k * 0.6 + o)));
+    for (let a = 0; a < sz; a++) for (let b = 0; b < sz; b++) { const rr = (a - sz / 2 + 0.5) ** 2 + (b - sz / 2 + 0.5) ** 2; if (rr <= (sz * sz) / 4 + 0.5 && hash(a * 5 + b * 11 + ((s.d * 7) | 0), 49) > k * 0.95) rect(x + a - (sz >> 1), y + b - (sz >> 1), 1, 1, tones[b < sz * 0.35 ? 0 : b > sz * 0.7 ? 2 : 1]); }
   }
   for (let i = spray.length - 1; i >= 0; i--) {
     const s = spray[i];
@@ -968,18 +1056,61 @@ function frame(now) {
 
   /* the bank on this side of the line: dead grass, a fence that keeps nothing in, stones, drifts */
   const dark0 = tunnel ? Math.max(0, fa) : 0, dark1 = tunnel ? Math.min(W, fb) : -1;
+  const S = R + 21, ice = ease(clamp((p.snow - 0.35) / 0.45));
   {
     const segs = bridge ? [[0, Math.min(W, fa)], [Math.max(0, fb), W]] : [[0, W]];
-    for (const [a, b] of segs) if (b > a) for (let y = R + 9; y < H; y++) rect(a, y, b - a, 1, css(mix(p.near, [34, 32, 30], 0.35 + 0.45 * (y - R - 9) / (H - R - 9))));
+    for (const [a, b] of segs) if (b > a) for (let y = R + 9; y < S; y++) rect(a, y, b - a, 1, css(mix(p.near, [34, 32, 30], 0.3 + 0.3 * (y - R - 9) / (S - R - 9))));
     const X1 = Math.floor(X0 * 1.45);
     for (let x = 0; x < W; x++) {
       if (bridge && x >= fa && x < fb) continue;
       const wx = x + X1, k = hash(wx, 50);
       if (k > 0.7) rect(x, R + 9 - ((k * 10 % 4) | 0), 1, 3 + ((k * 30 % 3) | 0), css(mix(p.leaf, [30, 28, 26], 0.5)));
-      if (hash(wx >> 2, 53) > 0.9) rect(x, R + 14 + (hash(wx >> 2, 54) * (H - R - 20) | 0), 1, 1, css(mix(p.near, WHITE, 0.25)));
+      if (hash(wx >> 2, 53) > 0.9) rect(x, R + 12 + (hash(wx >> 2, 54) * (S - R - 14) | 0), 1, 1, css(mix(p.near, WHITE, 0.25)));
+      if (hash(wx, 55) > 0.9) { const rh = 2 + (hash(wx, 56) * 6 | 0); rect(x, S - rh, 1, rh + 1, css(mix(p.leaf, [22, 20, 18], 0.55))); if (rh > 5) rect(x, S - rh - 1, 1, 2, "#3b2c20"); }
       if (p.snow > 0.3) { const dd = Math.round(3 * n1(wx * 0.05, 51) * p.snow); if (dd > 0) rect(x, R + 9 - dd + 2, 1, dd + 1, "#d9dcdf"); }
       const fm = mod(wx, 58);
       if (hash(Math.floor(wx / 58), 52) > 0.25) { if (fm < 2) rect(x, R + 3, 1, 15, "#27221f"); else if (hash(Math.floor(wx / 58) + 1, 52) > 0.25) { rect(x, R + 6 + Math.round(Math.sin(fm / 58 * Math.PI) * 2), 1, 1, "#3a3531"); if (fm % 2) rect(x, R + 11 + Math.round(Math.sin(fm / 58 * Math.PI) * 2), 1, 1, "#3a3531"); } }
+    }
+  }
+  /* the lake. It holds the whole picture upside down: broken into moving rows while the water is open, still and dim under
+     the ice. Only the rows the window can see are drawn. */
+  {
+    const seen = Math.min(H, Math.ceil((innerHeight - (innerHeight * fy - R * scale * z)) / (scale * z)) + 1), D = Math.min(seen - S, LH);
+    if (D > 0) {
+      ICE ||= lakeSkin("ice");
+      WAVES ||= lakeSkin("waves");
+      if (mirror.width !== W || mirror.height < D) { mirror.width = W; mirror.height = LH; }
+      const hgt = Math.min(D, S);
+      mg.setTransform(1, 0, 0, -1, 0, hgt);
+      mg.drawImage(cv, 0, S - hgt, W, hgt, 0, 0, W, hgt);
+      const deep = mix(mix(p.water, INK, 0.3), mix(p.near, [70, 84, 102], 0.6), ice), shallow = mix(mix(p.water, sky, 0.35), mix(p.near, [132, 146, 160], 0.45), ice), open = 1 - ice;
+      if (open < 0.02) g.drawImage(mirror, 0, 0, W, hgt, 0, S, W, hgt);
+      else for (let y = 0; y < hgt; y++) {
+        const amp = open * (0.6 + y * 0.022), dx = Math.round(Math.sin(y * 0.62 - T * 2.1 + Math.sin(y * 0.17 + T * 0.7) * 2) * amp);
+        g.drawImage(mirror, 0, y, W, 1, dx, S + y, W, 1);
+        if (dx > 0) g.drawImage(mirror, 0, y, dx, 1, 0, S + y, dx, 1); else if (dx < 0) g.drawImage(mirror, W + dx, y, -dx, 1, W + dx, S + y, -dx, 1);
+      }
+      for (let y = 0; y < D; y += 4) { const t = y / 160; g.globalAlpha = clamp((0.3 + 0.38 * t) * (1 - ice) + (0.42 + 0.3 * t) * ice, 0, 0.86); rect(0, S + y, W, Math.min(4, D - y), css(mix(shallow, deep, clamp(t)))); }
+      const skin = (tex, amt, slip) => {
+        if (amt < 0.02) return;
+        g.globalAlpha = amt;
+        for (let y = 0; y < D; y += 2) {
+          const o = Math.floor(mod(X0 * (1.45 + y * 0.012) + (slip ? Math.sin(T * 0.9 + y) * 3 : 0), LW)), a = Math.min(W, LW - o);
+          g.drawImage(tex, o, y, a, 2, 0, S + y, a, 2);
+          if (a < W) g.drawImage(tex, 0, y, W - a, 2, a, S + y, W - a, 2);
+        }
+      };
+      skin(ICE, ice, false);
+      skin(WAVES, open, true);
+      g.globalAlpha = 1;
+      rect(0, S, W, 1, css(ice > 0.5 ? [226, 231, 236] : mix(p.water, INK, 0.55)));
+      if (ice > 0.5) for (let x = 0; x < W; x++) { const k = n1((x + Math.floor(X0 * 1.45)) * 0.07, 57); if (k > 0.4) rect(x, S + 1, 1, 1 + (k * 3 | 0), "#dde2e7"); }
+      /* and now and then something out on it */
+      for (const [every, y, sd] of [[620, 30, 400], [930, 62, 410]]) {
+        if (y > D) continue;
+        const o = Math.floor(X0 * (1.45 + y * 0.012));
+        for (let k = Math.floor((o - 60) / every); k <= Math.floor((o + W + 60) / every); k++) if (hash(k, sd) > 0.25) lakeThing(Math.floor(hash(k, sd + 1) * 4), k * every + Math.floor(hash(k, sd + 2) * (every - 120)) - o, S + y, ice, k);
+      }
     }
   }
   /* inside the tunnel everything is half lost; then a lamp goes by overhead and for a moment it is not */

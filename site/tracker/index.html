@@ -26,10 +26,10 @@
 <body class="page-tracker">
   <a class="skip" href="#tk-intro">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="delirium, home"><span class="brand-mark">◢</span><span class="brand-name">delirium</span></a>
+    <a class="brand" href="/ascii/" aria-label="delirium, home"><span class="brand-mark">◢</span><span class="brand-name">delirium</span></a>
     <span class="tk-crumb">/ how the tracker works</span>
     <div class="top-tools">
-      <a class="tool-btn" href="/" onclick="if(document.referrer.startsWith(location.origin)){history.back();return false}">back</a>
+      <a class="tool-btn" href="/ascii/" onclick="if(history.length>1&amp;&amp;document.referrer.startsWith(location.origin)){history.back();return false}">back</a>
     </div>
     <div class="progress" aria-hidden="true"><i id="progress"></i></div>
   </header>
@@ -43,9 +43,8 @@
         <p class="tk-lede">The OpenReplay tracker turns a live web page into a stream of small binary messages, and the player turns that stream back into the page. This is the path between them, stage by stage.</p>
         <ul class="facts tk-facts">
           <li><b data-stat="npm">1.7M</b> monthly npm downloads of the tracker</li>
-          <li><b>~79%</b> of tracker commits are mine</li>
         </ul>
-        <p class="tk-hint">Scroll: the stage you're reading opens up in the animation. The session's data keeps pace with you: it waits at each stage until you get there.</p>
+        <p class="tk-hint">The session on the diagram travels with you: it waits at each stage until you get there.</p>
       </div>
     </section>
 
@@ -54,7 +53,7 @@
         <p class="tk-n">01</p>
         <h2 id="tk-1">The page</h2>
         <p>Recording starts in the visitor's browser. A <code>MutationObserver</code> sees every change to the DOM, event listeners catch clicks, inputs and scrolls, and Proxy wrappers record console and network calls without touching the app's own code.</p>
-        <p>Privacy is decided here: inputs and private text are masked before anything leaves the page, and <code>resanitize()</code> can mask more on the fly. Capturing network calls with payloads off costs about 65% less CPU than it used to.</p>
+        <p>Privacy is decided here: inputs and private text are masked before anything leaves the page, and <code>resanitize()</code> can mask more on the fly. With payloads off, capturing network calls costs the page far less CPU than it used to.</p>
       </div>
     </section>
 
@@ -96,7 +95,7 @@
       <div class="tk-card">
         <p class="tk-n">06</p>
         <h2 id="tk-6">Ingest</h2>
-        <p>A Go pipeline takes the batches in, parses them and splits each session by kind of data. Reworking that pipeline cut its storage and processing time by 40 to 50%.</p>
+        <p>A Go pipeline takes the batches in, parses them and splits each session by kind of data. I reworked that pipeline so that a session takes far less work to store and process, which matters most to the companies recording a lot of them.</p>
       </div>
     </section>
 
@@ -120,10 +119,10 @@
     <section class="tk-step tk-outro" data-focus="8" aria-labelledby="tk-9">
       <div class="tk-card">
         <h2 id="tk-9">What's next</h2>
-        <p>A new tracker core, opt-in for now, passes all 26 scenarios of the new test harness; the current core passes 10 to 13. The whole thing is open source.</p>
+        <p>A new tracker core, opt-in for now, already passes test scenarios the current one fails. The whole thing is open source.</p>
         <nav class="tk-links" aria-label="More">
           <a class="hero-cta" href="https://github.com/openreplay/openreplay" rel="noopener">Read the source <i>↗</i></a>
-          <a class="panic-link" href="/">Back to delirium</a>
+          <a class="panic-link" href="/ascii/">Back to delirium</a>
         </nav>
       </div>
     </section>

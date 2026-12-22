@@ -36,7 +36,7 @@ const THEMES: { id: EvaTheme; label: string }[] = [
 const THEME_KEY = "pilot-theme";
 
 // the six systems the pilot holds, in the sync block's channel order
-const LINKS = ["TRACKER", "PLAYER", "WEB APP", "MOBILE SDK", "SPOT", "MCP"];
+const LINKS = ["TRACKER", "PLAYER", "WEB APP", "MOBILE", "SPOT", "MCP"];
 
 const SYSTEMS: EvaSystemMapData = {
   layout: "ring",
@@ -173,14 +173,14 @@ const FileIdentity = () => (
 const FileSortie = ({ focus, setFocus }: { focus: string | null; setFocus: (id: string | null) => void }) => (
     <>
       <h2>Current sortie</h2>
-      <p>
+      <p className="pl-brief" data-focus={focus ?? undefined}>
         <strong>OpenReplay.</strong> May 2022 to now. Responsible for the whole frontend: the web app, the tracker, the player,
-        the Swift, Flutter and React Native SDKs and the Spot extension.
+        the <span data-sys="swift">Swift</span>, <span data-sys="flutter">Flutter</span> and <span data-sys="rn">React Native</span> SDKs and the Spot extension.
       </p>
       <h3>Objectives cleared</h3>
       <ul
         className="pl-objectives"
-        data-focus={focus ?? undefined}
+        data-focus={focus && !["swift", "flutter", "rn"].includes(focus) ? focus : undefined}
         onPointerOver={(e) => {
           const li = (e.target as Element).closest<HTMLElement>("li[data-sys]");
           if (li) setFocus(li.dataset.sys ?? null);
@@ -203,7 +203,7 @@ const FileRecord = () => (
       <dl className="pl-log">
         <div><dt><b>OZON</b><span>2021 to 2022, senior frontend engineer</span></dt><dd>One of Russia's largest online marketplaces. Built delivery and warehouse tooling and co-wrote the secure delivery flow with one-time-code confirmation.</dd></div>
         <div><dt><b>Fortis</b><span>2020 to 2021, senior frontend engineer</span></dt><dd>A logistics platform. Built cargo tracking, document signing and hauling auctions. Co-founded its component library and mentored junior engineers.</dd></div>
-        <div><dt><b>Studybay</b><span>2019 to 2020</span></dt><dd>An ed-tech platform. Moved it from Backbone to React.</dd></div>
+        <div><dt><b>Studybay</b><span>2019 to 2020</span></dt><dd>An ed-tech platform. Worked on its move from Backbone to React.</dd></div>
         <div><dt><b>Kupibilet</b><span>2019</span></dt><dd>Gave the UI a new look, and reworked its redux-saga code so concurrent requests ran faster.</dd></div>
         <div><dt><b>BMSGroup</b><span>2018, first deployment</span></dt><dd>Wrote a landing-page generator that built a client's whole website and branding kit from a single WhatsApp message.</dd></div>
       </dl>
@@ -227,18 +227,17 @@ const FileComms = ({ onEject }: { onEject: () => void }) => (
         </thead>
         <tbody>
           <tr><td>Code</td><td>TypeScript, JavaScript</td><td>Go, Swift, Dart, Python</td></tr>
-          <tr><td>Interface</td><td>React, MobX, Tailwind</td><td>Svelte, Solid, Vue</td></tr>
-          <tr><td>Mobile</td><td>React Native</td><td>Expo, Flutter, iOS in Swift</td></tr>
-          <tr><td>Browser</td><td>Web Workers, MutationObserver, CompressionStream</td><td>Canvas, WebGL2, IndexedDB, Chrome MV3</td></tr>
-          <tr><td>Tooling</td><td>Vite, Bun, Playwright</td><td>GitHub Actions, esbuild, Vitest</td></tr>
-          <tr><td>Server</td><td>Node, ClickHouse, Kafka</td><td>OpenTelemetry, ffmpeg</td></tr>
-          <tr><td>AI</td><td>Claude Code, MCP</td><td>transformers.js, on-device embeddings</td></tr>
+          <tr><td>Interface</td><td>React, MobX, Tailwind</td><td>Svelte, Solid, Vue, WebGL</td></tr>
+          <tr><td>Mobile</td><td>React Native</td><td>Flutter, iOS</td></tr>
+          <tr><td>Tooling</td><td>Vite, Bun, Playwright, GitHub Actions</td><td>Docker</td></tr>
+          <tr><td>Server</td><td>Node</td><td>ClickHouse, Kafka</td></tr>
+          <tr><td>AI</td><td>Claude Code, MCP</td><td>Codex, transformers.js</td></tr>
           <tr><td>Comms</td><td>English, Russian</td><td>A little French</td></tr>
         </tbody>
       </table>
 
       <h2>Off duty</h2>
-      <p>EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films, and watchmaking. Trained as a chemical engineer: Saint Petersburg State Institute of Technology, 2014 to 2018.</p>
+      <p>EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films and watchmaking. Trained as a chemical engineer: Saint Petersburg State Institute of Technology, 2014 to 2018.</p>
 
       <h2>Open channel</h2>
       <p>Open to senior frontend and AI engineering roles in Paris.</p>

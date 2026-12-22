@@ -162,7 +162,7 @@ body[data-col="detail"] .detail article.on .go, body[data-col="detail"] .sec.on 
 #sigil { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 480px) and (pointer: coarse) {
   :root { --mako-font-size: 24px; }
   /* the page itself scrolls, not the body inside it, so the fixed field stays put behind */
   html, body { height: auto; min-height: 100%; }
@@ -202,7 +202,7 @@ body[data-col="detail"] .detail article.on .go, body[data-col="detail"] .sec.on 
 .acc .mako-accordion-panel article { display: block; }
 .acc .mako-accordion-item + .mako-accordion-item { border-top-width: 1px; border-top-color: rgba(236, 238, 242, 0.3); }
 /* a finger: the command list folds away into the library's navigation menu, in the title window */
-@media (max-width: 760px) and (pointer: coarse) {
+@media (max-width: 760px) and (pointer: coarse), (max-height: 480px) and (pointer: coarse) {
   .top { position: relative; z-index: 4; }
   .phone-nav { display: inline-flex; padding: 0; margin-left: auto; }
   .top dl { margin-left: 14px; }
@@ -295,12 +295,12 @@ body[data-col="detail"] .detail article.on .go, body[data-col="detail"] .sec.on 
           <ul>
             <li><b>Recording core.</b> Rebuilt the tracker's recorder: one observer for the page, its iframes and shadow roots, and a versioned binary format, encoded and compressed in a worker while the session is still running.</li>
             <li><b>Player core.</b> Reworked the player and the recording reader. One engine now replays sessions in the web app, for mobile recordings and inside the MCP app.</li>
-            <li><b>Pipeline.</b> Designed the new tracker-to-player pipeline. <span class="mako-yellow">Reward:</span> storage and processing time down 40 to 50%.</li>
+            <li><b>Pipeline.</b> Designed the new tracker-to-player pipeline. <span class="mako-yellow">Reward:</span> a session takes far less work to store and process.</li>
             <li><b>Spot.</b> Built the browser extension that records a bug as a video with its console and network logs, and the player for it.</li>
             <li><b>MCP app.</b> Built it: search sessions, draw charts and watch replays from inside Claude or any other MCP host.</li>
-            <li><b>UI 2.0.</b> Led the redesign, removed Redux from the app, moved the build to Vite. <span class="mako-yellow">Reward:</span> entry bundle down from 850 to 500 kB.</li>
+            <li><b>UI 2.0.</b> Led the redesign, removed Redux from the app, moved the build to Vite. <span class="mako-yellow">Reward:</span> a lighter app.</li>
           </ul>
-          <p><span class="mako-label">Standing</span> About 79% of the tracker's commits are mine, and about 61% of the player's. Second-largest contributor to the project overall.</p>
+          <p><span class="mako-label">Standing</span> Largest contributor to its UI, tracker and replayer codebases.</p>
           <a class="go" href="https://github.com/openreplay/openreplay" rel="noopener">Read the source</a>
         </article>
         <article id="q-ozon">
@@ -379,12 +379,11 @@ body[data-col="detail"] .detail article.on .go, body[data-col="detail"] .sec.on 
         <thead><tr><th scope="col">Discipline</th><th scope="col">Equipped</th><th scope="col">In reserve</th></tr></thead>
         <tbody>
           <tr><th scope="row" class="mako-label">Code</th><td class="mako-yellow">TypeScript, JavaScript</td><td>Go, Swift, Dart, Python</td></tr>
-          <tr><th scope="row" class="mako-label">Interface</th><td class="mako-yellow">React, MobX, Tailwind</td><td>Svelte, Solid, Vue</td></tr>
-          <tr><th scope="row" class="mako-label">Mobile</th><td class="mako-yellow">React Native</td><td>Expo, Flutter, iOS in Swift</td></tr>
-          <tr><th scope="row" class="mako-label">Browser</th><td class="mako-yellow">Web Workers, MutationObserver, CompressionStream</td><td>Canvas, WebGL2, IndexedDB, Chrome MV3</td></tr>
-          <tr><th scope="row" class="mako-label">Tooling</th><td class="mako-yellow">Vite, Bun, Playwright</td><td>GitHub Actions, esbuild, Vitest</td></tr>
-          <tr><th scope="row" class="mako-label">Server</th><td class="mako-yellow"></td><td>Node, ClickHouse, Kafka, OpenTelemetry, ffmpeg</td></tr>
-          <tr><th scope="row" class="mako-label">AI</th><td class="mako-yellow">Claude Code, MCP</td><td>transformers.js, on-device embeddings</td></tr>
+          <tr><th scope="row" class="mako-label">Interface</th><td class="mako-yellow">React, MobX, Tailwind</td><td>Svelte, Solid, Vue, WebGL</td></tr>
+          <tr><th scope="row" class="mako-label">Mobile</th><td class="mako-yellow">React Native</td><td>Flutter, iOS</td></tr>
+          <tr><th scope="row" class="mako-label">Tooling</th><td class="mako-yellow">Vite, Bun, Playwright, GitHub Actions</td><td>Docker</td></tr>
+          <tr><th scope="row" class="mako-label">Server</th><td class="mako-yellow">Node</td><td>ClickHouse, Kafka</td></tr>
+          <tr><th scope="row" class="mako-label">AI</th><td class="mako-yellow">Claude Code, MCP</td><td>Codex, transformers.js</td></tr>
           <tr><th scope="row" class="mako-label">Spoken</th><td class="mako-yellow">English, Russian</td><td>A little French</td></tr>
         </tbody>
       </table>
@@ -392,7 +391,7 @@ body[data-col="detail"] .detail article.on .go, body[data-col="detail"] .sec.on 
 
     <section class="sec mako-scroll" id="journal">
       <h2>Journal</h2>
-      <p>EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films, and watchmaking.</p>
+      <p>EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films and watchmaking.</p>
       <table class="mako-table sheet" style="margin-top: 12px"><tbody>
         <tr><th scope="row" class="mako-label">Books</th><td>Dune, Neuromancer, Solaris, The Invincible, Do Androids Dream of Electric Sheep?, Masters of Rome</td></tr>
         <tr><th scope="row" class="mako-label">Anime</th><td>Akira, Gundam, Legend of the Galactic Heroes, Frieren, Mushishi</td></tr>

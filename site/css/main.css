@@ -1129,6 +1129,7 @@ button {
 }
 .exp-slides {
   display: grid;
+  touch-action: pan-y pinch-zoom; /* a sideways swipe changes the role; without this the browser takes the gesture and cancels it */
 }
 .exp-slides > .job {
   grid-area: 1 / 1;
@@ -1316,9 +1317,6 @@ button {
 .exp-count b {
   color: var(--main);
 }
-.exp-hint {
-  margin-left: auto;
-}
 
 /* the OpenReplay overview links to its own deep-dive slide */
 .dive-link {
@@ -1365,21 +1363,6 @@ button {
 .job-co span {
   color: var(--fg-mute);
   font-weight: 300;
-}
-.dive-facts {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 28px;
-  margin: 16px 0 18px;
-  padding: 0;
-  font: 400 13px var(--mono);
-  color: var(--fg-mute);
-}
-.dive-facts b {
-  font: 500 16px var(--sans);
-  color: var(--fg);
-  margin-right: 4px;
 }
 .timeline-log {
   list-style: none;
@@ -1495,9 +1478,6 @@ button {
     line-height: 1.42;
     margin: 3px 0;
   }
-  .dive-facts {
-    margin: 12px 0 14px;
-  }
   .exp .sec-head {
     margin-bottom: 16px;
   }
@@ -1532,9 +1512,6 @@ button {
     font-size: 13.5px;
     line-height: 1.38;
     margin: 2px 0;
-  }
-  .dive-facts {
-    margin: 8px 0 10px;
   }
   .timeline-log li {
     padding: 3px 0;
@@ -1621,28 +1598,6 @@ button {
 .degree p {
   margin: 0;
   color: var(--fg-dim);
-}
-.certs {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  margin: 0 0 clamp(18px, 3vh, 28px);
-  padding: 0;
-  font: 500 13px/1.5 var(--mono);
-  color: var(--fg-dim);
-}
-.certs li::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin: 0 10px 2px 0;
-  transform: rotate(45deg);
-  background: var(--main);
-}
-.certs b {
-  color: var(--fg);
 }
 /* tiers: daily (lit), comfortable (default), have used (dashed, quiet) */
 .tags .t1 {
@@ -2136,8 +2091,7 @@ button {
   [data-layout="bg"] .page {
     padding-inline: 10px;
   }
-  .scroll-cue,
-  .exp-hint {
+  .scroll-cue {
     display: none;
   }
   .exp-body {

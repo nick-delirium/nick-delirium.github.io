@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>delirium, Senior Software Engineer</title>
+<title>delirium, painter</title>
 <meta name="description" content="Delirium, painter of worlds">
 <link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://nick-delirium.github.io/">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="delirium">
+<meta property="og:title" content="delirium, painter">
 <meta property="og:description" content="Delirium, painter of worlds">
 <meta property="og:url" content="https://nick-delirium.github.io/">
 <meta property="og:image" content="https://nick-delirium.github.io/og/painting.jpg">
@@ -35,8 +35,6 @@
 .after-wall { padding-top: var(--s8); }
 .work-plate { margin: 0 0 var(--s6); }
 .points b { color: var(--linen); font-weight: var(--w-strong); }
-.figure-line { display: grid; grid-template-columns: max-content minmax(0, 24em); justify-content: start; gap: var(--s5); align-items: center; margin-top: var(--s6); color: var(--linen-dim); }
-.figure-line b { font-weight: 300; font-size: var(--t-title); line-height: 1; letter-spacing: -0.02em; color: var(--linen); }
 .work-plate .frame { aspect-ratio: 2 / 1; }
 /* the work picture is a panorama a little over two frames wide. It slides sideways with the page scroll; without script or with
    reduced motion it scrolls sideways by hand instead */
@@ -101,21 +99,20 @@
     <p class="entry-when">May 2022 to now<br>Paris</p>
     <div>
       <h3 class="entry-role">Founding engineer <span class="entry-at">at <a class="link" href="https://openreplay.com" rel="noopener">OpenReplay</a></span></h3>
-      <p class="prose entry-body">I own the frontend end to end: the web app, the tracker, the player, the Swift, Flutter and React Native SDKs and the Spot extension.</p>
+      <p class="prose entry-body">I look after the whole frontend: the web app, the tracker, the player, the Swift, Flutter and React Native SDKs and the Spot extension. Largest contributor to its UI, tracker and replayer codebases.</p>
       <ul class="points">
         <li>Rebuilt the tracker's recording core: one observer for the page, its iframes and shadow roots, and a versioned binary format that is encoded and compressed in a worker while the session is still running.</li>
         <li>Reworked the player core and the recording reader. The same engine now replays sessions in the web app, for mobile recordings and inside the MCP app.</li>
-        <li>Designed the new tracker-to-player pipeline, which cut storage and processing time by 40 to 50%.</li>
+        <li>Designed the new tracker-to-player pipeline, which stores and processes a session with far less work.</li>
         <li>Built Spot, a browser extension that records a bug as a video with its console and network logs, and the player for it.</li>
         <li>Built the MCP app: search sessions, draw charts and watch replays from inside Claude or any other MCP host.</li>
         <li>Built scroll maps end to end (tracker capture, UI, and a Go and ClickHouse service) and a session-to-video exporter for LLM agents.</li>
-        <li>Led the UI 2.0 redesign, removed Redux from the app, moved the build to Vite and cut the entry bundle from 850 to 500 kB.</li>
+        <li>Led the UI 2.0 redesign, removed Redux from the app and moved the build to Vite.</li>
       </ul>
       <div class="row" style="margin-top: var(--s5)">
         <a class="btn btn-quiet" href="/tracker/">How the tracker works</a>
         <a class="plain" href="https://github.com/openreplay/openreplay" rel="noopener">Source</a>
       </div>
-      <p class="figure-line"><b>~79%</b><span>of the tracker's commits are mine, and about 61% of the player's. I am the second-largest contributor to the project overall.</span></p>
     </div>
   </article>
 
@@ -136,7 +133,7 @@
   <article class="entry">
     <p class="entry-when">2018 to 2020</p>
     <div>
-      <h3 class="entry-role">Previous positions</h3>
+      <h3 class="entry-role">Earlier</h3>
       <ul class="points">
         <li><b>Studybay</b>, an ed-tech platform: worked on its move from Backbone to React.</li>
         <li><b>Kupibilet</b>: a new look and feel for the UI, and redux-saga optimisations that made concurrent requests faster.</li>
@@ -159,7 +156,7 @@
       </div>
       <div>
         <h3><a class="link" href="https://github.com/nick-delirium/dolly" rel="noopener">dolly</a></h3>
-        <p class="prose">Task memory for AI coding agents, kept as Markdown in the repo: a board, a decision log and versioned specs, so the next session picks up where the last one stopped. Works with Claude Code, Codex, Cursor, and others.</p>
+        <p class="prose">Task memory for AI coding agents, kept as Markdown in the repo: a board, a decision log and versioned specs, so the next session picks up where the last one stopped. Works with Claude Code, Codex, Cursor and others.</p>
         <div class="row"><a class="btn btn-quiet" href="https://github.com/nick-delirium/dolly" rel="noopener">Read the source</a><span class="meta">Open source, version 1.0</span></div>
       </div>
     </article>
@@ -194,7 +191,7 @@
     </div>
     <div>
       <h2 class="title">Personal</h2>
-      <p class="lede" style="margin-top: var(--s5)">EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films, and watchmaking.</p>
+      <p class="lede" style="margin-top: var(--s5)">EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films and watchmaking.</p>
       <dl class="facts" style="margin-top: var(--s6)">
         <div><dt>Books</dt><dd>Dune, Neuromancer, Solaris, The Invincible, Do Androids Dream of Electric Sheep?, Masters of Rome</dd></div>
         <div><dt>Anime</dt><dd>Akira, Gundam, Legend of the Galactic Heroes, Frieren, Mushishi</dd></div>
@@ -266,7 +263,10 @@ if (sig) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { sig.cla
     if (!raf && want !== cur) raf = requestAnimationFrame(step);
   };
   addEventListener("scroll", read, { passive: true });
-  addEventListener("resize", read);
+  /* a new shape of window needs the picture placed again even when it has not been slid any further */
+  const again = () => { if (!raf) raf = requestAnimationFrame(step); read(); };
+  addEventListener("resize", again);
+  pic.addEventListener("load", again);
   read();
 })();
 // the hero painting hangs back a little once the page is half way past it

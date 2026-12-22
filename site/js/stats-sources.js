@@ -1,5 +1,5 @@
-// Where the quoted numbers come from: GitHub (OpenReplay contributor rank and commits, Arctius
-// stars) and npm (monthly tracker downloads). Shared by tools/stats.mjs at build time and by the
+// Where the quoted numbers come from: GitHub (commits to OpenReplay) and npm (monthly tracker
+// downloads). Shared by tools/stats.mjs at build time and by the
 // page, which refreshes them in the visitor's browser. Both APIs belong to GitHub, which already
 // serves the site, so the refresh brings in no new third party.
 const ME = "nick-delirium";
@@ -22,21 +22,13 @@ const SOURCES = {
       }
       const i = users.findIndex((u) => u.login === ME);
       if (i < 0) throw new Error(`${ME} not among contributors`);
-      return { rank: i + 1, total: users.length, commits: users[i].contributions };
+      return { commits: users[i].contributions };
     },
-    (v) => v.rank >= 1 && v.total >= 10 && v.commits > 1000,
+    (v) => v.commits > 1000,
   ],
   trackerMonthly: [
     async (headers) => (await json("https://api.npmjs.org/downloads/point/last-month/@openreplay/tracker", headers))[0].downloads,
     (v) => v > 100_000,
-  ],
-  openreplayStars: [
-    async (headers) => (await json("https://api.github.com/repos/openreplay/openreplay", headers))[0].stargazers_count,
-    (v) => v > 1000,
-  ],
-  arctiusStars: [
-    async (headers) => (await json("https://api.github.com/repos/nick-delirium/lemmy-fennec", headers))[0].stargazers_count,
-    (v) => v >= 1,
   ],
 };
 

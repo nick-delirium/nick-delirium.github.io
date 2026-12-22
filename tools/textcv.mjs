@@ -55,7 +55,7 @@ function extract(html) {
       list: $$(".job-list li", j).map(txt),
     })),
     timeline: $$(".timeline-log li").map((li) => [txt($("time", li)), txt($("p", li))]),
-    shares: $$(".dive-facts li").map(txt),
+    share: txt($(".dive-share")),
     earlier: $$(".job-earlier .mini").map((m) => ({
       co: txt($(".mini-co", m)),
       role: txt($(".mini-when b", m)),
@@ -69,7 +69,6 @@ function extract(html) {
       tags: $$("li", r).map((li) => txt(li) + (li.classList.contains("t1") ? "*" : li.classList.contains("t3") ? "°" : "")),
     })),
     degree: [txt($(".degree h3")), txt($(".degree p"))],
-    certs: $$(".certs li").map(txt),
     eduLead: txt($("#edu .lead")),
     hobbies: $$(".hobbies > li").map((li) => [txt($(".hb-k", li)), $$(".hb-t", li).length ? $$(".hb-t", li).map(txt).join(", ") : txt($(".hb-v", li))]),
     contact: {
@@ -100,7 +99,7 @@ export function cvText(html, { extraLinks = [] } = {}) {
     o.push("");
     // the year-by-year timeline belongs to the first (current) role
     if (i === 0 && c.timeline.length) {
-      o.push(wrap(`Year by year (${c.shares.join(", ")}):`, "    ", "  "));
+      o.push(wrap(c.share || "Year by year:", "  ", "  "));
       for (const [t, p] of c.timeline) o.push(wrap(p, "            ", `    ${t.padEnd(8)}`));
       o.push("");
     }
@@ -118,7 +117,6 @@ export function cvText(html, { extraLinks = [] } = {}) {
   for (const r of c.stack) o.push(wrap(r.tags.join(", "), "              ", `  ${r.k.padEnd(12)}`));
 
   o.push(rule("EDUCATION"), `  ${c.degree[0]}`, wrap(c.degree[1], "  ", "  "));
-  for (const cert of c.certs) o.push(`  ▸ ${cert}`);
   o.push("", wrap(c.eduLead));
 
   o.push(rule("OFF-DUTY"));
@@ -141,7 +139,6 @@ export function llmsText(html, { pages = [] } = {}) {
     o.push(`- ${j.co}, ${j.role} (${j.when}): ${j.impact}`);
     if (i === 0) {
       for (const li of j.list) o.push(`  - ${li}`);
-      if (c.shares.length) o.push(`  - Share of the codebase: ${c.shares.join(", ")}`);
     }
   });
   for (const e of c.earlier) o.push(`- ${e.co}, ${e.role} (${e.when}, Saint Petersburg): ${e.impact}`);

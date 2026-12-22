@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>delirium, Senior Software Engineer</title>
+  <title>delirium, terminal</title>
   <meta name="description" content="64 65 6c 69 72 69 75 6d 27 73 20 63 79 62 65 72 20 64 72 65 61 6d 73" />
   <meta name="theme-color" content="#07080c" />
   <link rel="canonical" href="https://nick-delirium.github.io/ascii/" />
   <meta property="og:type" content="profile" />
-  <meta property="og:title" content="delirium, Senior Software Engineer" />
+  <meta property="og:title" content="delirium, terminal" />
   <meta property="og:description" content="64 65 6c 69 72 69 75 6d 27 73 20 63 79 62 65 72 20 64 72 65 61 6d 73" />
   <meta property="og:url" content="https://nick-delirium.github.io/ascii/" />
   <meta property="og:image" content="https://nick-delirium.github.io/og/terminal.jpg" />
@@ -41,7 +41,7 @@
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "delirium",
-      "jobTitle": "Senior Software Engineer",
+      "jobTitle": "Founding engineer",
       "worksFor": { "@type": "Organization", "name": "OpenReplay", "url": "https://openreplay.com" },
       "address": { "@type": "PostalAddress", "addressLocality": "Paris", "addressCountry": "FR" },
       "knowsLanguage": ["en", "ru", "fr"],
@@ -162,18 +162,14 @@
     <section id="whoami" class="page hero" data-scene="cosmos" aria-label="Introduction">
       <div class="page-inner">
         <h1 class="hero-name">delirium<span class="hero-dot" aria-hidden="true">.</span></h1>
-        <p class="hero-role">Senior Software Engineer <span>· Paris</span></p>
-        <p class="status">Open to senior frontend &amp; AI engineering roles in Paris</p>
-        <p class="hero-lede">I build the code that records the web, and the player that replays it.</p>
+        <p class="hero-role">Founding engineer <span>· Paris</span></p>
+        <p class="hero-lede">I build the worlds I see in my dreams.</p>
         <p class="hero-pitch">
-          Founding engineer at <a href="https://openreplay.com" rel="noopener">OpenReplay</a>, the open-source session replay and data platform.
-          I own the frontend end to end: tracker, player, browser extension and mobile SDKs. These days I'm also building AI tooling and on-device ML.
+          By day I work on <a href="https://openreplay.com" rel="noopener">OpenReplay</a>, the open-source session replay and data platform:
+          the code that records a page, and the player that brings it back. Evenings go to tools for AI coding agents and small models that run in the browser.
         </p>
         <ul class="facts">
-          <li><b data-stat="rank">#2</b> of <span data-stat="contributors">77</span> contributors to OpenReplay</li>
-          <li><b data-stat="npm">1.7M</b> monthly npm downloads of the tracker</li>
-          <li><b>40 to 50%</b> cut in pipeline storage and processing time</li>
-          <li><b data-years-since="2018-01">8+</b> years shipping</li>
+          <li><b data-stat="npm">1.7M</b> monthly npm downloads of the OpenReplay tracker</li>
         </ul>
         <div class="hero-foot">
           <a class="hero-cta js-mail" href="#contact" data-u="nick.delirium" data-d="proton.me">Get in touch <i>→</i></a>
@@ -194,8 +190,8 @@
           <span class="sec-meta">// dec 2026</span>
         </header>
         <p class="lead">
-          At OpenReplay I recently landed a rewrite of the replay player core and the UI 2.0 redesign, and a new tracker core is in opt-in testing.
-          Outside work, I build tools for AI coding agents and experiment with on-device ML in JavaScript.
+          At OpenReplay, the rewritten player core and the UI 2.0 redesign have just landed, and a new tracker core is being tested as an opt-in.
+          Outside work, two things are on the bench.
         </p>
         <ol class="entries">
           <li class="entry" data-scene="helix" data-scene-hover>
@@ -243,30 +239,24 @@
             <div class="exp-slides">
               <article class="job" data-scene="blackhole">
                 <h3 class="job-co"><a href="https://openreplay.com" rel="noopener">OpenReplay</a></h3>
-                <div class="job-role">Senior Software Engineer · R&amp;D · Founding engineer</div>
-                <div class="job-when"><span>MAY 2022 → NOW</span><i data-since="2022-05"></i><em>Paris · open source</em></div>
-                <p class="job-impact">I own the frontend end to end: the web app and cloud console, the replay player, the JS tracker (<a href="/tracker/">how it works</a>) and network proxy, the Swift, Flutter and React Native SDKs, the <b>Spot</b> extension and the MCP apps server. I work with enterprise clients every day.</p>
+                <div class="job-role">Founding engineer</div>
+                <div class="job-when"><span>MAY 2022 → NOW</span><em>Paris · open source</em></div>
+                <p class="job-impact">I look after the whole frontend: the web app and cloud console, the replay player, the JS tracker (<a href="/tracker/">how it works</a>), the Swift, Flutter and React Native SDKs, the Spot extension and the MCP app.</p>
                 <ul class="job-list">
-                  <li><b>Cut the main processing pipeline's storage and processing time by 40 to 50%</b>, saving most enterprise clients hundreds of thousands of USD a year.</li>
-                  <li><b>Rewrote the player core and the tracker's wire format:</b> the player on shallow observables, the tracker on a versioned binary batch protocol gzipped in a Web Worker. A next-generation tracker core, opt-in for now, passes all 26 test-harness scenarios; the current core passes 10 to 13.</li>
-                  <li><b>Made the frontend bundle ~40% smaller</b> and builds 1 to 2 minutes faster (webpack 1 → Parcel → Vite), and led the full UI rework of the replayer with legacy support across enterprise deployments.</li>
-                  <li><b>Moved session heuristics into the tracker:</b> rage and dead clicks, CPU and memory issues are detected in its worker, not the Go backend. Tracker test coverage went up from 48% to 61%.</li>
-                  <li><b>Built scroll maps end to end</b>, from tracker capture to the UI and a Go and ClickHouse service.</li>
-                  <li><b>Built a session-to-video exporter</b> for LLM agents: CDP screencast to ffmpeg, with failed requests and clicks streamed to Kafka.</li>
-                  <li>Built offline and conditional recording and multi-tab sessions; fixed tracker memory leaks. Set up commit linting, AI PR review, per-module coverage and CI/CD from zero, all under HIPAA, GDPR, CCPA and SOC 2.</li>
+                  <li>Redesigned the processing pipeline, mostly for large enterprise installs: a recorded session now takes far less work to store and process.</li>
+                  <li>Rewrote the player core on shallow observables, and gave the tracker a versioned binary format that is gzipped in a Web Worker.</li>
+                  <li>Led the UI 2.0 redesign without leaving older enterprise installs behind, and moved the build from webpack to Parcel to Vite.</li>
+                  <li>Moved session heuristics out of the Go backend and into the tracker: it notices rage clicks, dead clicks, CPU and memory trouble on its own.</li>
+                  <li>Built scroll maps end to end (tracker capture, UI, and a Go and ClickHouse service) and a session-to-video exporter for LLM agents.</li>
+                  <li>Built offline and conditional recording and multi-tab sessions, and chased down the tracker's memory leaks.</li>
+                  <li>Set up CI/CD, commit linting and coverage from scratch. OpenReplay is HIPAA, GDPR and SOC 2 compliant, so all of it had to fit.</li>
                 </ul>
-                <button type="button" class="dive-link" data-go="1">What I built, year by year <i>→</i></button>
-                <ul class="tags"><li>TypeScript</li><li>React</li><li>MobX</li><li>Web Workers</li><li>Swift</li><li>React Native</li><li>Flutter</li></ul>
+                <button type="button" class="dive-link" data-go="1">Year by year <i>→</i></button>
               </article>
 
               <article class="job job-dive" data-scene="blackhole">
                 <h3 class="job-co">OpenReplay <span>/ timeline</span></h3>
-                <div class="job-role">What changed in the tracker and the player, year by year</div>
-                <ul class="dive-facts">
-                  <li><b>~79%</b> of tracker commits</li>
-                  <li><b>~61%</b> of player commits</li>
-                  <li><b data-stat="rank">#2</b> contributor overall</li>
-                </ul>
+                <p class="job-impact dive-share">I'm the largest contributor to its UI, tracker and replayer codebases. This is how the tracker and the player got here.</p>
                 <ol class="timeline-log">
                   <li><time>2022·11</time><p>Split the player into modules and removed Redux and class components from its core (co-led).</p></li>
                   <li><time>2023·04</time><p>Batch compression in the tracker (v7).</p></li>
@@ -283,62 +273,57 @@
 
               <article class="job" data-scene="warehouse">
                 <h3 class="job-co"><a href="https://ozon.ru" rel="noopener">OZON</a></h3>
-                <div class="job-role">Senior Frontend Engineer</div>
-                <div class="job-when"><span>SEP 2021 → MAY 2022</span><i>9 mo</i><em>Saint Petersburg</em></div>
-                <p class="job-impact">Delivery and warehouse tooling for Russia's largest online marketplace.</p>
+                <div class="job-role">Senior frontend engineer</div>
+                <div class="job-when"><span>SEP 2021 → MAY 2022</span><em>Saint Petersburg</em></div>
+                <p class="job-impact">Delivery and warehouse tooling for one of Russia's largest online marketplaces.</p>
                 <ul class="job-list">
-                  <li>Co-authored the secure delivery flow with OTP confirmation.</li>
-                  <li>Implemented a new warehouse management system.</li>
-                  <li>Worked with UX design to fix what users struggled with in the product delivery flow.</li>
-                  <li>Completed management and team-lead training.</li>
+                  <li>Co-wrote the secure delivery flow with one-time-code confirmation.</li>
+                  <li>Built a new warehouse management system.</li>
+                  <li>Worked with the UX designers on the parts of the delivery flow people struggled with.</li>
                 </ul>
               </article>
 
               <article class="job" data-scene="globe">
                 <h3 class="job-co"><a href="https://monopoly.online" rel="noopener">Fortis</a></h3>
-                <div class="job-role">Senior Front-End Engineer</div>
-                <div class="job-when"><span>APR 2020 → SEP 2021</span><i>1 yr 6 mo</i><em>Saint Petersburg</em></div>
-                <p class="job-impact">Main development company behind monopoly.online, Russia's largest online logistics platform.</p>
+                <div class="job-role">Senior frontend engineer</div>
+                <div class="job-when"><span>APR 2020 → SEP 2021</span><em>Saint Petersburg</em></div>
+                <p class="job-impact">The team behind monopoly.online, a logistics platform.</p>
                 <ul class="job-list">
-                  <li>Built new cargo-tracking, document-management and hauling-auction applications.</li>
+                  <li>Built cargo tracking, document management and hauling auctions.</li>
                   <li>Implemented a secure document-signing protocol.</li>
-                  <li>Co-founded the brand's UI component library.</li>
-                  <li>Mentored and onboarded junior developers.</li>
+                  <li>Co-founded its component library and mentored junior engineers.</li>
                 </ul>
               </article>
 
               <article class="job job-earlier" data-scene="brain">
                 <h3 class="job-co">Earlier <span>/ 2018 – 2020</span></h3>
-                <div class="job-role">Three roles in Saint Petersburg, from first job to senior</div>
+                <div class="job-role">The first three jobs, all in Saint Petersburg</div>
                 <div class="earlier">
                 <section class="mini" data-scene="brain" data-scene-hover>
                   <h4 class="mini-co"><a href="https://studybay.com" rel="noopener">Studybay</a></h4>
-                  <div class="mini-when"><b>Senior Frontend Developer</b><span>OCT 2019 → APR 2020 · 7 mo</span></div>
-                  <p class="mini-impact">EdTech platform. Modernised the frontend stack and its build pipeline.</p>
+                  <div class="mini-when"><b>Senior frontend engineer</b><span>OCT 2019 → APR 2020</span></div>
+                  <p class="mini-impact">An ed-tech platform, on its way from Backbone to React.</p>
                   <ul class="mini-list">
-                    <li>Replaced Gulp with a new webpack setup: builds ~300% faster.</li>
-                    <li>Ported the legacy Backbone app to React.</li>
+                    <li>Worked on that move, and replaced Gulp with webpack along the way.</li>
                     <li>Redesigned the landing page and core parts of the internal platform.</li>
                     <li>Introduced CI/CD with e2e and unit tests.</li>
                   </ul>
                 </section>
                 <section class="mini" data-scene="flight" data-scene-hover>
                   <h4 class="mini-co"><a href="https://kupibilet.ru" rel="noopener">Kupibilet</a></h4>
-                  <div class="mini-when"><b>Frontend Developer</b><span>JAN 2019 → OCT 2019 · 10 mo</span></div>
-                  <p class="mini-impact">Flight booking. Delivered a full redesign of the user page, ticket booking and billing.</p>
+                  <div class="mini-when"><b>Frontend engineer</b><span>JAN 2019 → OCT 2019</span></div>
+                  <p class="mini-impact">Flight booking. A new look and feel for the user page, tickets and billing.</p>
                   <ul class="mini-list">
-                    <li>Refactored the flight booking flow end to end with redux-saga.</li>
-                    <li>Built components for the brand's component library (Storybook).</li>
-                    <li>Took part in code review and architecture discussions.</li>
+                    <li>Reworked the booking flow with redux-saga, which made concurrent requests faster.</li>
+                    <li>Built components for the brand's Storybook library.</li>
                   </ul>
                 </section>
                 <section class="mini" data-scene="builder" data-scene-hover>
                   <h4 class="mini-co"><a href="https://loyalty.bms.group" rel="noopener">BMSGroup</a></h4>
-                  <div class="mini-when"><b>Frontend Developer</b><span>JAN 2018 → JAN 2019 · 1 yr 1 mo</span></div>
-                  <p class="mini-impact">Internal analytics and branding tools, plus an automated site generator.</p>
+                  <div class="mini-when"><b>Frontend engineer</b><span>JAN 2018 → JAN 2019</span></div>
+                  <p class="mini-impact">Internal analytics and branding tools in Vue.js and Node.js.</p>
                   <ul class="mini-list">
-                    <li>Built internal analytics and branding tools with Vue.js and Node.js.</li>
-                    <li>Built a generator that produced a full client brand website on demand from a WhatsApp message.</li>
+                    <li>Wrote a landing-page generator that built a client's whole website and branding kit from a single WhatsApp message.</li>
                   </ul>
                 </section>
                 </div>
@@ -349,7 +334,6 @@
             <button type="button" class="exp-btn" data-step="-1" aria-label="Previous role">←</button>
             <span class="exp-count"><b id="exp-i">01</b> / <span id="exp-n">05</span></span>
             <button type="button" class="exp-btn" data-step="1" aria-label="Next role">→</button>
-            <span class="exp-hint">scroll, use ← → keys, or pick a company</span>
           </div>
         </div>
       </div>
@@ -365,22 +349,22 @@
         <div class="cards">
           <article class="card" data-scene="helix" data-scene-hover>
             <h3 class="card-name"><a href="https://github.com/nick-delirium/dolly" rel="noopener">dolly</a></h3>
-            <p class="card-desc">Git-tracked task memory and planning for AI coding agents. Agents log the work; humans validate it.</p>
+            <p class="card-desc">Task memory for AI coding agents, kept as Markdown in the repo. Agents log the work and a human signs it off.</p>
             <p class="card-meta">2026 · npm · v1.0<span class="state ok">live</span></p>
           </article>
           <article class="card" data-scene="aurora" data-scene-hover>
             <h3 class="card-name"><a href="https://nick-delirium.github.io/aurora/" rel="noopener">Aurora</a></h3>
-            <p class="card-desc">Generative wallpapers: glowing, grainy gradients drawn on the GPU, under a liquid-glass UI with real refraction.</p>
+            <p class="card-desc">Generative wallpapers: glowing, grainy gradients drawn on the GPU under a glass interface that really refracts.</p>
             <p class="card-meta">2026 · WebGL<span class="state ok">live</span></p>
           </article>
           <article class="card" data-scene="hdd" data-scene-hover>
             <h3 class="card-name"><a href="https://github.com/nick-delirium/disk-check" rel="noopener">Disk Check</a></h3>
-            <p class="card-desc">See what fills your Mac's disk and clear it out safely: a live treemap, cleanup hints, Trash with undo.</p>
+            <p class="card-desc">Shows what fills a Mac's disk and clears it out safely: a live treemap, cleanup hints, a Trash with undo.</p>
             <p class="card-meta">2026 · Go · macOS<span class="state ok">new</span></p>
           </article>
           <article class="card" data-scene="mesh" data-scene-hover>
             <h3 class="card-name"><a href="https://github.com/nick-delirium/lemmy-fennec" rel="noopener">Arctius</a></h3>
-            <p class="card-desc">A fast, accessible mobile client for Lemmy, the decentralised link aggregator. <span data-stat="arctius">33</span>★ on GitHub.</p>
+            <p class="card-desc">A fast, accessible mobile client for Lemmy, the decentralised link aggregator.</p>
             <p class="card-meta">2023–26 · mobile<span class="state">maintained</span></p>
           </article>
           <article class="card" data-scene="chess" data-scene-hover>
@@ -395,7 +379,7 @@
           </article>
           <article class="card" data-scene="weave" data-scene-hover>
             <h3 class="card-name"><a href="https://github.com/nick-delirium/hsl" rel="noopener">Hansang Lab</a></h3>
-            <p class="card-desc">A mobile app uniting ethnic Koreans in Russia. I led development and releases for iOS and Android and wrote about half the code.</p>
+            <p class="card-desc">A non-profit mobile app for ethnic Koreans in Russia. I led the development and the releases for iOS and Android.</p>
             <p class="card-meta">2019–20 · lead<span class="state">non-profit</span></p>
           </article>
           <article class="card card-redacted entry-redacted" data-scene="embed" data-scene-hover>
@@ -421,14 +405,13 @@
         </header>
         <div class="stack">
           <p class="stack-legend" aria-hidden="true"><span class="t1">daily</span><span>comfortable</span><span class="t3">have used</span></p>
-          <div class="stack-row"><span class="stack-k">core</span><ul class="tags"><li class="t1">TypeScript</li><li class="t1">JavaScript</li><li>Go</li><li>Swift</li><li>Dart</li><li class="t3">Python</li></ul></div>
-          <div class="stack-row"><span class="stack-k">ui</span><ul class="tags"><li class="t1">React</li><li class="t1">MobX</li><li class="t1">Tailwind</li><li class="t1">Radix / shadcn</li><li>Svelte</li><li>Solid</li><li class="t3">Vue</li><li class="t3">Redux</li><li class="t3">redux-saga</li><li class="t3">Zustand</li><li class="t3">Styled Components</li></ul></div>
-          <div class="stack-row"><span class="stack-k">mobile</span><ul class="tags"><li>React Native</li><li>Expo</li><li>Flutter</li><li>iOS (Swift)</li></ul></div>
-          <div class="stack-row"><span class="stack-k">browser</span><ul class="tags"><li class="t1">Web Workers</li><li class="t1">MutationObserver</li><li class="t1">CompressionStream</li><li class="t1">Proxy</li><li class="t1">Canvas</li><li>BroadcastChannel</li><li>IndexedDB</li><li>Chrome MV3</li><li>WebGL2</li><li>PWA</li><li class="t3">WebGPU</li><li class="t3">WebRTC</li></ul></div>
-          <div class="stack-row"><span class="stack-k">tooling</span><ul class="tags"><li class="t1">Vite</li><li class="t1">Bun</li><li class="t1">Playwright</li><li class="t1">GitHub Actions</li><li class="t1">Linear</li><li>esbuild</li><li>Vitest</li><li>Jest</li><li>ESLint</li><li>Docker</li><li class="t3">Parcel</li><li class="t3">Webpack</li></ul></div>
-          <div class="stack-row"><span class="stack-k">server</span><ul class="tags"><li class="t1">Node</li><li>Express</li><li class="t3">ClickHouse</li><li class="t3">Kafka</li><li class="t3">OpenTelemetry</li><li class="t3">ffmpeg</li><li class="t3">Koa</li><li class="t3">FastAPI</li></ul></div>
-          <div class="stack-row"><span class="stack-k">ai</span><ul class="tags"><li class="t1">Claude Code</li><li class="t1">MCP</li><li>OpenAI Codex</li><li>Greptile</li><li>transformers.js</li><li>on-device embeddings</li><li class="t3">Cursor</li><li class="t3">opencode</li><li class="t3">pi</li><li class="t3">Ollama</li><li class="t3">Copilot</li><li class="t3">CodeRabbit</li><li class="t3">llama.cpp</li></ul></div>
-          <div class="stack-row"><span class="stack-k">languages</span><ul class="tags"><li>English · professional</li><li>Russian · native</li><li>French · elementary</li></ul></div>
+          <div class="stack-row"><span class="stack-k">languages</span><ul class="tags"><li class="t1">TypeScript</li><li class="t1">JavaScript</li><li>Go</li><li>Swift</li><li>Dart</li><li class="t3">Python</li></ul></div>
+          <div class="stack-row"><span class="stack-k">web</span><ul class="tags"><li class="t1">React</li><li class="t1">MobX</li><li class="t1">Tailwind</li><li>Svelte</li><li>Solid</li><li>WebGL</li><li class="t3">Vue</li></ul></div>
+          <div class="stack-row"><span class="stack-k">mobile</span><ul class="tags"><li class="t1">React Native</li><li>Flutter</li><li>iOS</li></ul></div>
+          <div class="stack-row"><span class="stack-k">server</span><ul class="tags"><li class="t1">Node</li><li class="t3">ClickHouse</li><li class="t3">Kafka</li></ul></div>
+          <div class="stack-row"><span class="stack-k">tools</span><ul class="tags"><li class="t1">Vite</li><li class="t1">Bun</li><li class="t1">Playwright</li><li class="t1">GitHub Actions</li><li>Docker</li></ul></div>
+          <div class="stack-row"><span class="stack-k">ai</span><ul class="tags"><li class="t1">Claude Code</li><li class="t1">MCP</li><li>Codex</li><li>transformers.js</li></ul></div>
+          <div class="stack-row"><span class="stack-k">spoken</span><ul class="tags"><li>English</li><li>Russian, native</li><li>French, a little</li></ul></div>
         </div>
       </div>
     </section>
@@ -444,19 +427,15 @@
       <div class="page-inner narrow">
         <header class="sec-head">
           <h2 id="h-edu" class="sec-title" data-text="EDUCATION">EDUCATION</h2>
-          <span class="sec-meta">// degree &amp; recognition</span>
+          <span class="sec-meta">// before the code</span>
         </header>
         <div class="degree">
           <h3>Bachelor's degree, Chemical Engineering</h3>
           <p>Saint Petersburg State Institute of Technology (Technical University) · 2014 to 2018</p>
         </div>
-        <ul class="certs">
-          <li><b>Winner</b> · HackUniversity hackathon, track powered by HERE</li>
-          <li><b>Certified</b> · Triplebyte</li>
-        </ul>
         <p class="lead">
           My background is chemical process engineering. I still think in systems and measure before I change anything, and both habits came from there.
-          I began programming alongside my studies and moved into it professionally in 2018, when a crypto startup brought me in to help build its product.
+          I began programming alongside my studies, won a hackathon track at HackUniversity, and in 2018 a crypto startup brought me in to help build its product.
         </p>
       </div>
     </section>

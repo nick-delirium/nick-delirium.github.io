@@ -168,7 +168,7 @@ export function EvaOffsetStrips(props: EvaOffsetStripsProps) {
           ) : null}
         </text>
       ) : null}
-      {unit !== null && unit !== "" ? (
+      {unit !== null && unit !== "" && !compact ? (
         <text className="eu-sync-unit" x={TX1} y={STRIP0 - 12} textAnchor="end">
           {unit ?? `±${range}° · LAST ${history} s`}
         </text>

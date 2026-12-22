@@ -200,7 +200,7 @@ for (const k of ["sfx", "music"]) switches[k].addEventListener("click", () => se
 /* a choice made on an earlier visit comes back, but a browser will not play a note before the first key or tap */
 const wanted = { sfx: store("menu-sfx") === "on", music: store("menu-music") === "on" };
 if (wanted.sfx) setSwitch("sfx", true, true);
-if (wanted.music) { const go = () => { if (!audio.music) setSwitch("music", true, true); removeEventListener("keydown", go); removeEventListener("pointerup", go); }; addEventListener("keydown", go); addEventListener("pointerup", go); }
+if (wanted.music) { const go = (e) => { removeEventListener("keydown", go); removeEventListener("pointerup", go); if (!audio.music && !(e.target.closest && e.target.closest("#music")) && e.key !== "m" && e.key !== "M") setSwitch("music", true, true); }; addEventListener("keydown", go); addEventListener("pointerup", go); }
 document.addEventListener("visibilitychange", () => { if (audio.ctx && audio.music) { if (document.hidden) { clearInterval(audio.timer); audio.ctx.suspend(); } else { audio.ctx.resume(); audio.next = audio.ctx.currentTime + 0.08; audio.timer = setInterval(schedule, 70); } } });
 
 /* the line at the bottom types itself out, as those lines did */
@@ -337,6 +337,10 @@ addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   mouseMoved = false;
   clearTimeout(hoverTimer);
+  /* a control that has the focus is pressed by the browser itself; the arrows take the hand back from it */
+  const held = document.activeElement !== body && document.activeElement?.closest("button, a");
+  if (held && (e.key === "Enter" || e.key === " ")) return;
+  if (held && e.key.startsWith("Arrow")) held.blur();
   const k = e.key, choosing = state.col === "list" && secOf(state.cmd)?.classList.contains("choice");
   /* two answers side by side: left and right choose between them, and nothing wraps round */
   if (choosing && (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown")) {
@@ -358,6 +362,14 @@ if (touch) {
   nav.addEventListener("click", () => { openNav(!cmdBox.classList.contains("open")); sfx("pick"); });
   addEventListener("pointerdown", (e) => { if (!e.target.closest("#cmd, #nav")) openNav(false); });
 }
+/* Tab moves the hand too, so that there is only ever one */
+addEventListener("focusin", (e) => {
+  const b = e.target;
+  if (!b.matches(":focus-visible")) return;
+  const i = cmds.indexOf(b), sec = b.closest(".sec"), n = sec ? entries(sec).indexOf(b) : -1;
+  if (i >= 0) { state.col = "cmd"; state.cmd = i; render(); }
+  else if (n >= 0) { atEntry(sec, n); render(); }
+});
 const atEntry = (sec, i) => { state.col = "list"; state.cmd = cmds.findIndex((c) => c.dataset.sec === sec.id); state.list[sec.id] = i; };
 cmds.forEach((b, i) => {
   /* a mouse resting on a command moves the hand there; a finger taps */
@@ -384,7 +396,7 @@ $$(".sec").forEach((sec) => entries(sec).forEach((b, i) => {
   });
 }));
 /* under a finger on a narrow screen, a section with a list becomes an accordion: each name opens its own text */
-if (touch && innerWidth <= 760) $$(".sec.split").forEach((sec) => {
+if (touch && (innerWidth <= 760 || innerHeight <= 480)) $$(".sec.split").forEach((sec) => {
   const acc = document.createElement("div"), list = entries(sec);
   acc.className = "mako-accordion";
   const open = (i) => { $$(".mako-accordion-trigger", acc).forEach((t, k) => { const on = k === i; t.toggleAttribute("data-open", on); t.setAttribute("aria-expanded", String(on)); t.parentElement.nextElementSibling.hidden = !on; }); };
@@ -526,7 +538,7 @@ const wt = Object.fromEntries(KEYS.map((k) => [k, SCENES.status[k] || 0]));
 const stage = { id: "status", idx: 0, n: 0, tPrev: 0, windT: 0 };
 let titleW = titled ? 1 : 0, fxWant = 0;                 // 1 while the title card is up
 /* the menu calls this whenever the cursor lands somewhere new */
-setScene = (id, idx, n) => { stage.id = SCENES[id] ? id : "quit"; stage.idx = idx; stage.n = n; if (calm) { for (const k of KEYS) wt[k] = SCENES[stage.id][k] || 0; draw(0); } };
+setScene = (id, idx, n) => { stage.id = SCENES[id] ? id : "quit"; stage.idx = idx; stage.n = n; if (calm) { titleW = titled ? 1 : 0; fx = titled ? W * 0.5 : fxWant; for (const k of KEYS) wt[k] = SCENES[stage.id][k] || 0; draw(0); } };
 
 /* each character in each colour is drawn once and stamped from then on: far cheaper than setting type 20,000 times a frame */
 function glyph(c, color) {

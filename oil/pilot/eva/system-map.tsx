@@ -308,7 +308,7 @@ function ring(
   return angles(900);
 }
 
-function layoutClusters(data: EvaSystemMapData, compact: boolean, mode: "clusters" | "ring"): Layout {
+function layoutClusters(data: EvaSystemMapData, compact: boolean, mode: "clusters" | "ring", floor = 640): Layout {
   const core = data.nodes.find((n) => n.id === data.center);
   const outer = data.nodes.filter((n) => n.id !== data.center);
   const size = slabSize(outer.length);
@@ -421,9 +421,9 @@ function layoutClusters(data: EvaSystemMapData, compact: boolean, mode: "cluster
   const header = Math.round(11.5 * 1.45 + fileMax * 11.5 * 1.22 + 18);
   const pad = 18;
   const vb = { x: all.l - pad, y: all.t - pad - header, w: all.r - all.l + pad * 2, h: all.b - all.t + pad * 2 + header };
-  if (vb.w < 640) {
-    vb.x -= (640 - vb.w) / 2;
-    vb.w = 640;
+  if (vb.w < floor) {
+    vb.x -= (floor - vb.w) / 2;
+    vb.w = floor;
   }
   return {
     kind: mode,
@@ -545,6 +545,20 @@ function useSteppedClock(run: boolean, target: RefObject<Element | null>) {
   return clock;
 }
 
+/** a phone: the drawing takes only the width it needs, so all of it fits the card */
+const NARROW_QUERY = "(max-width: 760px)";
+function useNarrow() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(NARROW_QUERY);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(NARROW_QUERY).matches,
+    () => false,
+  );
+}
+
 /* ---- component ------------------------------------------------------------ */
 export function EvaSystemMap({
   nodes,
@@ -564,10 +578,11 @@ export function EvaSystemMap({
   "aria-label": ariaLabel,
 }: EvaSystemMapProps) {
   const kind = resolveLayout({ nodes, center, layout });
+  const narrow = useNarrow();
   const L = useMemo(() => {
     const data = { nodes, links, groups, center, layout };
-    return kind === "triad" ? layoutTriad(data, compact) : layoutClusters(data, compact, kind);
-  }, [nodes, links, groups, center, layout, kind, compact]);
+    return kind === "triad" ? layoutTriad(data, compact) : layoutClusters(data, compact, kind, narrow ? 0 : 640);
+  }, [nodes, links, groups, center, layout, kind, compact, narrow]);
 
   const [internalSel, setInternalSel] = useState<string | null>(defaultSelected);
   const sel = selected !== undefined ? selected : internalSel;

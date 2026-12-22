@@ -121,8 +121,8 @@ body { background: #09090b; }
 .pl-table th { font: 700 0.86em/1.5 var(--eva-telop), sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--eu-accent); white-space: nowrap; width: 1%; padding-right: 1.6em; }
 .eu-shell[data-fui] .pl-table th { font: 500 0.86em/1.6 var(--eva-geist), sans-serif; letter-spacing: 0.02em; text-transform: none; color: var(--eu-muted); }
 .pl-table-cols td:first-child { font-family: var(--ts-mono); white-space: nowrap; color: var(--eu-ink); }
-.pl-table-cols td:nth-child(2) { font-family: var(--ts-mono); font-size: 0.92em; color: var(--eu-muted); white-space: nowrap; }
-.pl-table-cols thead + tbody td:nth-child(2) { white-space: normal; }
+.pl-table-cols td:nth-child(2) { color: var(--eu-ink); }
+.pl-table-cols td:nth-child(3), .pl-table-cols th:nth-child(3) { color: var(--eu-muted); }
 
 .pl-log > div { padding: 0.7em 0; border-bottom: 1px solid var(--eu-border-soft); }
 .pl-log > div:first-child { border-top: 1px solid var(--eu-border-soft); }
@@ -139,7 +139,7 @@ body { background: #09090b; }
 .pl-eject-btn { font-size: 1.05em; padding: 16px 28px; letter-spacing: 0.14em; }
 
 .pl-article > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-.pl-toasts { position: fixed; top: 96px; right: calc(var(--gap) * 2); z-index: 30; width: min(360px, calc(100vw - var(--gap) * 4)); pointer-events: none; }
+.pl-toasts { position: fixed; top: auto; bottom: calc(var(--gap) * 2); right: calc(var(--gap) * 2); z-index: 30; width: min(360px, calc(100vw - var(--gap) * 4)); pointer-events: none; }
 .pl-toasts .eu-toast { pointer-events: auto; }
 
 /* ── the alert level shows on the chrome, not only in the instruments ── */
@@ -170,6 +170,9 @@ body { background: #09090b; }
 .pl-objectives[data-focus="mcp"] li[data-sys="mcp"], .pl-objectives[data-focus="web"] li[data-sys="web"] { color: var(--eu-ink); }
 .pl-objectives[data-focus="tracker"] li[data-sys="tracker"] strong, .pl-objectives[data-focus="player"] li[data-sys="player"] strong, .pl-objectives[data-focus="spot"] li[data-sys="spot"] strong,
 .pl-objectives[data-focus="mcp"] li[data-sys="mcp"] strong, .pl-objectives[data-focus="web"] li[data-sys="web"] strong { color: var(--eu-accent); }
+/* the three phone SDKs have no line of their own among the objectives: their names light up in the brief */
+.pl-brief [data-sys] { transition: color 0.15s, box-shadow 0.15s; }
+.pl-brief[data-focus="swift"] [data-sys="swift"], .pl-brief[data-focus="flutter"] [data-sys="flutter"], .pl-brief[data-focus="rn"] [data-sys="rn"] { color: var(--eu-accent); box-shadow: 0 2px 0 currentColor; }
 .pl-log dt b { font-weight: inherit; }
 /* a soft glare where the pointer is, as on glass */
 .pl-side > .eu-dash-card { position: relative; }
@@ -250,5 +253,5 @@ body { background: #09090b; }
   .pl-look span[data-on="true"] { background: var(--eu-accent); border-color: var(--eu-accent); }
   .pl-look span:first-child { border-radius: 0; }
   .pl-look span:last-child { border-radius: 50%; }
-  .pl-toasts { top: 62px; }
+  .pl-cursor { display: none; }      /* no margin for it to stand in: it would run over the headings */
 }
