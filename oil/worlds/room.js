@@ -14,7 +14,7 @@ const query = new URLSearchParams(location.search);
 const hold = query.has("hold");                           // ?hold: load the disk but stay, to look at the screen
 const shotDisk = +(query.get("disk") ?? -1);              // ?disk=N: a close portrait of one disk, for the link-preview pictures; ?disk=9: the whole row
 const forceEgg = query.get("egg");                        // ?egg=door|eyes|face: do that one now, and keep doing it
-const PLASTIC = ["#34506e", "#23262b", "#6b3d36", "#3d5a44", "#5a4a70"];
+const PLASTIC = ["#34506e", "#23262b", "#8a6f48", "#3d5a44", "#5a4a70", "#6b3d36"];
 
 let renderer;
 try {

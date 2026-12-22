@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>delirium, nomad</title>
+<meta name="description" content="Delirium, wanderer of worlds">
+<link rel="canonical" href="https://nick-delirium.github.io/nomad/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="delirium, nomad">
+<meta property="og:description" content="Delirium, wanderer of worlds">
+<meta property="og:url" content="https://nick-delirium.github.io/nomad/">
+<meta property="og:image" content="https://nick-delirium.github.io/og/nomad.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sand-coloured floppy disk labelled Nomad on a desk beside an old keyboard.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nick-delirium.github.io/og/nomad.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/slot-300.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/crest.woff" as="font" type="font/woff" crossorigin>
+<link rel="modulepreload" href="page.js"><link rel="modulepreload" href="ridge/sand.js"><link rel="modulepreload" href="figure/figure.js"><link rel="modulepreload" href="pace.js"><link rel="modulepreload" href="hall/hall.js"><link rel="modulepreload" href="wall/wall.js">
+<style>
+@font-face { font-family: "Archivo"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+/* drawn for this page: tools/nomad-type.mjs */
+@font-face { font-family: "Slot"; src: url("fonts/slot-300.woff") format("woff"); font-weight: 300; }
+@font-face { font-family: "Slot"; src: url("fonts/slot-500.woff") format("woff"); font-weight: 500; }
+@font-face { font-family: "Crest"; src: url("fonts/crest.woff") format("woff"); }
+* { box-sizing: border-box; margin: 0; }
+/* over: the ink on the pictures. below: the dark of the hall, which the rest of the page is written on */
+:root { --over: #2b231b; --paper: #e2ddd4; --below: #2a251f; --ink: #ece2d3; --gutter: clamp(20px, 4vw, 60px); }
+html[data-light="dusk"] { --over: #e6dccd; --paper: #110f0f; --below: #150e0d; }
+html { background: var(--paper); scroll-behavior: smooth; }
+body { color: var(--ink); font: 400 clamp(16px, 0.96vw, 21px)/1.55 "Archivo", system-ui, sans-serif; font-stretch: 110%; -webkit-font-smoothing: antialiased; }
+canvas { width: 100%; height: 100%; display: block; }
+button, input { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+ul { list-style: none; padding: 0; }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ── the picture stays put while the page scrolls the visitor across the desert, through the slot and into the hall ── */
+.walk { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--below); }
+.hold { grid-area: 1 / 1; }
+.screen { position: sticky; top: 0; height: 100lvh; min-height: 460px; overflow: hidden; color: var(--over); background: var(--paper); }
+.screen > canvas, .inside { position: absolute; inset: 0; }
+.inside { opacity: 0; visibility: hidden; }
+.inside.on { opacity: 1; visibility: visible; }
+.inside::before { content: ""; position: absolute; inset: 0 58% 0 0; z-index: 1; background: linear-gradient(90deg, color-mix(in srgb, var(--below) 62%, transparent) 20%, transparent); opacity: var(--read, 0); }
+.inside::after { content: ""; position: absolute; inset: 62% 0 0; background: linear-gradient(transparent, var(--below)); opacity: var(--out, 0); }
+.leaving .inside { transition: opacity 0.5s, visibility 0.5s; }
+.leaving { transition: color 0.5s; }
+header { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: clamp(14px, 2.2vw, 30px) var(--gutter); }
+header { font: 500 clamp(14px, 0.9vw, 19px)/1.4 "Slot", sans-serif; letter-spacing: 0.04em; }
+header a { text-decoration: none; padding: 10px 0; }
+header a:hover { text-decoration: underline; }
+/* the switch: a sun over a horizon. It rides high by day and goes down into the line at dusk */
+.light { all: unset; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 8px 0; -webkit-tap-highlight-color: transparent; }
+.light svg { width: 76px; height: 34px; overflow: visible; }
+.light line { stroke: currentColor; stroke-width: 1; }
+.light path { fill: currentColor; transition: transform 3.6s cubic-bezier(0.5, 0, 0.3, 1); transform: translate(20px, 7px); }
+html[data-light="dusk"] .light path { transform: translate(56px, 26px); }
+.light span { opacity: 0.78; transition: opacity 0.6s; }
+html[data-light="day"] .light .d, html[data-light="dusk"] .light .k, .light:hover span { opacity: 1; }
+.light:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+
+/* ── the name: first in the old hand, then read out over it, a little below and to the right ── */
+.words { position: absolute; z-index: 2; left: var(--gutter); top: 21svh; }
+h1 { position: relative; font: 300 clamp(48px, 7.3vw, 160px)/1 "Slot", sans-serif; white-space: nowrap; margin-left: -0.09em; padding: 0.46em 0 0 0.36em; }
+h1 .old { position: absolute; left: 0; top: 0; font-family: "Crest"; opacity: 0.24; animation: fade 0.5s 0.65s backwards ease-in-out; }
+h1 i { font-style: normal; display: inline-block; }
+h1 .new i { animation: open 0.3s calc(0.55s + var(--n) * 0.028s) backwards cubic-bezier(0.2, 0.7, 0.2, 1); }
+.words p { margin: 4px 0 0 calc(0.36 * clamp(48px, 7.3vw, 160px)); font-size: clamp(16px, 1.2vw, 24px); animation: rise 0.5s 0.95s backwards ease-out; }
+.words h1 + p { margin-top: clamp(14px, 2.4vh, 28px); }
+.words .who { opacity: 0.8; }
+@keyframes open { from { clip-path: inset(50% -10% 50% -10%); } to { clip-path: inset(-5% -10% -5% -10%); } }
+@keyframes fade { from { opacity: 1; } }
+@keyframes rise { from { opacity: 0; } }
+
+/* ── further down: a grain falling through a slot ── */
+.fall { position: absolute; z-index: 2; left: calc(var(--gutter) - 20px); top: calc(100svh - 96px); width: 48px; height: 70px; animation: rise 0.8s 1.3s backwards ease-out; }
+.fall::before { content: ""; position: absolute; left: calc(50% - 0.5px); top: 6px; width: 1px; height: 54px; background: linear-gradient(transparent, currentColor); opacity: 0.6; }
+.fall::after { content: ""; position: absolute; left: calc(50% - 3.5px); top: 2px; width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); animation: grain 2.8s 1.6s infinite cubic-bezier(0.5, 0, 0.8, 0.6) both; }
+@keyframes grain { 0% { translate: 0 0; opacity: 0; } 18% { opacity: 1; } 72% { translate: 0 54px; opacity: 1; } 88%, 100% { translate: 0 54px; opacity: 0; } }
+
+/* ── headings ── */
+h2 { font: 300 clamp(30px, 3.1vw, 52px)/1.1 "Slot", sans-serif; margin-left: -0.09em; }
+h3 { font: 500 17px/1.3 "Slot", sans-serif; letter-spacing: 0.03em; }
+.when { opacity: 0.8; }
+span.when { display: block; }
+
+/* ── the work, on the left wall of the hall ── */
+.work { grid-area: 1 / 1; position: relative; z-index: 3; padding: 238lvh var(--gutter) 96lvh; pointer-events: none; }
+.work a { pointer-events: auto; }
+.part { width: clamp(306px, 22vw, 420px); min-height: 92lvh; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.part + .part { margin-top: 12lvh; }
+.part h2 { font-size: clamp(27px, 2.45vw, 42px); white-space: nowrap; }
+.part h3 { font-size: clamp(18px, 1.25vw, 26px); }
+.part ul { display: grid; gap: 18px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px 26px; }
+
+/* ── projects and evenings, on a wall of their own ── */
+.wall { position: relative; background: var(--below); display: grid; }
+.wall > .stone { grid-area: 1 / 1; position: sticky; top: 0; height: 100lvh; }
+.wall::before, .wall::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; height: 34lvh; top: 0; background: linear-gradient(var(--below), transparent); pointer-events: none; }
+.wall::after { top: auto; bottom: 0; background: linear-gradient(transparent, var(--below)); }
+.list { grid-area: 1 / 1; position: relative; z-index: 2; padding: 34lvh var(--gutter) 40lvh; }
+.block { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 10px clamp(24px, 5vw, 90px); align-items: center; min-height: clamp(190px, 31lvh, 330px); opacity: var(--lit, 1); }
+.block h3 { font: 300 clamp(28px, 3.5vw, 62px)/1.05 "Slot", sans-serif; letter-spacing: 0; margin-left: -0.09em; }
+/* a title is read out over the old hand, as the name is */
+.head h2 { position: relative; font-size: clamp(38px, 6vw, 108px); line-height: 1; padding: 0.46em 0 0 0.36em; }
+.head .old { position: absolute; left: 0; top: 0; font-family: "Crest"; opacity: 0.2; }
+.head p { padding-top: 0.46em; }
+.block h3 a, .part h2 a { text-underline-offset: 0.24em; text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); }
+.block h3 a:hover, .part h2 a:hover { text-decoration-color: currentColor; }
+.block p { max-width: 58ch; }
+.block p + p { margin-top: 12px; }
+.block b { font-weight: 560; }
+.gap { height: 24lvh; }
+
+/* the ink turns over where the blade of light begins and ends: the same lines as in wall.js, laid over every piece of text at the
+   place where it is now (page.js says where) */
+.wall { --dark: #241b13; --t: linear-gradient(175.996deg, var(--ink) calc(50% - 0.1995 * var(--H, 100lvh)), var(--dark) 0 calc(50% + 0.1397 * var(--H, 100lvh)), var(--ink) 0); }
+html[data-light="dusk"] .wall { --dark: #140c07; }
+/* the line under a link turns over with it, so it is drawn in the same way */
+.sunlit h3 a { position: relative; display: inline-block; text-decoration: none; }
+.sunlit h3 a::after { content: ""; position: absolute; left: 0; right: 0.05em; top: 1.26em; height: 1px; opacity: 0.45; background: var(--t) var(--x, 0) calc(var(--y, 0px) - 1.26em) / var(--W, 100vw) var(--H, 100lvh) no-repeat; }
+.sunlit h3 a:hover::after { opacity: 1; }
+/* the link itself is painted, not its heading: Safari leaves out what has a place of its own inside a painted text */
+.sunlit .ink { color: transparent; background: var(--t) var(--x, 0) var(--y, 0) / var(--W, 100vw) var(--H, 100lvh) no-repeat; -webkit-background-clip: text; background-clip: text; }
+
+/* ── the end of the page: a desert of your own ── */
+.take { background: var(--below); padding: clamp(40px, 7vh, 84px) var(--gutter) clamp(48px, 9vh, 100px); display: grid; gap: clamp(22px, 3.4vh, 36px); }
+.take[hidden] { display: none; }
+.take { font-size: clamp(15px, 0.96vw, 21px); }
+.take h2 { font-size: clamp(26px, 2.35vw, 42px); white-space: nowrap; }
+.take h2 span { display: block; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 22px 40px; }
+.view { justify-self: center; position: relative; aspect-ratio: var(--shape); width: min(100%, calc(60svh * var(--shape))); background: color-mix(in srgb, var(--below) 82%, black); }
+.set { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px clamp(24px, 3.4vw, 60px); }
+.set > div { display: grid; gap: 15px; align-content: start; }
+.set label.run { display: grid; gap: 2px; }
+.ends { display: flex; justify-content: space-between; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background: linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1px no-repeat; cursor: grab; }
+input[type="range"]:active { cursor: grabbing; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 5px; height: 21px; background: var(--ink); border: 0; box-shadow: 0 0 0 4px var(--below); }
+input[type="range"]::-moz-range-thumb { width: 5px; height: 21px; border-radius: 0; background: var(--ink); border: 0; box-shadow: 0 0 0 4px var(--below); }
+.pick { display: flex; flex-wrap: wrap; gap: 2px 20px; border: 0; padding: 0; min-width: 0; }
+.pick label { display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 5px 0; }
+.pick input { -webkit-appearance: none; appearance: none; width: 11px; height: 11px; margin: 0; border: 1px solid var(--ink); }
+.pick input:checked { background: var(--ink); }
+.sands input { width: 26px; height: 26px; border-color: transparent; background: var(--c); outline-offset: 3px; }
+.sands input:checked { background: var(--c); box-shadow: 0 0 0 3px var(--below), 0 0 0 4px var(--ink); }
+.sands { gap: 2px 12px; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.acts .pick { margin-right: 10px; }
+.acts button { font: 500 clamp(14px, 0.9vw, 19px)/1.4 "Slot", sans-serif; letter-spacing: 0.04em; border: 1px solid var(--ink); background: transparent; padding: 12px 18px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.acts button:hover:not(:disabled), .acts .save { background: var(--ink); color: var(--below); }
+.acts .save:hover:not(:disabled) { background: transparent; color: var(--ink); }
+.acts button:disabled { cursor: default; opacity: 0.45; }
+/* while the picture is made: the button empties and fills up again */
+.acts .save[aria-busy="true"], .acts .save[aria-busy="true"]:hover { opacity: 1; cursor: progress; color: var(--ink); background: linear-gradient(var(--ink), var(--ink)) 0 100% / calc(var(--p, 0) * 100%) 5px no-repeat, color-mix(in srgb, var(--ink) 12%, transparent); transition: background-size 0.25s linear; }
+.view .stand { position: absolute; inset: 0; transition: opacity 0.4s; }
+.view .stand.off { opacity: 0; }
+/* every desert has a seed: all of its settings in one line, to keep or to pass on */
+.code { position: relative; justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 14px; margin: -8px 0; }
+.code input { width: 17em; max-width: 100%; box-sizing: content-box; background: none; border: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding: 4px 0; font: 500 clamp(16px, 1vw, 20px)/1.4 "Slot", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; text-align: center; }
+.code input:focus { outline: 0; border-color: currentColor; }
+.code .copy { border: 0; background: none; padding: 4px 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.said { position: absolute; left: calc(100% + 14px); white-space: nowrap; }
+@media (max-width: 860px) { .said { left: 0; right: 0; top: 100%; text-align: center; } }
+.said:empty { display: none; }
+/* ── the last screen: a sea of sand ── */
+footer { position: relative; min-height: 100lvh; overflow: hidden; background: var(--below); color: #2b231b; padding: 29lvh var(--gutter) 40px; }
+html[data-light="dusk"] footer, footer.bare { color: var(--ink); }
+footer canvas { position: absolute; inset: 0; }
+footer > div { position: relative; width: fit-content; }
+footer h2 { font-size: clamp(34px, 4.6vw, 92px); line-height: 1.12; }
+footer h2 span { display: block; }
+footer p { margin-top: 22px; } footer p + p { margin-top: 10px; }
+footer.bare { min-height: 0; padding-top: 12vh; padding-bottom: 12vh; }
+
+/* a little film grain over everything */
+.film { position: fixed; z-index: 9; inset: -130px; pointer-events: none; opacity: 0.065; background-size: 220px; will-change: transform; animation: film 0.9s steps(1) infinite; }
+@keyframes film { 0% { transform: translate(0, 0); } 12% { transform: translate(-71px, 43px); } 25% { transform: translate(38px, -94px); } 37% { transform: translate(-112px, -37px); } 50% { transform: translate(87px, 66px); } 62% { transform: translate(-29px, 108px); } 75% { transform: translate(113px, -18px); } 87% { transform: translate(-54px, -83px); } }
+
+@media (max-width: 1180px) {
+  /* a narrow picture has no quiet wall: the words wait until the floor of the hall */
+  .hold { height: 262lvh; } .work { grid-area: 2 / 1; padding: 0 var(--gutter) 6lvh; } .part { width: auto; max-width: 34rem; min-height: 0; padding: 9lvh 0; } .part + .part { margin-top: 0; }
+  .inside::before { display: none; }
+}
+@media (max-width: 860px) {
+  .block { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: clamp(220px, 34lvh, 330px); } .block h3 { font-size: clamp(29px, 8vw, 54px); } .head h2 { font-size: clamp(40px, 11.6vw, 76px); padding-left: 0.28em; }
+  .set { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .take { row-gap: 22px; } .view { position: sticky; top: 0; z-index: 2; width: min(100%, calc(46svh * var(--shape))); box-shadow: 0 0 0 100vmax var(--below); clip-path: inset(0 -100vmax); }
+}
+@media (max-width: 700px) {
+  .words { top: 12svh; } h1 { font-size: 15vw; padding: 0.46em 0 0 0.28em; } .words p { margin-left: calc(0.28 * 15vw); }
+  footer { padding-top: 21lvh; } footer h2 { font-size: 10vw; white-space: nowrap; }
+  .light svg { width: 60px; } .light path { transform: translate(14px, 7px); } html[data-light="dusk"] .light path { transform: translate(44px, 26px); }
+}
+@media (max-width: 480px) { .take h2 { font-size: 7.1vw; } .acts .pick { width: 100%; } .code { gap: 4px 10px; } .code input { width: 14.9em; letter-spacing: 0.02em; } .set { grid-template-columns: minmax(0, 1fr); } }
+/* without the picture of the hall the page behind the words is as light as the day */
+@media (min-width: 1181px) { .one .work { color: var(--over); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .fall::after { translate: 0 54px; } *, *::before, *::after, .light path { transition: none !important; animation: none !important; } }
+</style>
+<noscript><style>.take, .fall { display: none; } .walk { display: block; } .hold, .screen { position: relative; } .work { color: var(--over); background: var(--paper); padding-top: 0; padding-bottom: 12vh; } .part { min-height: 0; padding-top: 12vh; } footer, html[data-light] footer { min-height: 0; color: var(--ink); }</style></noscript>
+<script>document.documentElement.dataset.light = new URLSearchParams(location.search).get("light") === "dusk" ? "dusk" : "day";</script>
+</head>
+<body>
+<div class="walk">
+  <div class="hold"><section class="screen">
+    <canvas id="dunes" aria-hidden="true"></canvas>
+    <div class="inside" aria-hidden="true"><canvas id="hall"></canvas></div>
+    <header>
+      <a href="/worlds/">Back to worlds</a>
+      <button class="light" type="button" role="switch" aria-checked="false" aria-label="Dusk light">
+        <span class="d">Day</span>
+        <svg viewBox="0 0 76 34" aria-hidden="true"><defs><clipPath id="above"><rect x="-10" y="-20" width="100" height="46.5"/></clipPath></defs><line x1="0" y1="26.5" x2="76" y2="26.5"/><g clip-path="url(#above)"><path d="M0-8 8 0 0 8-8 0Z"/></g></svg>
+        <span class="k">Dusk</span>
+      </button>
+    </header>
+    <div class="words">
+      <h1><span class="hide">delirium</span><span class="old" aria-hidden="true"><i style="--n:0">d</i><i style="--n:1">e</i><i style="--n:2">l</i><i style="--n:3">i</i><i style="--n:4">r</i><i style="--n:5">i</i><i style="--n:6">u</i><i style="--n:7">m</i></span><span class="new" aria-hidden="true"><i style="--n:0">d</i><i style="--n:1">e</i><i style="--n:2">l</i><i style="--n:3">i</i><i style="--n:4">r</i><i style="--n:5">i</i><i style="--n:6">u</i><i style="--n:7">m</i></span></h1>
+      <p>I build the worlds I see in my dreams.</p>
+      <p class="who">Founding engineer at OpenReplay, Paris.</p>
+    </div>
+    <a class="fall" href="#work"><span class="hide">Go on to the work</span></a>
+  </section></div>
+
+  <section class="work" aria-label="Work">
+    <div class="part" id="work">
+      <h2><a href="https://openreplay.com" rel="noopener">OpenReplay</a></h2>
+      <p>Founding engineer <span class="when">May 2022 to now, Paris</span></p>
+      <p>An open-source session replay and data platform. It records what happened on a page and plays it back, so a team can see a problem the way the user saw it.</p>
+      <p>I look after the whole frontend: the web app, the tracker, the player, the Swift, Flutter and React Native SDKs, the Spot extension and the MCP app. Rebuilt the recording core, reworked the player and led the UI 2.0 redesign. Largest contributor to its UI, tracker and replayer codebases.</p>
+      <p class="row"><a href="/tracker/">How the tracker works</a><a href="https://github.com/openreplay/openreplay" rel="noopener">Source</a></p>
+    </div>
+    <div class="part">
+      <h2>Before that</h2>
+      <ul>
+        <li><h3>OZON</h3><p class="when">Senior frontend engineer, 2021 to 2022</p><p>Delivery and warehouse tooling for one of Russia's largest online marketplaces.</p></li>
+        <li><h3>Fortis</h3><p class="when">Senior frontend engineer, 2020 to 2021</p><p>Cargo tracking, document signing and hauling auctions for a logistics platform.</p></li>
+        <li><h3>Studybay, Kupibilet, BMSGroup</h3><p class="when">Frontend engineer, 2018 to 2020</p><p>An ed-tech platform moving from Backbone to React, a new look for a flight-booking site, and a landing-page generator.</p></li>
+      </ul>
+      <p><span class="years">Eight</span> years in all, OpenReplay included.</p>
+    </div>
+  </section>
+</div>
+
+<div class="wall">
+  <canvas class="stone" aria-hidden="true"></canvas>
+  <div class="list">
+    <section aria-label="Projects">
+      <div class="block head"><h2><span class="old" aria-hidden="true">projects</span><span class="new">Projects</span></h2><p>Built on my own time. Mostly tools I wanted to exist, lately for AI coding agents.</p></div>
+      <div class="block"><h3><a href="https://github.com/nick-delirium/dolly" rel="noopener">dolly</a></h3><p>Task memory for AI coding agents, kept as Markdown in the repo: a board, a decision log and versioned specs, so the next session picks up where the last one stopped.</p></div>
+      <div class="block"><h3><a href="https://nick-delirium.github.io/aurora/" rel="noopener">Aurora</a></h3><p>Generative wallpapers: glowing, grainy gradients drawn on the GPU under a glass interface that really refracts.</p></div>
+      <div class="block"><h3><a href="https://github.com/nick-delirium/disk-check" rel="noopener">Disk Check</a></h3><p>Shows what fills a Mac's disk and clears it out safely: a live treemap, cleanup hints, a Trash with undo.</p></div>
+      <div class="block"><h3><a href="https://github.com/nick-delirium/lemmy-fennec" rel="noopener">Arctius</a></h3><p>A fast, accessible mobile client for Lemmy, the decentralised link aggregator.</p></div>
+      <div class="block"><h3><a href="https://nick-delirium.github.io/notalearn/" rel="noopener">Notation Quest</a></h3><p>Learn chess notation by playing: rebuild real games move by move, or find hidden pieces from the notation.</p></div>
+    </section>
+    <div class="gap"></div>
+    <section aria-label="Evenings">
+      <div class="block head"><h2><span class="old" aria-hidden="true">evenings</span><span class="new">Evenings</span></h2><p>EVE Online and sim racing when I have an evening free. Otherwise: books, anime, films and watchmaking.</p></div>
+      <div class="block"><h3>Books</h3><p>Dune, Neuromancer, Solaris, The Invincible, Do Androids Dream of Electric Sheep?, Masters of Rome</p></div>
+      <div class="block"><h3>Anime</h3><p>Akira, Gundam, Legend of the Galactic Heroes, Frieren, Mushishi</p></div>
+    </section>
+  </div>
+</div>
+
+<section class="take" aria-labelledby="take">
+  <div class="top">
+    <h2 id="take"><span>Like what you see? </span><span>Take it with you.</span></h2>
+    <div class="acts"><fieldset class="pick"><legend class="hide">Shape of the picture</legend><label><input type="radio" form="set" name="shape" value="3840x2160" checked>Desktop</label><label><input type="radio" form="set" name="shape" value="1320x2868">Phone</label><label><input type="radio" form="set" name="shape" value="2400x2400">Square</label></fieldset><button type="button" class="new-land">New dunes</button><button type="button" class="chance">Surprise me</button><button type="submit" form="set" class="save">Save picture</button></div>
+  </div>
+  <div class="view"><canvas id="own" role="img" aria-label="A generated desert landscape"></canvas></div>
+  <div class="code"><label for="code">Seed</label><input id="code" name="code" size="21" maxlength="32" spellcheck="false" autocomplete="off" autocapitalize="characters"><button type="button" class="copy">Copy</button><span class="said" role="status"></span></div>
+  <form class="set" id="set">
+    <div>
+      <label class="run"><span class="ends"><span>Day</span><span>Dusk</span></span><input type="range" name="light" min="0" max="1" step="0.005" value="0" aria-label="Light, from day to dusk"></label>
+      <label class="run"><span class="ends"><span>Clear</span><span>Dust</span></span><input type="range" name="haze" min="0.35" max="2.4" step="0.01" value="1" aria-label="Air, from clear to full of dust"></label>
+      <label class="run"><span class="ends"><span>Calm</span><span>Storm</span></span><input type="range" name="wind" min="0" max="1" step="0.01" value="0.5" aria-label="Wind, from calm to storm"></label>
+    </div>
+    <div>
+      <label class="run"><span class="ends"><span>Low dunes</span><span>High</span></span><input type="range" name="dunes" min="0.3" max="2" step="0.01" value="1" aria-label="Dunes, from low to high"></label>
+      <label class="run"><span class="ends"><span>Smooth</span><span>Rippled</span></span><input type="range" name="ripples" min="0" max="2.2" step="0.01" value="1" aria-label="Sand, from smooth to rippled"></label>
+      <fieldset class="pick sands"><legend class="hide">Sand</legend></fieldset>
+    </div>
+    <div>
+      <label class="run"><span class="ends"><span>On foot</span><span>From the air</span></span><input type="range" name="eye" min="17.5" max="52" step="0.1" value="21" aria-label="View, from on foot to from the air"></label>
+      <label class="run"><span class="ends"><span>Wide</span><span>Close</span></span><input type="range" name="lens" min="0.7" max="1.6" step="0.01" value="1" aria-label="Lens, from wide to close"></label>
+      <fieldset class="pick"><legend class="hide">Moons</legend><label><input type="radio" name="moons" value="0" checked>No moon</label><label><input type="radio" name="moons" value="1">One</label><label><input type="radio" name="moons" value="2">Two</label></fieldset>
+      <fieldset class="pick"><legend class="hide">Who walks there</legend><label><input type="radio" name="people" value="0">Nobody</label><label><input type="radio" name="people" value="1" checked>Traveller</label><label><input type="radio" name="people" value="5">Caravan</label></fieldset>
+    </div>
+    <div>
+      <label class="run"><span class="ends"><span>Building left</span><span>Right</span></span><input type="range" name="gap" min="0.12" max="0.88" step="0.005" value="0.7" aria-label="Building, from left to right"></label>
+      <label class="run"><span class="ends"><span>Small</span><span>Colossal</span></span><input type="range" name="size" min="0.5" max="1.9" step="0.01" value="1" aria-label="Building size, from small to colossal"></label>
+      <fieldset class="pick"><legend class="hide">Building</legend><label><input type="radio" name="kind" value="0">No building</label><label><input type="radio" name="kind" value="1" checked>Wedge</label><label><input type="radio" name="kind" value="2">Steps</label><label><input type="radio" name="kind" value="3">Ring</label><label><input type="radio" name="kind" value="4">Slab</label></fieldset>
+    </div>
+  </form>
+</section>
+
+<footer><canvas id="sea" aria-hidden="true"></canvas>
+  <div>
+    <h2><span>Still up. </span><span>Write to me.</span></h2>
+    <p>Open to senior frontend and AI engineering roles in Paris.</p>
+    <p class="row"><a class="js-mail" href="#" data-u="nick.delirium" data-d="proton.me">Send an email</a><a href="https://github.com/nick-delirium" rel="noopener">GitHub</a><a href="/worlds/">Back to worlds</a></p>
+  </div>
+</footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>

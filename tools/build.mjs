@@ -1,6 +1,6 @@
 // Production build: site/ + oil/ → dist/
 // The painted layout (oil/) is the front page. The ASCII layout (site/) lives under /ascii/, its tracker page under
-// /tracker/, the train (oil/runner/) at /runner/, the game menu (oil/dreamer/) at /dreamer/, the cockpit (oil/pilot/, React) at /pilot/, and /worlds/ (in oil/worlds/) lets a visitor choose between them.
+// /tracker/, the train (oil/runner/) at /runner/, the game menu (oil/dreamer/) at /dreamer/, the cockpit (oil/pilot/, React) at /pilot/, the desert (oil/nomad/) at /nomad/, and /worlds/ (in oil/worlds/) lets a visitor choose between them.
 // JS is bundled and minified with code splitting, so every scene stays a lazily loaded chunk.
 // CSS is minified, the HTML is minified, and asset names carry content hashes for long-term caching.
 import { build } from "esbuild";
@@ -119,6 +119,17 @@ await build({ entryPoints: [join(OIL, "worlds/room.js")], outfile: join(OUT, "wo
 // /pilot/ is a React page: only its HTML and its bundle ship, not the sources or the dev build
 for (const e of await readdir(join(OUT, "pilot"))) if (e !== "index.html") await rm(join(OUT, "pilot", e), { recursive: true, force: true });
 await buildPilot(join(OUT, "pilot/build"));
+// /nomad/ is raw WebGL in a few modules: bundled in place, the last screen as a chunk of its own, and the sources go
+const NOMAD = join(OUT, "nomad");
+await build({ entryPoints: [join(OIL, "nomad/page.js")], outdir: NOMAD, entryNames: "[name]", chunkNames: "[name]-[hash]", allowOverwrite: true, bundle: true, splitting: true, format: "esm", target: ["es2022", "chrome100", "firefox100", "safari15.4"], minify: true, legalComments: "none", logLevel: "warning" });
+for (const e of ["ridge", "hall", "wall", "sea", "figure", "pace.js"]) await rm(join(NOMAD, e), { recursive: true, force: true });
+{
+  const html = await readFile(join(NOMAD, "index.html"), "utf8"), short = html.replace(/<link rel="modulepreload" href="(?!page\.js")[^"]*">/g, "");
+  if (short === html) throw new Error("build: no preloads found in nomad/index.html");
+  /* what page.js itself asks for at once is fetched together with it */
+  const also = [...new Set([...(await readFile(join(NOMAD, "page.js"), "utf8")).matchAll(/from\s*"\.\/([\w-]+\.js)"/g)].map((m) => m[1]))].map((f) => `<link rel="modulepreload" href="${f}">`).join("");
+  await writeFile(join(NOMAD, "index.html"), short.replace('<link rel="modulepreload" href="page.js">', (m) => m + also));
+}
 // plain-text CV for people (curl) and agents (llms.txt), straight from the page
 const SITE = "https://nick-delirium.github.io/";
 const hasTracker = pages.some((p) => p.html === "tracker/index.html");
